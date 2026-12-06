@@ -1140,7 +1140,8 @@ async function refreshSouqnaSession(session, storageKey){
 }
 function jwtNeedsRefresh(token){try{const part=token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/');const payload=JSON.parse(decodeURIComponent(escape(atob(part))));return !payload.exp||payload.exp*1000<Date.now()+60000;}catch{return true;}}
 async function ensureActiveSession(){
- let session=customerSession?.access_token?customerSession:sellerSession?.access_token?sellerSession:null;
+ const role=localStorage.getItem('souqna_ad_publishing_role');
+ let session=role==='merchant'?(sellerSession?.access_token?sellerSession:null):(customerSession?.access_token?customerSession:sellerSession?.access_token?sellerSession:null);
  if(!session)throw new Error('سجّل الدخول أولًا من صفحة حسابي أو حساب التاجر.');
  const key=session===customerSession?'souqna_customer_session':'souqna_seller_session';
  if(jwtNeedsRefresh(session.access_token))session=await refreshSouqnaSession(session,key);
