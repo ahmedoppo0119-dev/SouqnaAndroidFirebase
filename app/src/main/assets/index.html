@@ -182,7 +182,7 @@ html[dir="ltr"] body{text-align:left}html[dir="ltr"] .category-tile,html[dir="lt
     <div id="products" class="products"></div>
   </section>
 
-  <section id="addAdPage" class="page">
+  <section id="addAdPage" class="page customer-publishing">
 <div id="adRoleChooser" class="card" style="margin-top:14px">
 <h3>طريقة النشر</h3><p class="muted">اختار الحساب اللي هتنشر الإعلان باسمه.</p>
 <div class="grid" style="grid-template-columns:1fr 1fr">
@@ -1390,11 +1390,12 @@ customerSignOut=async function(){
 sellerSignUp=async function(){showToast('حساب موحد','أنشئ حسابك مرة واحدة من صفحة حسابي، ثم ارجع إلى إدارة المحل.');showPage('account');};
 sellerSignIn=async function(){showToast('حساب موحد','استخدم نفس البريد وكلمة المرور من صفحة حسابي.');showPage('account');};
 sellerSignOut=async function(){showToast('حساب موحد','لتسجيل الخروج من سوقنا بالكامل استخدم صفحة حسابي.');};
-function selectAdPublishingRole(role){localStorage.setItem('souqna_ad_publishing_role','customer');const msg=document.getElementById('adRoleMessage');if(msg)msg.textContent='كل النشر وإدارة المحل يتمان من نفس حساب سوقنا.';document.getElementById('addAdPage')?.classList.add('customer-publishing');}
+function selectAdPublishingRole(role){localStorage.setItem('souqna_ad_publishing_role','customer');document.getElementById('addAdPage')?.classList.add('customer-publishing');const msg=document.getElementById('adRoleMessage');if(msg)msg.textContent='كل النشر وإدارة المحل يتمان من نفس حساب سوقنا.';}
 function chooseAdCategory(kind){const pages={used:'used',cars:'cars',materials:'materials',realestate:'realestate',crafts:'crafts',couriers:'couriers'};if(pages[kind]){showPage(pages[kind]);return;}if(['electronics','pharmacy','supermarket','produce','shops'].includes(kind)){if(!souqnaUnifiedSession()?.access_token){showPage('account');return;}showPage('seller');loadSellerShop();showToast('إدارة المحل','أضف المنتج من لوحة محلك، أو انشر إعلانًا شخصيًا من القسم المناسب.');}}
 function openShopSetup(){
+ const dlg=document.getElementById('shopSetupDialog');const sellerPage=document.getElementById('sellerPage');if(dlg&&sellerPage&&dlg.parentElement!==sellerPage)sellerPage.appendChild(dlg);
  if(!souqnaUnifiedSession()?.access_token){showToast('تسجيل الدخول','سجّل الدخول إلى حساب سوقنا أولًا.');showPage('account');return;}
- const dlg=document.getElementById('shopSetupDialog');if(dlg)dlg.classList.remove('hidden');
+ if(dlg)dlg.classList.remove('hidden');
  const sel=document.getElementById('newShopType');
  if(sel&&!sel.options.length){sel.innerHTML='<option value="">اختار نشاط المحل</option>'+SOUQNA_SHOP_TYPES.map(x=>'<option value="'+x[0]+'">'+x[1]+' '+x[2]+' — '+x[3]+'</option>').join('');}
  renderShopTypeFields();
@@ -1524,6 +1525,7 @@ showPage=function(page){if(page==='seller'&&!souqnaUnifiedSession()?.access_toke
 const souqnaOriginalPromotionStart=beginPromotionForPublishedAd;
 beginPromotionForPublishedAd=async function(type,id,amount,days,method,msg){if(type==='product'){sellerSession=souqnaUnifiedSession();}else if(souqnaUnifiedSession())customerSession=souqnaUnifiedSession();return souqnaOriginalPromotionStart(type,id,amount,days,method,msg);};
 document.addEventListener('DOMContentLoaded',()=>{
+ document.getElementById('addAdPage')?.classList.add('customer-publishing');
  souqnaInitUnifiedAccount();
  const image=document.getElementById('newShopImage'),preview=document.getElementById('newShopImagePreview');
  if(image&&preview)image.addEventListener('change',()=>{const f=image.files?.[0];preview.textContent=f?f.name+' • '+Math.round(f.size/1024)+' كيلوبايت':'اختار صورة للمحل (اختياري)';});
