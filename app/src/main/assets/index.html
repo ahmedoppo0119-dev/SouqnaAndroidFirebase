@@ -413,48 +413,225 @@ function renderCart(){
  <div class="card" style="margin-top:12px;border:1px solid #b9e3ca;background:#f4fbf6"><b>💳 وسيلة الدفع</b><label style="display:flex;gap:8px;align-items:center;margin-top:12px"><input type="radio" name="paymentMethod" value="cash_on_delivery" checked onchange="updatePaymentHelp()"> 💵 الدفع عند الاستلام</label><label style="display:flex;gap:8px;align-items:center;margin-top:12px"><input type="radio" name="paymentMethod" value="wallet" onchange="updatePaymentHelp()"> 📱 الدفع بالمحفظة الإلكترونية</label><label style="display:flex;gap:8px;align-items:center;margin-top:12px"><input type="radio" name="paymentMethod" value="bank_card" onchange="updatePaymentHelp()"> 💳 الدفع بالبطاقة البنكية</label><div id="paymentHelp" class="muted" style="margin-top:10px;line-height:1.8">هتدفع للتاجر عند استلام الطلب. حالة الدفع تفضل «غير مدفوع» لحد تحصيل المبلغ.</div></div>
  <button class="checkout" onclick="placeOrder()">تأكيد الطلب</button><button class="add" style="background:#777;width:100%;margin-top:8px" onclick="cart=[];saveCart()">تفريغ السلة</button>`;
 }
-function updatePaymentHelp(){const method=document.querySelector('input[name="paymentMethod"]:checked')?.value;const el=document.getElementById('paymentHelp');if(!el)return;if(method==='cash_on_delivery')el.textContent='هتدفع للتاجر عند استلام الطلب. حالة الدفع تفضل «غير مدفوع» لحد تحصيل المبلغ.';else if(method==='wallet')el.textContent='الدفع بالمحفظة الإلكترونية — غير متاح للدفع الفعلي حاليًا، لحين ربط بوابة دفع معتمدة. اختار الدفع عند الاستلام لإتمام الطلب الآن.';else el.textContent='الدفع بالبطاقة البنكية — غير متاح للدفع الفعلي حاليًا، لحين ربط بوابة دفع معتمدة. اختار الدفع عند الاستلام لإتمام الطلب الآن.';}
+function updatePaymentHelp(){
+ const method=document.querySelector('input[name="paymentMethod"]:checked')?.value;
+ const el=document.getElementById('paymentHelp');if(!el)return;
+ if(method==='cash_on_delivery')el.textContent='الدفع عند الاستلام: هتدفع للتاجر عند وصول الطلب.';
+ else if(method==='wallet')el.textContent='المحفظة الإلكترونية: هتنتقل لصفحة Kashier الآمنة لإتمام الدفع. يلزم تسجيل الدخول بحساب العميل.';
+ else el.textContent='البطاقة البنكية: هتنتقل لصفحة Kashier الآمنة لإتمام الدفع. يلزم تسجيل الدخول بحساب العميل.';
+}
 function changeQty(i,d){cart[i].qty+=d;if(cart[i].qty<=0)cart.splice(i,1);saveCart();}
+let activeKashierOrder=null;
+let activeKashierPoll=null;
+let kashierMessageListenerInstalled=false;
+
+async function callSouqnaFunction(slug,payload,token){
+ const response=await fetch(SUPABASE_URL+'/functions/v1/'+slug,{
+  method:'POST',
+  headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+(token||SUPABASE_KEY),'Content-Type':'application/json'},
+  body:JSON.stringify(payload)
+ });
+ const raw=await response.text();let data={};
+ try{data=raw?JSON.parse(raw):{};}catch(_){data={message:raw};}
+ if(!response.ok)throw new Error(data.message||data.error||data.details||('تعذر الاتصال بالخادم (HTTP '+response.status+')'));
+ return data;
+}
+async function customerPaymentToken(){
+ if(!customerSession?.access_token||!customerSession?.user_id)throw new Error('للدفع الإلكتروني سجّل الدخول أولًا من صفحة «حساب العميل».');
+ if(jwtNeedsRefresh(customerSession.access_token))await refreshSouqnaSession(customerSession,'souqna_customer_session');
+ if(!customerSession?.email)throw new Error('حساب العميل لا يحتوي على بريد إلكتروني. سجّل الدخول بالبريد ثم أعد المحاولة.');
+ return customerSession.access_token;
+}
+function ensureKashierOverlay(){
+ let overlay=document.getElementById('kashierCheckoutOverlay');
+ if(overlay)return overlay;
+ overlay=document.createElement('div');overlay.id='kashierCheckoutOverlay';
+ overlay.style.cssText='display:none;position:fixed;inset:0;z-index:2000;background:#10251bd9;padding:12px;box-sizing:border-box;align-items:center;justify-content:center;';
+ overlay.innerHTML='<section style="width:min(760px,100%);height:min(850px,96vh);background:#fff;border-radius:18px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 15px 50px #0005"><header style="display:flex;align-items:center;justify-content:space-between;padding:12px 15px;background:#087847;color:#fff"><b>الدفع الآمن عبر Kashier</b><button type="button" onclick="closeKashierCheckout()" style="border:0;background:#fff;color:#075b38;border-radius:9px;padding:8px 13px;font-weight:bold">رجوع لسوقنا</button></header><div id="kashierCheckoutNote" style="padding:9px 12px;background:#f4fbf6;color:#365b46;font-size:13px">أكمل الدفع في النافذة الآمنة. لن يتم اعتماد الدفع إلا بعد تأكيده من الخادم.</div><iframe id="kashierCheckoutFrame" title="Kashier secure checkout" style="border:0;width:100%;flex:1;background:#fff" allow="payment *; publickey-credentials-get *" referrerpolicy="strict-origin-when-cross-origin"></iframe></section>';
+ document.body.appendChild(overlay);
+ return overlay;
+}
+function openKashierCheckout(url,order){
+ if(typeof url!=='string'||!url.startsWith('https://payments.kashier.io/session/'))throw new Error('رابط جلسة الدفع غير صالح.');
+ activeKashierOrder=order||activeKashierOrder;
+ const overlay=ensureKashierOverlay();
+ const frame=document.getElementById('kashierCheckoutFrame');
+ document.getElementById('kashierCheckoutNote').textContent='أكمل الدفع في النافذة الآمنة. لن يتم اعتماد الدفع إلا بعد تأكيده من الخادم.';
+ frame.src=url;overlay.style.display='flex';
+}
+function closeKashierCheckout(){
+ const overlay=document.getElementById('kashierCheckoutOverlay');
+ const frame=document.getElementById('kashierCheckoutFrame');
+ if(overlay)overlay.style.display='none';
+ if(frame)frame.src='about:blank';
+ if(activeKashierOrder?.payment_reference)checkSouqnaPayment(activeKashierOrder.payment_reference);
+}
+function paymentStatusText(status){
+ if(status==='paid')return 'مدفوع ✓';
+ if(status==='failed')return 'فشل الدفع';
+ if(status==='pending')return 'بانتظار تأكيد الدفع';
+ if(status==='unpaid')return 'غير مدفوع';
+ return status||'غير محدد';
+}
+function saveLocalOrders(){
+ localStorage.setItem('souqna_orders',JSON.stringify(orders));
+ renderOrders();
+}
+async function checkSouqnaPayment(reference){
+ const order=orders.find(o=>String(o.payment_reference||'')===String(reference));
+ if(!order)return alert('لم أجد الطلب على هذا الجهاز. افتح طلباتك من نفس حساب العميل.');
+ try{
+  const token=await customerPaymentToken();
+  const result=await callSouqnaFunction('souqna-payment-status',{payment_reference:reference},token);
+  order.payment_status=result.payment_status||order.payment_status;
+  saveLocalOrders();
+  if(order.payment_status==='paid'){
+   if(activeKashierOrder?.payment_reference===reference)closeKashierCheckoutWithoutCheck();
+   showToast('تم تأكيد الدفع ✓','تم استلام تأكيد الدفع من Kashier بنجاح.');
+   if(activeKashierPoll){clearInterval(activeKashierPoll);activeKashierPoll=null;}
+  }else if(order.payment_status==='failed'){
+   showToast('تعذر إتمام الدفع','حالة العملية فاشلة. يمكنك بدء طلب جديد.');
+   if(activeKashierPoll){clearInterval(activeKashierPoll);activeKashierPoll=null;}
+  }else{
+   showToast('الدفع قيد المراجعة','لم يصل تأكيد نهائي بعد. لا تعِد الدفع الآن.');
+  }
+  return result;
+ }catch(e){
+  showToast('تعذر التحقق من الدفع',e.message||'راجع اتصال الإنترنت وحاول مرة أخرى.');
+  return null;
+ }
+}
+function closeKashierCheckoutWithoutCheck(){
+ const overlay=document.getElementById('kashierCheckoutOverlay');
+ const frame=document.getElementById('kashierCheckoutFrame');
+ if(overlay)overlay.style.display='none';
+ if(frame)frame.src='about:blank';
+}
+function startSouqnaPaymentPolling(order){
+ if(activeKashierPoll){clearInterval(activeKashierPoll);activeKashierPoll=null;}
+ let attempts=0;let checking=false;
+ activeKashierPoll=setInterval(async()=>{
+  if(checking)return;checking=true;attempts++;
+  const result=await checkSouqnaPayment(order.payment_reference);
+  checking=false;
+  if(result&&['paid','failed'].includes(result.payment_status)){
+   clearInterval(activeKashierPoll);activeKashierPoll=null;
+  }else if(attempts>=60){
+   clearInterval(activeKashierPoll);activeKashierPoll=null;
+   showToast('الدفع ما زال قيد التأكيد','افتح «طلباتي» واضغط تحقق من حالة الدفع لاحقًا.');
+  }
+ },5000);
+}
+function resumeSouqnaPayment(reference){
+ const order=orders.find(o=>String(o.payment_reference||'')===String(reference));
+ if(!order||!order.session_url)return alert('جلسة الدفع غير متاحة. استخدم زر التحقق من الحالة.');
+ openKashierCheckout(order.session_url,order);
+}
+function installKashierMessageListener(){
+ if(kashierMessageListenerInstalled)return;
+ kashierMessageListenerInstalled=true;
+ window.addEventListener('message',function(event){
+  const data=event.data||{};
+  if(event.origin==='https://payments.kashier.io'){
+   if(data.message==='contentLoaded'){
+    const note=document.getElementById('kashierCheckoutNote');if(note)note.textContent='صفحة الدفع جاهزة. أكمل العملية بأمان.';
+   }else if(data.message==='paymentSuccess'){
+    if(activeKashierOrder?.payment_reference){
+     const note=document.getElementById('kashierCheckoutNote');if(note)note.textContent='وصل إشعار من صفحة الدفع. جارٍ التحقق من النتيجة من خادم سوقنا...';
+     startSouqnaPaymentPolling(activeKashierOrder);
+     checkSouqnaPayment(activeKashierOrder.payment_reference);
+    }
+   }else if(data.message==='urlRedirection'||data.message==='merchantStoreRedirect'){
+    const redirect=(data.params&&data.params.redirectUrl)||data.redirectUrl||'';
+    const trustedReturn=SUPABASE_URL+'/functions/v1/souqna-payment-return';
+    if(typeof redirect==='string'&&redirect.startsWith(trustedReturn)){
+     const frame=document.getElementById('kashierCheckoutFrame');if(frame)frame.src=redirect;
+    }
+   }else if(data.message==='closeIframe'){
+    closeKashierCheckout();
+   }
+   return;
+  }
+  let supabaseOrigin='';try{supabaseOrigin=new URL(SUPABASE_URL).origin;}catch(_){}
+  if(event.origin===supabaseOrigin&&data.message==='souqnaPaymentReturn'){
+   if(activeKashierOrder?.payment_reference&&String(data.payment_reference||'')===String(activeKashierOrder.payment_reference)){
+    startSouqnaPaymentPolling(activeKashierOrder);
+    checkSouqnaPayment(activeKashierOrder.payment_reference);
+   }
+  }
+ });
+}
+installKashierMessageListener();
+
 async function placeOrder(){
  if(!cart.length)return alert('السلة فارغة');
  const selectedPayment=document.querySelector('input[name="paymentMethod"]:checked')?.value||'cash_on_delivery';
- if(selectedPayment!=='cash_on_delivery'){alert('وسيلة الدفع دي ظاهرة للاختيار، لكنها لسه مش مفعّلة للدفع الحقيقي. لازم نربط بوابة دفع معتمدة ونختبرها الأول. تقدر تختار الدفع عند الاستلام لإرسال الطلب الآن.');return;}
- account={name:(document.getElementById('checkoutName')?.value||'').trim(),phone:(document.getElementById('checkoutPhone')?.value||'').trim(),address:(document.getElementById('checkoutAddress')?.value||'').trim()};if(!account.name||!account.phone||!account.address){alert('اكتب اسم العميل ورقم الهاتف والعنوان بالتفصيل قبل تأكيد الطلب.');return;}localStorage.setItem('souqna_account',JSON.stringify(account));
+ account={
+  name:(document.getElementById('checkoutName')?.value||'').trim(),
+  phone:(document.getElementById('checkoutPhone')?.value||'').trim(),
+  address:(document.getElementById('checkoutAddress')?.value||'').trim()
+ };
+ if(!account.name||!account.phone||!account.address){
+  alert('اكتب اسم العميل ورقم الهاتف والعنوان بالتفصيل قبل تأكيد الطلب.');return;
+ }
+ localStorage.setItem('souqna_account',JSON.stringify(account));
  const shopId=Number(cart[0].shop_id);
- if(!Number.isInteger(shopId)||shopId<=0)return alert('تعذر تحديد المحل. أعد اختيار المنتجات من صفحة المحل.');
+ if(!Number.isSafeInteger(shopId)||shopId<=0)return alert('تعذر تحديد المحل. أعد اختيار المنتجات من صفحة المحل.');
  if(cart.some(x=>Number(x.shop_id)!==shopId))return alert('لا يمكن إرسال منتجات من أكثر من محل في طلب واحد.');
- const total=cart.reduce((a,x)=>a+Number(x.price)*Number(x.qty),0);
- const localId='SQ'+Date.now();
- const items=cart.map(x=>({product_id:Number(x.id),quantity:Number(x.qty),unit_price:Number(x.price),subtotal:Number(x.price)*Number(x.qty)}));
+ let token=SUPABASE_KEY;
  try{
-   // Create the order and its items in one SECURITY DEFINER RPC transaction.
-   // This avoids INSERT ... RETURNING being blocked by the customer's intentionally private SELECT policy.
-   const r=await fetch(`${SUPABASE_URL}/rest/v1/rpc/souqna_create_order`,{
-     method:'POST',
-     headers:{apikey:SUPABASE_KEY,Authorization:`Bearer ${SUPABASE_KEY}`,'Content-Type':'application/json'},
-     body:JSON.stringify({p_customer_name:account.name,p_customer_phone:account.phone,p_customer_address:account.address,p_shop_id:shopId,p_total_amount:total,p_status:'جديد',p_items:items})
-   });
-   const responseText=await r.text();
-   if(!r.ok)throw new Error(responseText||`HTTP ${r.status}`);
-   let dbOrder;try{dbOrder=JSON.parse(responseText)}catch(_){throw new Error('استجابة غير مفهومة من قاعدة البيانات')}
-   if(Array.isArray(dbOrder))dbOrder=dbOrder[0];
-   if(!dbOrder?.id)throw new Error('لم يتم إرجاع رقم الطلب من قاعدة البيانات');
-   const localOrder={id:localId,db_id:dbOrder.id,date:new Date().toLocaleString('ar-EG'),items:cart.map(x=>({...x})),total,status:'جديد',customer:{...account},shop_id:shopId,payment_method:'cash_on_delivery',payment_status:'unpaid'};
-   orders.unshift(localOrder);localStorage.setItem('souqna_orders',JSON.stringify(orders));
-   cart=[];saveCart();await syncOrdersFromDB();renderOrders();showPage('orders');alert(`تم إرسال الطلب للمحل بنجاح ✓\nرقم الطلب: ${dbOrder.id}`);
+  if(selectedPayment!=='cash_on_delivery')token=await customerPaymentToken();
  }catch(e){
-   console.error('Souqna atomic order RPC failed',{error:e,shopId,items,accountPhone:account.phone});
-   const detail=String(e?.message||e||'خطأ غير معروف').slice(0,700);
-   alert('لم يتم إرسال الطلب إلى المحل، ولم يتم تسجيله على قاعدة البيانات.\nالسلة ما زالت محفوظة؛ لا تعِد الطلب قبل مراجعة الخطأ.\n\nتفاصيل الخطأ: '+detail+'\n\nرقم المحل: '+String(shopId));
+  showPage('account');alert(e.message);return;
+ }
+ const button=document.querySelector('#cartPage button.checkout');
+ if(button){button.disabled=true;button.textContent='جارٍ تجهيز الطلب...';}
+ try{
+  const payload={
+   payment_method:selectedPayment,
+   shop_id:shopId,
+   items:cart.map(x=>({product_id:Number(x.id),quantity:Number(x.qty)})),
+   customer:{name:account.name,phone:account.phone,address:account.address,email:customerSession?.email||''}
+  };
+  const result=await callSouqnaFunction('souqna-payment-start',payload,token);
+  if(!result.ok||!result.order_id)throw new Error('لم يستطع الخادم إنشاء الطلب بصورة صحيحة.');
+  const order={
+   id:'SQO-'+result.order_id,db_id:result.order_id,display_id:'SQ'+String(result.order_id).padStart(6,'0'),
+   date:new Date().toLocaleString('ar-EG'),items:cart.map(x=>({...x,quantity:x.qty,product_name:x.name})),
+   total:Number(result.total_amount||0),total_amount:Number(result.total_amount||0),status:'جديد',
+   customer:{...account},shop_id:shopId,payment_method:selectedPayment,
+   payment_status:result.payment_status||'pending',payment_provider:selectedPayment==='cash_on_delivery'?null:'kashier',
+   payment_reference:result.payment_reference||'',session_url:result.session_url||''
+  };
+  orders.unshift(order);saveLocalOrders();
+  cart=[];saveCart();showPage('orders');
+  if(selectedPayment==='cash_on_delivery'){
+   alert('تم إرسال طلبك للمحل بنجاح ✓\\nرقم الطلب: '+result.order_id+'\\nالدفع عند الاستلام.');
+  }else{
+   activeKashierOrder=order;
+   openKashierCheckout(result.session_url,order);
+   startSouqnaPaymentPolling(order);
+  }
+ }catch(e){
+  console.error('Souqna payment start failed',e);
+  alert('لم يتم إتمام الطلب.\\n\\n'+(e.message||'حدث خطأ غير معروف')+'\\n\\nالسلة ما زالت محفوظة إذا لم يتم إنشاء الطلب.');
+ }finally{
+  if(button){button.disabled=false;button.textContent='تأكيد الطلب';}
  }
 }
 function statusSteps(status){const steps=['جديد','جاري التجهيز','خرج للتوصيل','تم التسليم'];const idx=steps.indexOf(status);return '<div class="steps">'+steps.map((x,i)=>`<span class="step ${i<=idx?'done':''}">${i<=idx?'✓':'○'} ${x}</span>`).join('')+'</div>';}
 function renderOrders(){
- const el=document.getElementById('orders');
- if(!el)return;
+ const el=document.getElementById('orders');if(!el)return;
  const merged=[...dbOrders,...orders.filter(o=>!dbOrders.some(d=>String(d.db_id||d.id)===String(o.db_id||o.id)))];
- if(!merged.length){el.innerHTML='<div class="empty" style="margin-top:12px">لا توجد طلبات حتى الآن</div>';return}
- el.innerHTML=merged.map(o=>`<div class="order"><div><b>طلب #${esc(o.display_id||o.id)}</b> <span class="pill">${esc(o.status||'جديد')}</span></div><div class="muted">${esc(o.date||o.created_at||'')}</div>${statusSteps(o.status||'جديد')}<div style="margin-top:7px">${(o.items||[]).map(x=>`${esc(x.product_name||x.name)} × ${x.quantity||x.qty}`).join('، ')}</div><div class="price" style="margin-top:7px">${money(o.total)}</div></div>`).join('');
+ if(!merged.length){el.innerHTML='<div class="empty" style="margin-top:12px">لا توجد طلبات حتى الآن</div>';return;}
+ el.innerHTML=merged.map(o=>{
+  const paymentLine=o.payment_method?'<div class="muted" style="margin-top:8px">وسيلة الدفع: '+esc(o.payment_method==='cash_on_delivery'?'الدفع عند الاستلام':o.payment_method==='wallet'?'محفظة إلكترونية':'بطاقة بنكية')+' — '+esc(paymentStatusText(o.payment_status))+'</div>':'';
+  let actions='';
+  if(o.payment_reference&&o.payment_status==='pending'){
+   actions='<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:9px"><button class="add" onclick="checkSouqnaPayment(\''+esc(o.payment_reference)+'\')">تحقق من حالة الدفع</button>'+(o.session_url?'<button class="add" style="background:#555" onclick="resumeSouqnaPayment(\''+esc(o.payment_reference)+'\')">استكمال الدفع</button>':'')+'</div>';
+  }
+  return '<div class="order"><div><b>طلب #'+esc(o.display_id||o.id)+'</b> <span class="pill">'+esc(o.status||'جديد')+'</span></div><div class="muted">'+esc(o.date||o.created_at||'')+'</div>'+statusSteps(o.status||'جديد')+paymentLine+'<div style="margin-top:7px">'+(o.items||[]).map(x=>esc(x.product_name||x.name)+' × '+(x.quantity||x.qty)).join('، ')+'</div><div class="price" style="margin-top:7px">'+money(o.total_amount??o.total)+'</div>'+actions+'</div>';
+ }).join('');
 }
 function saveAccount(){account={name:document.getElementById('customerName').value.trim(),phone:document.getElementById('customerPhone').value.trim(),address:document.getElementById('customerAddress').value.trim()};localStorage.setItem('souqna_account',JSON.stringify(account));alert('تم حفظ البيانات ✓');}
 function loadAccount(){document.getElementById('customerName').value=account.name||'';document.getElementById('customerPhone').value=account.phone||'';document.getElementById('customerAddress').value=account.address||'';}
