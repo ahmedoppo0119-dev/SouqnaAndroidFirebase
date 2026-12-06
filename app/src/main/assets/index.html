@@ -605,7 +605,7 @@ async function placeOrder(){
   orders.unshift(order);saveLocalOrders();
   cart=[];saveCart();showPage('orders');
   if(selectedPayment==='cash_on_delivery'){
-   alert('تم إرسال طلبك للمحل بنجاح ✓\\nرقم الطلب: '+result.order_id+'\\nالدفع عند الاستلام.');
+   alert('تم إرسال طلبك للمحل بنجاح ✓\nرقم الطلب: '+result.order_id+'\nالدفع عند الاستلام.');
   }else{
    activeKashierOrder=order;
    openKashierCheckout(result.session_url,order);
@@ -613,7 +613,7 @@ async function placeOrder(){
   }
  }catch(e){
   console.error('Souqna payment start failed',e);
-  alert('لم يتم إتمام الطلب.\\n\\n'+(e.message||'حدث خطأ غير معروف')+'\\n\\nالسلة ما زالت محفوظة إذا لم يتم إنشاء الطلب.');
+  alert('لم يتم إتمام الطلب.\n\n'+(e.message||'حدث خطأ غير معروف')+'\n\nالسلة ما زالت محفوظة إذا لم يتم إنشاء الطلب.');
  }finally{
   if(button){button.disabled=false;button.textContent='تأكيد الطلب';}
  }
