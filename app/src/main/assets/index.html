@@ -110,6 +110,19 @@ body.souqna-dark{background:#101a15;color:#e6eee9}body.souqna-dark header,body.s
 #adRoleChooser{margin-bottom:14px}
 #addAdPage.customer-publishing #adRoleChooser{border:1px solid #cce8d6}
 html[dir="ltr"] body{text-align:left}html[dir="ltr"] .category-tile,html[dir="ltr"] .hero-copy{text-align:left}
+
+/* Amazon-style product discovery cards on home */
+#products.products{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:12px}
+#products .product{display:block;min-width:0;padding:9px;border-radius:18px;background:#fff;box-shadow:0 3px 13px #173d2b0b}
+#products .product>div{width:100%;min-width:0}
+#products .product>div>div:first-child{height:auto!important;aspect-ratio:1/1;min-height:0;margin-bottom:9px!important;background:#f5f8f6!important;border-radius:13px!important}
+#products .product img{display:block;width:100%;height:100%;object-fit:contain}
+#products .product .name{font-size:14px;line-height:1.5;min-height:42px;margin:5px 1px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#products .product .muted{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#products .product .price{font-size:17px;margin-top:5px}
+#products .product .add{width:100%;font-size:13px;padding:9px 5px;border-radius:11px}
+@media(max-width:650px){#products.products{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}#products .product{padding:8px}}
+
 </style>
 </head>
 <body class="auth-locked">
@@ -178,7 +191,7 @@ html[dir="ltr"] body{text-align:left}html[dir="ltr"] .category-tile,html[dir="lt
     <div id="shops" class="grid"></div>
     <div class="section-title"><h2>📍 منتجات قريبة منك</h2></div>
     <div id="nearbyProducts" class="products"></div>
-    <div class="section-title"><h2 id="selectedShopTitle">🛍️ كل المنتجات في مصر</h2></div>
+    <div class="section-title"><h2 id="selectedShopTitle">🛍️ اكتشف المنتجات</h2></div>
     <div id="products" class="products"></div>
   </section>
 
@@ -1264,7 +1277,7 @@ const SOUQNA_EN={
 'سوق المستعمل':'Used market','بيع وشراء المستعمل':'Buy & sell used items','مندوب منطقتك':'Local courier','توصيل محلي':'Local delivery','صنايعي قريب منك':'Nearby tradespeople','خدمات وحرفيين':'Services & professionals','خاماتك':'Building materials','بناء وتشطيب':'Construction & finishing',
 '⭐ خدمات مميزة':'⭐ Featured services','عروض وتخفيضات':'Offers & discounts','اكتشف منتجات المحلات':'Explore shop products','خدمات منزلية':'Home services','صيانة ونقل وتركيب':'Repair, moving & installation',
 'فرص عمل':'Job opportunities','قريبًا على سوقنا':'Coming soon to Souqna','أضف إعلانك':'Add your listing','اختار أي قسم وانشر إعلانك':'Choose a category and publish',
-'📍 محلات قريبة منك':'📍 Shops near you','🏪 كل المحلات':'🏪 All shops','📍 منتجات قريبة منك':'📍 Products near you','🛍️ كل المنتجات في مصر':'🛍️ All products in Egypt',
+'📍 محلات قريبة منك':'📍 Shops near you','🏪 كل المحلات':'🏪 All shops','📍 منتجات قريبة منك':'📍 Products near you','🛍️ اكتشف المنتجات':'🛍️ Discover products',
 '← الرئيسية':'← Home','➕ أضف إعلانك':'➕ Add your listing','اختار القسم المناسب، وهيظهر لك نموذج البيانات الخاص بيه.':'Choose a category to open its listing form.',
 'مستعمل ومنتجات متنوعة':'Used & miscellaneous items','سيارات':'Cars','خامات ومواد بناء':'Building materials','صنايعي وخدمات':'Tradespeople & services','مندوب توصيل':'Delivery courier','محل / نشاط تجاري':'Shop / business',
 'إعلاناتي':'My listings','تحديث إعلاناتي':'Refresh my listings','اضغط تحديث إعلاناتي لعرض إعلاناتك المنشورة.':'Tap refresh to view your published listings.',
