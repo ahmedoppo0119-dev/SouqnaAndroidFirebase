@@ -105,7 +105,11 @@ main{padding:13px 14px 30px;}
 @media(min-width:600px){.featured-grid{grid-template-columns:repeat(4,minmax(0,1fr));}.category-tile{min-height:150px;}}
  .search-results-list{display:grid;gap:18px;margin-top:14px}.search-result-group h3{font-size:17px;margin:0 0 10px;color:#087847}.search-result-group .grid{grid-template-columns:repeat(2,minmax(0,1fr))}@media(max-width:390px){.search-result-group .grid{grid-template-columns:1fr}}
 body.auth-locked{padding-bottom:0}body.auth-locked .souqna-header .location,body.auth-locked .souqna-header .search,body.auth-locked footer,body.auth-locked .topbar .top-icon{display:none!important}body.auth-locked main{padding-top:22px}.settingsPage h3{margin:0 0 8px}.form label{display:grid;gap:6px;color:#40594b;font-size:14px;font-weight:700}.form label input,.form label select,.form label textarea{width:100%;border:1px solid #dce8e0;border-radius:11px;padding:12px;font:inherit;color:#17221d;background:#fff}
-body.souqna-dark{background:#101a15;color:#e6eee9}body.souqna-dark header,body.souqna-dark .card,body.souqna-dark .order{background:#1a2921;color:#e6eee9;border-color:#30463a}body.souqna-dark input,body.souqna-dark select,body.souqna-dark textarea{background:#203229;color:#f3f7f4;border-color:#40594b}body.souqna-dark .muted{color:#b7c8bd}</style>
+body.souqna-dark{background:#101a15;color:#e6eee9}body.souqna-dark header,body.souqna-dark .card,body.souqna-dark .order{background:#1a2921;color:#e6eee9;border-color:#30463a}body.souqna-dark input,body.souqna-dark select,body.souqna-dark textarea{background:#203229;color:#f3f7f4;border-color:#40594b}body.souqna-dark .muted{color:#b7c8bd}
+#adRoleChooser{margin-bottom:14px}#addAdPage:not(.customer-publishing)>.grid,#addAdPage:not(.customer-publishing)>.card{display:none!important}
+#addAdPage.customer-publishing #adRoleChooser{border:1px solid #cce8d6}
+html[dir="ltr"] body{text-align:left}html[dir="ltr"] .category-tile,html[dir="ltr"] .hero-copy{text-align:left}
+</style>
 </head>
 <body class="auth-locked">
 <header class="souqna-header">
@@ -177,7 +181,15 @@ body.souqna-dark{background:#101a15;color:#e6eee9}body.souqna-dark header,body.s
     <div id="products" class="products"></div>
   </section>
 
-  <section id="addAdPage" class="page"><button class="back" onclick="showPage('home')">← الرئيسية</button><h2>➕ أضف إعلانك</h2><p class="muted">اختار القسم المناسب، وهيظهر لك نموذج البيانات الخاص بيه.</p><div class="grid" style="margin-top:14px">
+  <section id="addAdPage" class="page">
+<div id="adRoleChooser" class="card" style="margin-top:14px">
+<h3>طريقة النشر</h3><p class="muted">اختار الحساب اللي هتنشر الإعلان باسمه.</p>
+<div class="grid" style="grid-template-columns:1fr 1fr">
+<button class="category-tile" onclick="selectAdPublishingRole('customer')"><span class="category-icon">👤</span><b>النشر بحساب العميل</b><small>إعلان شخصي أو بيع مستعمل</small></button>
+<button class="category-tile" onclick="selectAdPublishingRole('merchant')"><span class="category-icon">🏪</span><b>النشر بحساب التاجر</b><small>منتجات ونشاط المحل</small></button>
+</div><div id="adRoleMessage" class="muted" style="margin-top:10px"></div>
+</div>
+<button class="back" onclick="showPage('home')">← الرئيسية</button><h2>➕ أضف إعلانك</h2><p class="muted">اختار القسم المناسب، وهيظهر لك نموذج البيانات الخاص بيه.</p><div class="grid" style="margin-top:14px">
 <button class="category-tile" onclick="chooseAdCategory('used')"><span class="category-icon">♻️</span><b>مستعمل ومنتجات متنوعة</b></button><button class="category-tile" onclick="chooseAdCategory('cars')"><span class="category-icon">🚗</span><b>سيارات</b></button><button class="category-tile" onclick="chooseAdCategory('realestate')"><span class="category-icon">🏠</span><b>عقارات</b></button><button class="category-tile" onclick="chooseAdCategory('materials')"><span class="category-icon">🧱</span><b>خامات ومواد بناء</b></button><button class="category-tile" onclick="chooseAdCategory('crafts')"><span class="category-icon">🧰</span><b>صنايعي وخدمات</b></button><button class="category-tile" onclick="chooseAdCategory('couriers')"><span class="category-icon">🛵</span><b>مندوب توصيل</b></button><button class="category-tile" onclick="chooseAdCategory('electronics')"><span class="category-icon">📱</span><b>إلكترونيات</b></button><button class="category-tile" onclick="chooseAdCategory('pharmacy')"><span class="category-icon">💊</span><b>صيدلية</b></button><button class="category-tile" onclick="chooseAdCategory('supermarket')"><span class="category-icon">🧺</span><b>سوبر ماركت</b></button><button class="category-tile" onclick="chooseAdCategory('produce')"><span class="category-icon">🥬</span><b>خضار وفاكهة</b></button><button class="category-tile" onclick="chooseAdCategory('shops')"><span class="category-icon">🏪</span><b>محل / نشاط تجاري</b></button></div>
 <div class="card" style="margin-top:14px"><label style="display:flex;gap:9px;align-items:center"><input id="adPromotionOptional" type="checkbox"> أريد معرفة خيارات ترويج الإعلان المدفوع (اختياري)</label><p class="muted">النشر العادي لا يتطلب الترويج، ولن يتم خصم أي مبلغ بدون موافقتك.</p></div>
 <div class="card" style="margin-top:12px"><h3>إعلاناتي</h3><button class="add" onclick="loadMyAds()">تحديث إعلاناتي</button><div id="myAdsList" style="margin-top:10px"><div class="muted">اضغط تحديث إعلاناتي لعرض إعلاناتك المنشورة.</div></div></div></section>
@@ -1216,6 +1228,76 @@ function applyAuthGate(){if(customerSession?.access_token){document.body.classLi
 async function bootCustomerSession(){if(!customerSession?.access_token){applyAuthGate();return;}try{if(jwtNeedsRefresh(customerSession.access_token))await refreshSouqnaSession(customerSession,'souqna_customer_session');const r=await fetch(SUPABASE_URL+'/auth/v1/user',{cache:'no-store',headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+customerSession.access_token}});if(!r.ok)throw new Error('انتهت الجلسة');applyAuthGate();await loadAccount();showPage('home');}catch(e){customerSession=null;localStorage.removeItem('souqna_customer_session');applyAuthGate();}}
 function showPage(page){if(!customerSession?.access_token&&page!=='account'){showAuthGate();return;}['home','shop','cart','orders','account','settings','seller','used','crafts','couriers','cars','materials','realestate','electronics','pharmacy','searchResults','addAd'].forEach(x=>{const el=document.getElementById(x+'Page');if(el)el.classList.toggle('active',x===page);const n=document.getElementById('nav'+x.charAt(0).toUpperCase()+x.slice(1));if(n)n.classList.toggle('active',x===page)});if(page==='cart')renderCart();if(page==='orders')renderOrders();if(page==='account'){renderCustomerAccount();}if(page==='settings'){loadAccount();renderCustomerAccount();applyAppPreferences();loadPromotions();}if(page==='addAd'){loadMyAds();}if(page==='home')applyLocationFilter();if(page==='shop')renderShopDetail();if(page==='seller'){renderSellerAccount();if(sellerUnlocked)loadSellerShop().then(()=>syncOrdersFromDB());else renderSeller();}if(page==='used')loadFeature('used');if(page==='crafts')loadFeature('crafts');if(page==='couriers')loadFeature('couriers');if(page==='cars')loadFeature('cars');if(page==='materials')loadFeature('materials');if(page==='realestate')loadFeature('realestate');}
 setupListingImagePreviews();setupLocations();applyAppPreferences();load();renderOrders();renderCustomerAccount();renderSeller();bootCustomerSession();startDbSync();
+</script>
+
+<script>
+/* Souqna publishing-account separation and real bilingual UI */
+function selectAdPublishingRole(role){
+ const page=document.getElementById('addAdPage'),msg=document.getElementById('adRoleMessage');
+ if(role==='customer'){
+  page.classList.add('customer-publishing');
+  msg.textContent='هتنشر باسم حساب العميل. اختار القسم المناسب من القائمة.';
+  localStorage.setItem('souqna_ad_publishing_role','customer');
+  return;
+ }
+ localStorage.setItem('souqna_ad_publishing_role','merchant');
+ page.classList.remove('customer-publishing');
+ if(!sellerSession?.access_token){
+  msg.textContent='حساب التاجر غير مسجل. سجّل الدخول أو أنشئ حساب تاجر جديد للمتابعة.';
+  showPage('seller');
+  setTimeout(()=>{const el=document.getElementById('sellerEmail');if(el)el.focus();},150);
+  return;
+ }
+ showPage('seller');
+ if(typeof sellerLogin==='function'&&!sellerUnlocked) sellerLogin();
+ setTimeout(()=>{const el=document.getElementById('sellerProductName');if(el)el.focus();},250);
+}
+const SOUQNA_EN={
+'اختر المحافظة':'Choose governorate','اختر المنطقة':'Choose area','ابحث عن منتج أو محل أو خدمة...':'Search for a product, shop, or service...',
+'جاري الاتصال بقاعدة البيانات...':'Connecting to database...','سوق واحد لكل احتياجاتك':'One marketplace for everything','أهلاً بيك في سوقنا':'Welcome to Souqna',
+'تسوّق • بيع • اشتري • اطلب خدمة من محلات وخدمات منطقتك بكل سهولة':'Shop • sell • buy • request local services with ease',
+'♻️ اكتشف المستعمل':'♻️ Explore used items','🚗 بيع عربيتك':'🚗 Sell your car','تصفّح الأقسام':'Browse categories','اختار اللي بتدور عليه':'Choose what you need',
+'محلات وخدمات':'Shops & services','اكتشف المحلات':'Explore shops','خضار وفاكهة':'Fruit & vegetables','منتجات طازجة':'Fresh produce','سوبر ماركت':'Supermarket','احتياجات البيت':'Household needs',
+'عقارات':'Real estate','بيع وإيجار':'Buy & rent','إلكترونيات':'Electronics','موبايلات وأجهزة':'Phones & devices','صيدلية':'Pharmacy','منتجات صيدلية':'Pharmacy products',
+'سوق المستعمل':'Used market','بيع وشراء المستعمل':'Buy & sell used items','مندوب منطقتك':'Local courier','توصيل محلي':'Local delivery','صنايعي قريب منك':'Nearby tradespeople','خدمات وحرفيين':'Services & professionals','خاماتك':'Building materials','بناء وتشطيب':'Construction & finishing',
+'⭐ خدمات مميزة':'⭐ Featured services','عروض وتخفيضات':'Offers & discounts','اكتشف منتجات المحلات':'Explore shop products','خدمات منزلية':'Home services','صيانة ونقل وتركيب':'Repair, moving & installation',
+'فرص عمل':'Job opportunities','قريبًا على سوقنا':'Coming soon to Souqna','أضف إعلانك':'Add your listing','اختار أي قسم وانشر إعلانك':'Choose a category and publish',
+'📍 محلات قريبة منك':'📍 Shops near you','🏪 كل المحلات':'🏪 All shops','📍 منتجات قريبة منك':'📍 Products near you','🛍️ كل المنتجات في مصر':'🛍️ All products in Egypt',
+'← الرئيسية':'← Home','➕ أضف إعلانك':'➕ Add your listing','اختار القسم المناسب، وهيظهر لك نموذج البيانات الخاص بيه.':'Choose a category to open its listing form.',
+'مستعمل ومنتجات متنوعة':'Used & miscellaneous items','سيارات':'Cars','خامات ومواد بناء':'Building materials','صنايعي وخدمات':'Tradespeople & services','مندوب توصيل':'Delivery courier','محل / نشاط تجاري':'Shop / business',
+'إعلاناتي':'My listings','تحديث إعلاناتي':'Refresh my listings','اضغط تحديث إعلاناتي لعرض إعلاناتك المنشورة.':'Tap refresh to view your published listings.',
+'👤 حساب سوقنا':'👤 Souqna account','سجّل الدخول أو أنشئ حسابًا جديدًا للمتابعة واستخدام سوقنا.':'Sign in or create an account to continue using Souqna.',
+'البريد الإلكتروني':'Email address','كلمة المرور':'Password','إنشاء حساب جديد':'Create account','تسجيل الدخول':'Sign in','⚙️ الإعدادات':'⚙️ Settings','👤 حسابي':'👤 My account',
+'الاسم بالكامل':'Full name','اكتب اسمك':'Enter your name','رقم الهاتف':'Phone number','رقم الموبايل':'Mobile number','المحافظة':'Governorate','المنطقة أو الحي':'Area or district',
+'العنوان بالتفصيل':'Full address','الشارع ورقم العقار وأقرب علامة مميزة':'Street, building number and nearby landmark','حفظ بياناتي':'Save my details',
+'🔔 الإشعارات':'🔔 Notifications','تفعيل إشعارات الطلبات والتنبيهات على هاتفك.':'Enable order notifications and alerts on your phone.',
+'تفعيل الإشعارات':'Enable notifications','⚙️ تفضيلات التطبيق':'⚙️ App preferences','اللغة':'Language','العربية':'Arabic','فاتح':'Light','داكن':'Dark','حسب الجهاز':'System default','حفظ التفضيلات':'Save preferences',
+'⭐ المنتجات والإعلانات المروّجة':'⭐ Promoted products & listings','تظهر الحملات المدفوعة النشطة فقط، وتختفي تلقائيًا عند انتهاء المدة.':'Only active paid campaigns are shown and disappear automatically when they expire.',
+'المساعدة والدعم':'Help & support','مركز المساعدة':'Help center','عن سوقنا':'About Souqna','الخصوصية':'Privacy','إدارة الحساب':'Account management','تسجيل الخروج':'Sign out',
+'👨‍💼 حساب التاجر':'👨‍💼 Merchant account','أنشئ حساب تاجر بالبريد الإلكتروني وكلمة المرور، ثم استخدم إدارة المحل لإدارة الطلبات.':'Create a merchant account with your email and password, then manage your shop and orders.',
+'البريد الإلكتروني للتاجر':'Merchant email','كلمة المرور (6 أحرف على الأقل)':'Password (at least 6 characters)','إنشاء حساب تاجر':'Create merchant account','حساب التاجر':'Merchant account',
+'🏪 إدارة المحل':'🏪 Shop management','دخول لوحة المحل':'Open shop dashboard','➕ إضافة منتج':'➕ Add product','اسم المنتج':'Product name','السعر بالجنيه':'Price in EGP','اختر قسم المنتج':'Choose product category','إضافة المنتج':'Add product',
+'🛍️ منتجات المحل':'🛍️ Shop products','تحديث المنتجات':'Refresh products','📦 طلبات المحل':'📦 Shop orders','الرئيسية':'Home','السلة':'Cart','طلباتي':'My orders','إدارة المحل':'Manage shop',
+'طريقة النشر':'Publishing account','اختار الحساب اللي هتنشر الإعلان باسمه.':'Choose which account will publish this listing.',
+'النشر بحساب العميل':'Publish as customer','إعلان شخصي أو بيع مستعمل':'Personal listing or used-item sale','النشر بحساب التاجر':'Publish as merchant','منتجات ونشاط المحل':'Shop products and business',
+'هتنشر باسم حساب العميل. اختار القسم المناسب من القائمة.':'You will publish using your customer account. Choose a category below.',
+'حساب التاجر غير مسجل. سجّل الدخول أو أنشئ حساب تاجر جديد للمتابعة.':'No merchant account is signed in. Sign in or create a merchant account to continue.'
+};
+function souqnaTranslate(){
+ let prefs={language:'ar'};try{prefs=Object.assign(prefs,JSON.parse(localStorage.getItem('souqna_preferences')||'{}'));}catch(e){}
+ const en=prefs.language==='en';document.documentElement.lang=en?'en':'ar';document.documentElement.dir=en?'ltr':'rtl';
+ const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
+ nodes.forEach(n=>{if(!n.__souqnaOriginal)n.__souqnaOriginal=n.nodeValue;const original=n.__souqnaOriginal;const key=original.trim();if(!key)return;const translated=SOUQNA_EN[key];if(en&&translated)n.nodeValue=original.replace(key,translated);else if(!en&&translated)n.nodeValue=original;});
+ document.querySelectorAll('[placeholder],[title],[aria-label]').forEach(el=>['placeholder','title','aria-label'].forEach(a=>{const v=el.getAttribute(a);if(!v)return;if(!el.dataset['souqnaOriginal'+a])el.dataset['souqnaOriginal'+a]=v;const orig=el.dataset['souqnaOriginal'+a];if(en&&SOUQNA_EN[orig])el.setAttribute(a,SOUQNA_EN[orig]);else if(!en)el.setAttribute(a,orig);}));
+}
+const souqnaTranslationObserver=new MutationObserver(()=>{if(!window.__souqnaTranslating){window.__souqnaTranslating=true;requestAnimationFrame(()=>{souqnaTranslate();window.__souqnaTranslating=false;});}});
+souqnaTranslationObserver.observe(document.body,{childList:true,subtree:true,characterData:true});
+const souqnaOriginalSavePreferences=saveAppPreferences;
+saveAppPreferences=function(){souqnaOriginalSavePreferences();souqnaTranslate();};
+const souqnaOriginalApplyPreferences=applyAppPreferences;
+applyAppPreferences=function(){souqnaOriginalApplyPreferences();souqnaTranslate();};
+document.addEventListener('DOMContentLoaded',souqnaTranslate);
+setTimeout(souqnaTranslate,0);
 </script>
 </body>
 </html>
