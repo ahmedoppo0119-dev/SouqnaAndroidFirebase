@@ -621,7 +621,13 @@ async function placeOrder(){
 function statusSteps(status){const steps=['جديد','جاري التجهيز','خرج للتوصيل','تم التسليم'];const idx=steps.indexOf(status);return '<div class="steps">'+steps.map((x,i)=>`<span class="step ${i<=idx?'done':''}">${i<=idx?'✓':'○'} ${x}</span>`).join('')+'</div>';}
 function renderOrders(){
  const el=document.getElementById('orders');if(!el)return;
- const merged=[...dbOrders,...orders.filter(o=>!dbOrders.some(d=>String(d.db_id||d.id)===String(o.db_id||o.id)))];
+ const merged=[
+  ...dbOrders.map(d=>{
+   const local=orders.find(o=>String(o.db_id||o.id)===String(d.db_id||d.id));
+   return local?{...local,...d,session_url:local.session_url||d.session_url||'',payment_reference:d.payment_reference||local.payment_reference||''}:d;
+  }),
+  ...orders.filter(o=>!dbOrders.some(d=>String(d.db_id||d.id)===String(o.db_id||o.id)))
+ ];
  if(!merged.length){el.innerHTML='<div class="empty" style="margin-top:12px">لا توجد طلبات حتى الآن</div>';return;}
  el.innerHTML=merged.map(o=>{
   const paymentLine=o.payment_method?'<div class="muted" style="margin-top:8px">وسيلة الدفع: '+esc(o.payment_method==='cash_on_delivery'?'الدفع عند الاستلام':o.payment_method==='wallet'?'محفظة إلكترونية':'بطاقة بنكية')+' — '+esc(paymentStatusText(o.payment_status))+'</div>':'';
