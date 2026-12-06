@@ -256,17 +256,24 @@ let account=JSON.parse(localStorage.getItem('souqna_account')||'{}');
 
 async function api(table,params=""){
  const url=`${SUPABASE_URL}/rest/v1/${table}${params}`;
- const controller=new AbortController();
- const timer=setTimeout(()=>controller.abort(),12000);
- try{
-  const r=await fetch(url,{cache:'no-store',signal:controller.signal,headers:{apikey:SUPABASE_KEY,Authorization:`Bearer ${SUPABASE_KEY}`,Accept:'application/json', 'Cache-Control':'no-cache'}});
-  const body=await r.text();
-  if(!r.ok)throw new Error(`${table}: HTTP ${r.status} — ${body}`);
-  return body?JSON.parse(body):[];
- }catch(e){
-  if(e.name==='AbortError') throw new Error(`${table}: انتهت مهلة الاتصال بـ Supabase`);
-  throw e;
- }finally{clearTimeout(timer);}
+ let lastError=null;
+ for(let attempt=1;attempt<=2;attempt++){
+  const controller=new AbortController();
+  const timer=setTimeout(()=>controller.abort(),25000);
+  try{
+   const r=await fetch(url,{cache:'no-store',signal:controller.signal,headers:{apikey:SUPABASE_KEY,Authorization:`Bearer ${SUPABASE_KEY}`,Accept:'application/json','Cache-Control':'no-cache'}});
+   const body=await r.text();
+   if(!r.ok)throw new Error(`${table}: HTTP ${r.status} — ${body}`);
+   return body?JSON.parse(body):[];
+  }catch(e){
+   lastError=e;
+   const retryable=e.name==='AbortError'||e instanceof TypeError;
+   if(!retryable||attempt===2)break;
+   await new Promise(resolve=>setTimeout(resolve,900));
+  }finally{clearTimeout(timer);}
+ }
+ if(lastError?.name==='AbortError')throw new Error(`${table}: انتهت مهلة الاتصال بـ Supabase بعد محاولتين`);
+ throw lastError||new Error(`${table}: تعذر الاتصال بـ Supabase`);
 }
 function esc(v){return String(v??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m]));}
 function money(v){return v!=null?Number(v).toLocaleString('ar-EG')+' جنيه':'—'}
