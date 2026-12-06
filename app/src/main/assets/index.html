@@ -805,14 +805,15 @@ function renderSeller(){
  login.classList.add('hidden');panel.classList.remove('hidden');
  const shop=currentSellerShop;
  const createCard=document.getElementById('createShopCard');if(createCard)createCard.classList.toggle('hidden',!!shop);
- document.getElementById('sellerShopName').textContent=shop?`🏪 ${shop.name}`:'لا يوجد محل مرتبط بهذا الحساب';
+ document.getElementById('sellerShopName').textContent=shop?'🏪 '+shop.name:'لا يوجد محل مرتبط بهذا الحساب';
  renderSellerProducts();
  const el=document.getElementById('sellerOrders');
  const list=dbOrders;
  if(!list.length){el.innerHTML='<div class="empty">لا توجد طلبات حتى الآن</div>';return;}
  el.innerHTML=list.map(o=>{
   const c=o.customer||{name:o.customer_name,phone:o.customer_phone,address:o.customer_address};
-  const current=o.status||'جديد',oid=o.db_id||o.id;
+  const current=o.status||'جديد';
+  const oid=String(o.db_id||o.id||'').replace(/[^0-9]/g,'');
   const method=o.payment_method||'cash_on_delivery';
   const methodLabel=method==='cash_on_delivery'?'الدفع عند الاستلام':method==='wallet'?'المحفظة الإلكترونية':'البطاقة البنكية';
   const payment=o.payment_status||'unpaid';
@@ -820,7 +821,9 @@ function renderSeller(){
   const paymentBlocked=method!=='cash_on_delivery'&&payment!=='paid';
   const blocked=paymentBlocked||payment==='failed';
   const warning=paymentBlocked?'<div class="notice" style="margin-top:8px">لا تسلّم الطلب قبل تأكيد الدفع من Kashier</div>':'';
-  return \`<div class="order"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b>طلب #\${esc(o.display_id||o.id)}</b><span class="pill">\${esc(current)}</span></div><div class="muted">\${esc(o.date||o.created_at||'')}</div><div class="muted" style="margin-top:5px">💳 الدفع: \${esc(methodLabel)} — الحالة: \${esc(paymentLabel)}</div>\${warning}\${statusSteps(current)}<div style="margin-top:8px">👤 \${esc(c.name||'العميل')}<br>📞 \${esc(c.phone||'')}<br>📍 \${esc(c.address||'')}</div><div style="margin-top:8px">\${(o.items||[]).map(x=>\`\${esc(x.product_name||x.name)} × \${x.quantity||x.qty}\`).join('، ')}</div><div class="price" style="margin-top:8px">\${money(o.total_amount??o.total)}</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:9px"><button class="add" \${blocked||current==='جاري التجهيز'?'disabled':''} onclick="setOrderStatusById('\${esc(oid)}','جاري التجهيز')">قبول الطلب</button><button class="add" style="background:#777" \${blocked||current==='خرج للتوصيل'?'disabled':''} onclick="setOrderStatusById('\${esc(oid)}','خرج للتوصيل')">خرج للتوصيل</button></div><button class="add" style="width:100%;margin-top:7px;background:#555" \${blocked||current==='تم التسليم'?'disabled':''} onclick="setOrderStatusById('\${esc(oid)}','تم التسليم')">تم التسليم</button></div>\`;
+  const itemList=(o.items||[]).map(x=>esc(x.product_name||x.name)+' × '+(x.quantity||x.qty)).join('، ');
+  const amount=money(o.total_amount??o.total);
+  return '<div class="order"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b>طلب #'+esc(o.display_id||o.id)+'</b><span class="pill">'+esc(current)+'</span></div><div class="muted">'+esc(o.date||o.created_at||'')+'</div><div class="muted" style="margin-top:5px">💳 الدفع: '+esc(methodLabel)+' — الحالة: '+esc(paymentLabel)+'</div>'+warning+statusSteps(current)+'<div style="margin-top:8px">👤 '+esc(c.name||'العميل')+'<br>📞 '+esc(c.phone||'')+'<br>📍 '+esc(c.address||'')+'</div><div style="margin-top:8px">'+itemList+'</div><div class="price" style="margin-top:8px">'+amount+'</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:9px"><button class="add" '+(blocked||current==='جاري التجهيز'?'disabled':'')+' onclick="setOrderStatusById(&quot;'+oid+'&quot;,&quot;جاري التجهيز&quot;)">قبول الطلب</button><button class="add" style="background:#777" '+(blocked||current==='خرج للتوصيل'?'disabled':'')+' onclick="setOrderStatusById(&quot;'+oid+'&quot;,&quot;خرج للتوصيل&quot;)">خرج للتوصيل</button></div><button class="add" style="width:100%;margin-top:7px;background:#555" '+(blocked||current==='تم التسليم'?'disabled':'')+' onclick="setOrderStatusById(&quot;'+oid+'&quot;,&quot;تم التسليم&quot;)">تم التسليم</button></div>';
  }).join('');
 }
 function renderSellerProducts(){
