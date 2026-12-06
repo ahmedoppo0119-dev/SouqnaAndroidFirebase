@@ -151,6 +151,7 @@ footer button.active{color:#087847}
     <div id="sellerLoggedCard" class="card hidden" style="margin-top:12px">
       <b>حساب التاجر</b>
       <div id="sellerLoggedEmail" class="muted" style="margin-top:6px"></div>
+      <button class="checkout" style="margin-top:10px" onclick="enableNotifications()">🔔 تفعيل إشعارات طلبات المحل</button>
       <button class="add" style="margin-top:10px" onclick="sellerSignOut()">تسجيل الخروج</button>
     </div>
     <h2 style="margin-top:22px">🏪 إدارة المحل</h2>
@@ -666,7 +667,7 @@ async function customerSignIn(){
   customerSession={access_token:data.access_token,refresh_token:data.refresh_token,email:data.user?.email||email,user_id:data.user?.id||'',account_type:'customer'};localStorage.setItem('souqna_customer_session',JSON.stringify(customerSession));setCustomerAuthMsg('تم تسجيل الدخول ✓',true);renderCustomerAccount();
  }catch(e){setCustomerAuthMsg(e.message||'تعذر تسجيل الدخول.');}
 }
-function customerSignOut(){customerSession=null;localStorage.removeItem('souqna_customer_session');setCustomerAuthMsg('تم تسجيل الخروج.');renderCustomerAccount();}
+async function customerSignOut(){if(customerSession?.access_token)await registerNativePushDevice('unregister','customer',customerSession);customerSession=null;localStorage.removeItem('souqna_customer_session');setCustomerAuthMsg('تم تسجيل الخروج.');renderCustomerAccount();}
 let sellerSession=JSON.parse(localStorage.getItem('souqna_seller_session')||'null');
 let sellerUnlocked=!!(sellerSession?.access_token);
 // Never infer a merchant's shop from the first public shop row.
@@ -681,13 +682,52 @@ function showToast(title,body){
  el.innerHTML=`<button class="close" aria-label="إغلاق" onclick="this.parentElement.remove()">×</button><b>🔔 ${esc(title)}</b><div>${esc(body)}</div>`;
  wrap.appendChild(el); setTimeout(()=>el.remove(),7000);
 }
+async function registerNativePushDevice(action='register', roleOverride=null, sessionOverride=null){
+ const bridge=window.SouqnaAndroid;
+ if(!bridge||typeof bridge.getFcmToken!=='function')return false;
+ const merchantPage=document.getElementById('sellerPage')?.classList.contains('active');
+ const role=roleOverride||(merchantPage?'merchant':'customer');
+ let session=sessionOverride||(role==='merchant'?sellerSession:customerSession);
+ if(!session?.access_token){showToast('الإشعارات','سجّل الدخول إلى حسابك أولًا لتفعيل إشعارات الطلبات.');return true;}
+ const token=String(bridge.getFcmToken()||'').trim();
+ if(!token){showToast('الإشعارات','رمز إشعارات الهاتف لم يجهز بعد. انتظر قليلًا ثم حاول مرة أخرى.');return true;}
+ let shopId=null;
+ if(role==='merchant'&&action==='register'){
+   await loadSellerShop();
+   if(!currentSellerShop?.id){showToast('الإشعارات','اربط حساب التاجر بمحل أولًا، ثم فعّل الإشعارات.');return true;}
+   shopId=currentSellerShop.id;
+ }
+ try{
+   if(jwtNeedsRefresh(session.access_token)){
+     session=await refreshSouqnaSession(session,role==='merchant'?'souqna_seller_session':'souqna_customer_session');
+   }
+   await callSouqnaFunction('souqna-register-device',{
+     action,
+     fcm_token:token,
+     role,
+     shop_id:shopId
+   },session.access_token);
+   if(action==='register'){
+     notificationReady=true;
+     showToast('الإشعارات','تم ربط هذا الهاتف بإشعارات الطلبات ✓');
+   }
+   return true;
+ }catch(e){
+   showToast('الإشعارات',e.message||'تعذر ربط إشعارات الهاتف.');
+   return true;
+ }
+}
 async function enableNotifications(){
  notificationPrimed=true;
- if(!('Notification' in window)){showToast('الإشعارات','المتصفح لا يدعم إشعارات النظام، لكن الإشعارات داخل التطبيق ستعمل.');return;}
+ if(window.SouqnaAndroid&&typeof window.SouqnaAndroid.getFcmToken==='function'){
+   await registerNativePushDevice('register');
+   return;
+ }
+ if(!('Notification' in window)){showToast('الإشعارات','هذا المتصفح لا يدعم إشعارات النظام. استخدم تطبيق سوقنا على أندرويد لتلقي إشعارات الهاتف.');return;}
  try{
   const p=await Notification.requestPermission();
   notificationReady=p==='granted';
-  showToast('الإشعارات',p==='granted'?'تم تفعيل إشعارات الطلبات ✓':'لم يتم السماح بإشعارات النظام. ستظل الإشعارات داخل التطبيق تعمل.');
+  showToast('الإشعارات',p==='granted'?'تم السماح بإشعارات المتصفح ✓':'لم يتم السماح بإشعارات النظام. ستظل الإشعارات داخل الصفحة تعمل.');
  }catch(e){showToast('الإشعارات','تعذر تفعيل إشعارات النظام.');}
 }
 function systemNotify(title,body){
@@ -767,7 +807,8 @@ async function sellerSignIn(){
    renderSellerAccount();
  }catch(e){setSellerAuthMsg(e.message||'تعذر تسجيل الدخول.');}
 }
-function sellerSignOut(){
+async function sellerSignOut(){
+ if(sellerSession?.access_token)await registerNativePushDevice('unregister','merchant',sellerSession);
  sellerSession=null;currentSellerShop=null;localStorage.removeItem('souqna_seller_session'); sellerUnlocked=false;
  setSellerAuthMsg('تم تسجيل الخروج.');renderSellerAccount();renderSeller();
 }
