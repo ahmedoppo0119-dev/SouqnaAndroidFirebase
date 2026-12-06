@@ -103,13 +103,14 @@ main{padding:13px 14px 30px;}
 .offer-card{background:#fff3ee;}.home-card{background:#f0fbf6;}.jobs-card{background:#f4f1ff;}.add-card{background:#eef7ff;}
 @media(max-width:390px){.welcome-hero{grid-template-columns:39% 61%;padding:13px 10px;min-height:205px;}.hero-phone{transform:scale(.88) rotate(-7deg);transform-origin:bottom left;left:5%;}.hero-copy h1{font-size:20px;}.hero-copy p{font-size:11px;}.hero-actions button{font-size:10px;padding:8px 7px;}.category-tile{min-height:120px;}.category-icon{width:51px;height:51px;font-size:30px;}.featured-card{min-height:112px;}}
 @media(min-width:600px){.featured-grid{grid-template-columns:repeat(4,minmax(0,1fr));}.category-tile{min-height:150px;}}
+ .search-results-list{display:grid;gap:18px;margin-top:14px}.search-result-group h3{font-size:17px;margin:0 0 10px;color:#087847}.search-result-group .grid{grid-template-columns:repeat(2,minmax(0,1fr))}@media(max-width:390px){.search-result-group .grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 <header class="souqna-header">
   <div class="topbar">
     <button class="top-icon" aria-label="البحث" onclick="document.getElementById('search').focus()">⌕</button>
-    <div class="brand-wrap"><div class="logo">سوقنا <span>🛍️</span></div><div class="tag">🇪🇬 كل محلات مصر في مكان واحد</div></div>
+    <div class="brand-wrap"><div class="logo">سوقنا <span>🛍️</span></div><div class="tag">🇪🇬 كل احتياجاتك في مكان واحد</div></div>
     <button class="top-icon" aria-label="الطلبات والتنبيهات" onclick="showPage('orders')">🔔</button>
   </div>
   <div class="location">
@@ -150,6 +151,8 @@ main{padding:13px 14px 30px;}
       <button class="category-tile" onclick="openHomeShortcut('produce')"><span class="category-icon">🥬</span><b>خضار وفاكهة</b><small>منتجات طازجة</small></button>
       <button class="category-tile" onclick="openHomeShortcut('supermarket')"><span class="category-icon">🧺</span><b>سوبر ماركت</b><small>احتياجات البيت</small></button>
       <button class="category-tile" onclick="showPage('realestate')"><span class="category-icon">🏠</span><b>عقارات</b><small>بيع وإيجار</small></button>
+      <button class="category-tile" onclick="openSouqnaCategory('electronics')"><span class="category-icon">📱</span><b>إلكترونيات</b><small>موبايلات وأجهزة</small></button>
+      <button class="category-tile" onclick="openSouqnaCategory('pharmacy')"><span class="category-icon">💊</span><b>صيدلية</b><small>منتجات صيدلية</small></button>
       <button class="category-tile" onclick="showPage('cars')"><span class="category-icon">🚗</span><b>بيع عربيتك</b><small>سيارات للبيع</small></button>
       <button class="category-tile" onclick="showPage('used')"><span class="category-icon">♻️</span><b>سوق المستعمل</b><small>بيع وشراء المستعمل</small></button>
       <button class="category-tile" onclick="showPage('couriers')"><span class="category-icon">🛵</span><b>مندوب منطقتك</b><small>توصيل محلي</small></button>
@@ -165,7 +168,7 @@ main{padding:13px 14px 30px;}
     </div>
     <div class="section-title"><h2>📍 محلات قريبة منك</h2></div>
     <div id="nearbyShops" class="grid"></div>
-    <div class="section-title"><h2>🏪 كل المحلات في مصر</h2></div>
+    <div class="section-title"><h2>🏪 كل المحلات</h2></div>
     <div id="shops" class="grid"></div>
     <div class="section-title"><h2>📍 منتجات قريبة منك</h2></div>
     <div id="nearbyProducts" class="products"></div>
@@ -280,6 +283,9 @@ main{padding:13px 14px 30px;}
     <button class="back" onclick="showPage('home')">← الرئيسية</button><h2>🧱 بيع وشراء الخامات</h2>
     <div class="card" style="margin:12px 0"><div class="notice">اعرض خامات جديدة أو فائضة عن مشروعك، مثل الأسمنت والحديد والسيراميك والدهانات وخامات التشطيب.</div><div class="form" style="margin-top:10px"><input id="materialTitle" placeholder="اسم الخامة أو المنتج"><input id="materialCategory" placeholder="التصنيف / الماركة / الوحدة"><input id="materialPrice" type="number" min="0" placeholder="السعر بالجنيه"><input id="materialPhone" placeholder="رقم التواصل"><input id="materialGov" placeholder="المحافظة"><input id="materialArea" placeholder="المنطقة"><input id="materialDesc" placeholder="الكمية والحالة والتفاصيل..."><label class="muted" for="materialImages">📷 صور الخامات والمنتج (يمكن اختيار أكثر من صورة)</label><input id="materialImages" type="file" accept="image/*" multiple><div id="materialImagesPreview" class="muted">لم يتم اختيار صور بعد</div><button class="checkout" onclick="submitListing('materials')">نشر إعلان الخامات</button><div id="materialsMsg" class="muted"></div></div></div><div id="materialsList" class="grid"><div class="empty">جاري تحميل إعلانات الخامات...</div></div>
   </section>
+  <section id="electronicsPage" class="page"><button class="back" onclick="showPage('home')">← الرئيسية</button><h2>📱 الإلكترونيات والأجهزة</h2><div class="notice">الموبايلات والأجهزة والإكسسوارات من المحلات المسجلة.</div><div id="electronicsProducts" class="products"></div></section>
+  <section id="pharmacyPage" class="page"><button class="back" onclick="showPage('home')">← الرئيسية</button><h2>💊 الصيدليات ومنتجاتها</h2><div class="notice">المنتجات الصيدلية المتاحة لدى المحلات المسجلة.</div><div id="pharmacyProducts" class="products"></div></section>
+  <section id="searchResultsPage" class="page"><button class="back" onclick="showPage('home')">← الرئيسية</button><h2 id="searchResultsTitle">نتائج البحث</h2><div id="searchResultsSummary" class="notice"></div><div id="searchResultsList" class="search-results-list"></div></section>
   <section id="realestatePage" class="page">
     <button class="back" onclick="showPage('home')">← الرئيسية</button><h2>🏠 عقارات للبيع والإيجار</h2>
     <div class="card" style="margin:12px 0"><div class="notice">انشر عقارًا للبيع أو الإيجار، واكتب نوع العقار ومكانه والسعر والتفاصيل بوضوح.</div><div class="form" style="margin-top:10px"><input id="estateTitle" placeholder="عنوان الإعلان / وصف مختصر"><input id="estateCategory" placeholder="نوع العقار: شقة، فيلا، أرض، محل..."><input id="estatePrice" type="number" min="0" placeholder="السعر أو قيمة الإيجار بالجنيه"><input id="estatePhone" placeholder="رقم التواصل"><input id="estateGov" placeholder="المحافظة"><input id="estateArea" placeholder="المنطقة"><input id="estateDesc" placeholder="المساحة، عدد الغرف، الدور، بيع أم إيجار..."><label class="muted" for="estateImages">📷 صور العقار (يمكن اختيار أكثر من صورة)</label><input id="estateImages" type="file" accept="image/*" multiple><div id="estateImagesPreview" class="muted">لم يتم اختيار صور بعد</div><button class="checkout" onclick="submitListing('realestate')">نشر إعلان العقار</button><div id="realestateMsg" class="muted"></div></div></div><div id="realestateList" class="grid"><div class="empty">جاري تحميل إعلانات العقارات...</div></div>
@@ -408,7 +414,7 @@ function applyLocationFilter(){
   const place=selectedArea?`${selectedGovernorate} — ${selectedArea}`:selectedGovernorate;
   status.textContent=`${place} — ترتيب المحلات القريبة أولًا • ${shops.length} محل و ${products.length} منتج متاحين في مصر`;
  } else {
-  status.textContent=`متصل بقاعدة البيانات ✓ — ${shops.length} محل و ${products.length} منتج في مصر`;
+  status.textContent=`متصل بقاعدة البيانات ✓ — ${shops.length} محل و ${products.length} منتج`;
  }
  status.style.background='#e8f7ef';status.style.color='#08753f';
 }
@@ -419,7 +425,7 @@ async function load(){
  try{
   let shopError=null, productError=null;
   try{ shops=await api('shops','?select=*'); }catch(e){ shopError=e; shops=[]; }
-  try{ products=await api('products','?select=id,name,price,shop_id'); }catch(e){ productError=e; products=[]; }
+  try{ products=await api('products','?select=id,name,price,shop_id,category,description'); }catch(e){ productError=e; products=[]; }
   applyLocationFilter();updateCart();
   if(shopError){
    status.textContent='تعذر تحميل المحلات من قاعدة البيانات. '+shopError.message;
@@ -466,22 +472,7 @@ function renderShopDetail(){
  renderProducts(shopProducts,'shopProducts');
 }
 function clearShop(){selectedShop=null;applyLocationFilter()}
-async function doSearch(){
- const q=document.getElementById('search').value.trim().toLowerCase();
- if(!q){selectedShop=null;applyLocationFilter();return;}
- const s=sortShopsByLocation(shops).filter(x=>String(x.name||'').toLowerCase().includes(q)||String(x.category||'').toLowerCase().includes(q));
- const p=products.filter(x=>String(x.name||'').toLowerCase().includes(q));
- const nearbyIds=new Set(nearbyShopsOnly(shops).map(x=>String(x.id)));
- const nearbyResults=s.filter(x=>nearbyIds.has(String(x.id)));
- const nearbyProductResults=p.filter(x=>nearbyIds.has(String(x.shop_id)));
- selectedShop=null;
- renderShops(nearbyResults,'nearbyShops','لا توجد نتائج قريبة لهذا البحث');
- renderShops(s,'shops','لا توجد محلات مطابقة لهذا البحث');
- renderProducts(nearbyProductResults,'nearbyProducts');
- renderProducts(p,'products');
- document.getElementById('status').textContent=`نتائج البحث في كل مصر عن: ${q}`;
-}
-function addToCart(id){const p=products.find(x=>String(x.id)===String(id));if(!p)return;const differentShop=cart.length&&cart.some(x=>String(x.shop_id)!==String(p.shop_id));if(differentShop){if(!confirm('السلة تحتوي منتجات من محل آخر. هل تريد تفريغها وإضافة هذا المنتج؟'))return;cart=[];}const old=cart.find(x=>String(x.id)===String(id));if(old)old.qty++;else cart.push({id:p.id,name:p.name,price:Number(p.price)||0,shop_id:p.shop_id,qty:1});saveCart();showPage('cart');}
+async function addToCart(id){const p=products.find(x=>String(x.id)===String(id));if(!p)return;const differentShop=cart.length&&cart.some(x=>String(x.shop_id)!==String(p.shop_id));if(differentShop){if(!confirm('السلة تحتوي منتجات من محل آخر. هل تريد تفريغها وإضافة هذا المنتج؟'))return;cart=[];}const old=cart.find(x=>String(x.id)===String(id));if(old)old.qty++;else cart.push({id:p.id,name:p.name,price:Number(p.price)||0,shop_id:p.shop_id,qty:1});saveCart();showPage('cart');}
 function saveCart(){localStorage.setItem('souqna_cart',JSON.stringify(cart));updateCart();}
 function updateCart(){const n=cart.reduce((a,x)=>a+x.qty,0);const b=document.getElementById('cartBadge');b.textContent=n;b.classList.toggle('hidden',n===0);renderCart();}
 function renderCart(){
@@ -1094,6 +1085,27 @@ async function sessionFetch(url,options={}){
  if(response.status===401){session=await refreshSouqnaSession(session,key);response=await make();}
  return response;
 }
+const souqnaSearchFeatureTables=[{label:'سوق المستعمل',table:'used_listings',page:'used',list:'usedList'},{label:'بيع عربيتك',table:'car_listings',page:'cars',list:'carsList'},{label:'الخامات',table:'material_listings',page:'materials',list:'materialsList'},{label:'عقارات',table:'real_estate_listings',page:'realestate',list:'realestateList'},{label:'صنايعي قريب منك',table:'craftspeople',page:'crafts',list:'craftsList'},{label:'مندوب منطقتك',table:'local_couriers',page:'couriers',list:'couriersList'}];
+const souqnaCategoryRules=[{page:'pharmacy',terms:['صيدلية','صيدليات','دواء','ادوية','أدوية','علاج','مسكن','بنادول','فيتامين','pharmacy','medicine']},{page:'electronics',terms:['الكترونيات','إلكترونيات','موبايل','موبايلات','هاتف','تليفون','كمبيوتر','لاب توب','لابتوب','شاشة','تلفزيون','سماعة','شاحن','تابلت','electronics','mobile','phone','laptop']},{page:'materials',terms:['خامات','مواد بناء','اسمنت','أسمنت','حديد','سيراميك','دهانات','جبس','محارة','تشطيب']},{page:'cars',terms:['سيارة','سيارات','عربية','عربيات','سياره','car']},{page:'realestate',terms:['عقار','عقارات','شقة','شقق','فيلا','أرض','ارض','إيجار','ايجار']},{page:'used',terms:['مستعمل','مستعملة','استعمال','used']},{page:'crafts',terms:['صنايعي','صنايعية','كهربائي','سباك','نقاش','نجار','فني','صيانة','حرفي']},{page:'couriers',terms:['مندوب','توصيل','دليفري','delivery']},{page:'supermarket',terms:['سوبر ماركت','بقالة','بقال','مواد غذائية','منظفات']},{page:'produce',terms:['خضار','فاكهة','فواكه','طماطم','بطاطس','بصل','خيار','تفاح','موز']}];
+function souqnaNorm(v){return String(v||'').toLowerCase().replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').trim();}
+function souqnaHas(text,term){return souqnaNorm(text).includes(souqnaNorm(term));}
+function souqnaClassify(text){for(const rule of souqnaCategoryRules){if(rule.terms.some(term=>souqnaHas(text,term)))return rule.page;}return '';}
+function souqnaProductIn(p,kind){const sh=shops.find(x=>String(x.id)===String(p.shop_id))||{};return souqnaClassify([p.name,p.category,p.description,sh.name,sh.category,sh.description].filter(Boolean).join(' '))===kind;}
+function souqnaRenderProducts(id,list,empty){const el=document.getElementById(id);if(!el)return;if(!list.length){el.innerHTML='<div class="empty">'+esc(empty)+'</div>';return;}const map={};shops.forEach(x=>map[x.id]=x.name);el.innerHTML=list.map(p=>'<div class="card product"><div><div class="name">'+esc(p.name)+'</div><div class="muted">'+esc(map[p.shop_id]||'محل')+'</div><div class="price">'+money(p.price)+'</div><button class="add" onclick="addToCart(\''+esc(p.id)+'\')">+ أضف للسلة</button></div></div>').join('');}
+function openSouqnaCategory(kind){if(kind==='electronics'){showPage('electronics');souqnaRenderProducts('electronicsProducts',products.filter(p=>souqnaProductIn(p,'electronics')),'لا توجد منتجات إلكترونيات منشورة حاليًا.');return;}if(kind==='pharmacy'){showPage('pharmacy');souqnaRenderProducts('pharmacyProducts',products.filter(p=>souqnaProductIn(p,'pharmacy')),'لا توجد منتجات صيدلية منشورة حاليًا.');return;}if(kind==='supermarket'||kind==='produce'){document.getElementById('search').value=kind==='supermarket'?'سوبر ماركت':'خضار';doSearch();}}
+async function doSearch(){
+ const input=document.getElementById('search');const q=(input?.value||'').trim();if(!q){showPage('home');applyLocationFilter();return;}
+ const rule=souqnaClassify(q);
+ const productHits=products.filter(p=>[p.name,p.category,p.description].some(v=>souqnaHas(v,q)));
+ const shopHits=shops.filter(x=>[x.name,x.category,x.description].some(v=>souqnaHas(v,q)));
+ if(rule==='electronics'||rule==='pharmacy'){showPage(rule);const hits=products.filter(p=>souqnaProductIn(p,rule));souqnaRenderProducts(rule==='electronics'?'electronicsProducts':'pharmacyProducts',hits,'لا توجد نتائج مطابقة في هذا القسم.');return;}
+ if(['used','cars','materials','realestate','crafts','couriers'].includes(rule)){const cfg=souqnaSearchFeatureTables.find(x=>x.page===rule);showPage(rule);await loadFeature(rule);const el=document.getElementById(cfg.list);if(el){const cards=Array.from(el.children);let shown=0;cards.forEach(card=>{const ok=souqnaHas(card.textContent,q);card.style.display=ok?'':'none';if(ok)shown++;});if(cards.length&&shown===0)el.innerHTML='<div class="empty">لا توجد نتائج مطابقة في هذا القسم.</div>';}return;}
+ const featureHits=await Promise.all(souqnaSearchFeatureTables.map(async cfg=>{try{const rows=await api(cfg.table,'?select=*&order=created_at.desc&limit=100');return {label:cfg.label,rows:rows.filter(row=>Object.values(row).some(v=>typeof v==='string'&&souqnaHas(v,q)))};}catch(e){return {label:cfg.label,rows:[]};}}));
+ const groups=[];if(productHits.length)groups.push({label:'المنتجات',rows:productHits.map(p=>({title:p.name,sub:(shops.find(x=>String(x.id)===String(p.shop_id))||{}).name||'محل',price:p.price,product:p}))});if(shopHits.length)groups.push({label:'المحلات',rows:shopHits.map(x=>({title:x.name,sub:x.category||'محل',shop:x}))});
+ featureHits.forEach(g=>{if(g.rows.length)groups.push({label:g.label,rows:g.rows.map(x=>({title:x.title||x.name||g.label,sub:[x.category,x.governorate,x.area].filter(Boolean).join(' • '),price:x.price,phone:x.phone}))});});
+ document.getElementById('searchResultsTitle').textContent='نتائج البحث: '+q;document.getElementById('searchResultsSummary').textContent='بحثنا في المنتجات والمحلات والإعلانات والخدمات والأقسام المتاحة.';
+ const out=document.getElementById('searchResultsList');out.innerHTML=groups.length?groups.map(g=>'<section class="search-result-group"><h3>'+esc(g.label)+'</h3><div class="grid">'+g.rows.map(x=>{if(x.product)return '<div class="card"><div class="name">'+esc(x.title)+'</div><div class="muted">'+esc(x.sub)+'</div><div class="price">'+money(x.price)+'</div><button class="add" onclick="addToCart(\''+esc(x.product.id)+'\')">+ أضف للسلة</button></div>';if(x.shop)return '<div class="card shop" onclick="openShop(\''+esc(x.shop.id)+'\')"><div class="name">'+esc(x.title)+'</div><div class="muted">'+esc(x.sub)+'</div></div>';return '<div class="card"><div class="name">'+esc(x.title)+'</div><div class="muted">'+esc(x.sub)+'</div>'+(x.price!=null?'<div class="price">'+money(x.price)+'</div>':'')+(x.phone?'<div>📞 '+esc(x.phone)+'</div>':'')+'</div>';}).join('')+'</div></section>').join(''):'<div class="empty">لا توجد نتائج مطابقة. جرّب كلمة أخرى.</div>';showPage('searchResults');
+}
 const featureConfig={used:{table:'used_listings',list:'usedList',images:'usedImages',preview:'usedImagesPreview',title:'usedTitle',price:'usedPrice',phone:'usedPhone',gov:'usedGov',area:'usedArea',desc:'usedDesc',msg:'usedMsg'},crafts:{table:'craftspeople',list:'craftsList',title:'craftName',type:'craftType',phone:'craftPhone',gov:'craftGov',area:'craftArea',desc:'craftDesc',msg:'craftsMsg'},couriers:{table:'local_couriers',list:'couriersList',title:'courierName',phone:'courierPhone',gov:'courierGov',area:'courierArea',vehicle:'courierVehicle',fee:'courierFee',msg:'couriersMsg'},cars:{table:'car_listings',list:'carsList',images:'carImages',preview:'carImagesPreview',title:'carTitle',type:'carCategory',price:'carPrice',phone:'carPhone',gov:'carGov',area:'carArea',desc:'carDesc',msg:'carsMsg'},materials:{table:'material_listings',list:'materialsList',images:'materialImages',preview:'materialImagesPreview',title:'materialTitle',type:'materialCategory',price:'materialPrice',phone:'materialPhone',gov:'materialGov',area:'materialArea',desc:'materialDesc',msg:'materialsMsg'},realestate:{table:'real_estate_listings',list:'realestateList',images:'estateImages',preview:'estateImagesPreview',title:'estateTitle',type:'estateCategory',price:'estatePrice',phone:'estatePhone',gov:'estateGov',area:'estateArea',desc:'estateDesc',msg:'realestateMsg'}};
 function activeUser(){const s=customerSession?.access_token?customerSession:sellerSession?.access_token?sellerSession:null;return s?.access_token?{id:s.user_id,email:s.email,token:s.access_token}:null;}
 function userHeaders(extra={}){const u=activeUser();return {apikey:SUPABASE_KEY,Authorization:`Bearer ${u?.token||SUPABASE_KEY}`,...extra};}
@@ -1127,7 +1139,7 @@ function openHomeShortcut(kind){
     if(target)target.scrollIntoView({behavior:'smooth',block:'start'});
   }
 }
-function showPage(page){['home','shop','cart','orders','account','seller','used','crafts','couriers','cars','materials','realestate'].forEach(x=>{const el=document.getElementById(x+'Page');if(el)el.classList.toggle('active',x===page);const n=document.getElementById('nav'+x.charAt(0).toUpperCase()+x.slice(1));if(n)n.classList.toggle('active',x===page)});if(page==='cart')renderCart();if(page==='orders')renderOrders();if(page==='account'){loadAccount();renderCustomerAccount();}if(page==='home')applyLocationFilter();if(page==='shop')renderShopDetail();if(page==='seller'){renderSellerAccount();if(sellerUnlocked)loadSellerShop().then(()=>syncOrdersFromDB());else renderSeller();}if(page==='used')loadFeature('used');if(page==='crafts')loadFeature('crafts');if(page==='couriers')loadFeature('couriers');if(page==='cars')loadFeature('cars');if(page==='materials')loadFeature('materials');if(page==='realestate')loadFeature('realestate');}
+function showPage(page){['home','shop','cart','orders','account','seller','used','crafts','couriers','cars','materials','realestate','electronics','pharmacy','searchResults'].forEach(x=>{const el=document.getElementById(x+'Page');if(el)el.classList.toggle('active',x===page);const n=document.getElementById('nav'+x.charAt(0).toUpperCase()+x.slice(1));if(n)n.classList.toggle('active',x===page)});if(page==='cart')renderCart();if(page==='orders')renderOrders();if(page==='account'){loadAccount();renderCustomerAccount();}if(page==='home')applyLocationFilter();if(page==='shop')renderShopDetail();if(page==='seller'){renderSellerAccount();if(sellerUnlocked)loadSellerShop().then(()=>syncOrdersFromDB());else renderSeller();}if(page==='used')loadFeature('used');if(page==='crafts')loadFeature('crafts');if(page==='couriers')loadFeature('couriers');if(page==='cars')loadFeature('cars');if(page==='materials')loadFeature('materials');if(page==='realestate')loadFeature('realestate');if(page==='electronics')souqnaRenderProducts('electronicsProducts',products.filter(p=>souqnaProductIn(p,'electronics')),'لا توجد منتجات إلكترونيات منشورة حاليًا.');if(page==='pharmacy')souqnaRenderProducts('pharmacyProducts',products.filter(p=>souqnaProductIn(p,'pharmacy')),'لا توجد منتجات صيدلية منشورة حاليًا.');}
 setupListingImagePreviews();setupLocations();load();renderOrders();loadAccount();renderCustomerAccount();renderSeller();startDbSync();
 </script>
 </body>
