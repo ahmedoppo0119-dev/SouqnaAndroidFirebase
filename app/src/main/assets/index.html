@@ -1392,23 +1392,44 @@ sellerSignOut=async function(){showToast('حساب موحد','لتسجيل ال�
 function selectAdPublishingRole(role){
  const selected=role==='merchant'?'merchant':'customer';
  localStorage.setItem('souqna_ad_publishing_role',selected);
- const page=document.getElementById('addAdPage'),msg=document.getElementById('adRoleMessage');
+ const page=document.getElementById('addAdPage');
+ const msg=document.getElementById('adRoleMessage');
  if(selected==='customer'){
   page?.classList.add('customer-publishing');
-  if(msg)msg.textContent='هتنشر باسم حساب العميل. اختار القسم المناسب من القائمة.';
+  if(msg)msg.textContent='هتنشر باسم حساب العميل. اختار إعلانًا شخصيًا من الأقسام التالية.';
   return;
  }
  page?.classList.remove('customer-publishing');
  if(!souqnaUnifiedSession()?.access_token){
-  if(msg)msg.textContent='للنشر كتاجر، سجّل الدخول أو أنشئ حساب سوقنا أولًا، ثم ارجع لاختيار التاجر.';
+  if(msg)msg.textContent='للنشر بحساب التاجر، سجّل الدخول أو أنشئ حساب سوقنا أولًا.';
   showPage('account');
   return;
  }
- if(msg)msg.textContent='تم اختيار حساب التاجر. اختار نشاطك أو أضف منتجًا من لوحة المحل.';
+ if(msg)msg.textContent='اختار المحل من لوحة التاجر، وبعدها أضف المنتج للمحل المحدد.';
  showPage('seller');
- loadSellerShop();
 }
-function chooseAdCategory(kind){const pages={used:'used',cars:'cars',materials:'materials',realestate:'realestate',crafts:'crafts',couriers:'couriers'};if(pages[kind]){showPage(pages[kind]);return;}if(['electronics','pharmacy','supermarket','produce','shops'].includes(kind)){if(!souqnaUnifiedSession()?.access_token){showPage('account');return;}showPage('seller');loadSellerShop();showToast('إدارة المحل','أضف المنتج من لوحة محلك، أو انشر إعلانًا شخصيًا من القسم المناسب.');}}
+function chooseAdCategory(kind){
+ const role=localStorage.getItem('souqna_ad_publishing_role')||'customer';
+ const personalPages={used:'used',cars:'cars',materials:'materials',realestate:'realestate',crafts:'crafts',couriers:'couriers'};
+ if(role==='merchant'){
+  if(!souqnaUnifiedSession()?.access_token){showPage('account');return;}
+  showPage('seller');
+  return;
+ }
+ if(personalPages[kind]){
+  showPage(personalPages[kind]);
+  return;
+ }
+ const personalCategoryLabels={electronics:'إلكترونيات',pharmacy:'صيدلية',supermarket:'سوبر ماركت',produce:'خضار وفاكهة',shops:'محل / نشاط تجاري'};
+ if(personalCategoryLabels[kind]){
+  const title=document.getElementById('usedTitle');
+  const desc=document.getElementById('usedDesc');
+  if(title)title.value='';
+  if(desc)desc.value='القسم: '+personalCategoryLabels[kind];
+  showPage('used');
+  showToast('إعلان شخصي','هتنشر الإعلان بحساب العميل، وليس كمنتج داخل محل.');
+ }
+}
 function openShopSetup(){
  if(!souqnaUnifiedSession()?.access_token){showToast('تسجيل الدخول','سجّل الدخول إلى حساب سوقنا أولًا.');showPage('account');return;}
  const dlg=document.getElementById('shopSetupDialog');if(dlg)dlg.classList.remove('hidden');
