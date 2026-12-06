@@ -255,50 +255,57 @@ html[dir="ltr"] body{text-align:left}html[dir="ltr"] .category-tile,html[dir="lt
   </section>
 
   <section id="sellerPage" class="page">
-    <h2>👨‍💼 حساب التاجر</h2>
+    <button class="back" onclick="showPage('home')">← الرئيسية</button>
+    <h2>🏪 إدارة محلي</h2>
     <div id="sellerAccountCard" class="card" style="margin-top:12px">
-      <div class="notice">أنشئ حساب تاجر بالبريد الإلكتروني وكلمة المرور، ثم استخدم إدارة المحل لإدارة الطلبات.</div>
-      <div class="form" style="margin-top:10px">
-        <input id="sellerEmail" type="email" autocomplete="email" placeholder="البريد الإلكتروني للتاجر">
-        <input id="sellerPassword" type="password" autocomplete="new-password" placeholder="كلمة المرور (6 أحرف على الأقل)">
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
-          <button class="checkout" style="margin-top:0" onclick="sellerSignUp()">إنشاء حساب تاجر</button>
-          <button class="checkout" style="margin-top:0;background:#555" onclick="sellerSignIn()">تسجيل الدخول</button>
-        </div>
-      </div>
-      <div id="sellerAuthMsg" class="muted" style="margin-top:10px"></div>
+      <div class="notice">استخدم نفس حساب سوقنا الذي تسجل به للشراء والنشر. لا تحتاج إلى حساب تاجر منفصل.</div>
+      <div class="muted" style="margin-top:8px" id="sellerAccountIdentity"></div>
     </div>
-    <div id="sellerLoggedCard" class="card hidden" style="margin-top:12px">
-      <b>حساب التاجر</b>
-      <div id="sellerLoggedEmail" class="muted" style="margin-top:6px"></div>
-      <button class="checkout" style="margin-top:10px" onclick="enableNotifications()">🔔 تفعيل إشعارات طلبات المحل</button>
-      <button class="add" style="margin-top:10px" onclick="sellerSignOut()">تسجيل الخروج</button>
-    </div>
-    <h2 style="margin-top:22px">🏪 إدارة المحل</h2>
     <div id="sellerLogin" class="card" style="margin-top:12px">
-      <div class="notice">بعد تسجيل الدخول بحساب التاجر، اضغط لفتح لوحة المحل.</div>
-      <button class="checkout" style="margin-top:10px" onclick="sellerLogin()">دخول لوحة المحل</button>
+      <h3>ابدأ بإنشاء محلك</h3>
+      <p class="muted">اختار نشاطك، وبعدها سوقنا يجهز لوحة مناسبة لطبيعة المحل.</p>
+      <button class="checkout" onclick="openShopSetup()">إنشاء محل جديد</button>
     </div>
     <div id="sellerPanel" class="hidden" style="margin-top:12px">
-      <div class="card" style="margin-bottom:12px"><b id="sellerShopName">المحل</b><div class="muted">إدارة منتجات المحل والطلبات</div></div>
-      <div id="createShopCard" class="card hidden" style="margin-bottom:12px">
-        <h3>🏪 إنشاء محل لهذا الحساب</h3><div class="muted" style="margin:8px 0">لو حسابك ليس مربوطًا بمحل، أنشئ محلًا جديدًا. لن يتم تغيير ملكية أي محل آخر.</div>
-        <div class="form"><input id="newShopName" placeholder="اسم المحل"><input id="newShopPhone" placeholder="رقم الهاتف"><input id="newShopAddress" placeholder="العنوان"><input id="newShopGov" placeholder="المحافظة"><input id="newShopArea" placeholder="المنطقة"><button class="checkout" onclick="createSellerShop()">إنشاء المحل وربطه بحسابي</button><div id="createShopMsg" class="muted"></div></div>
+      <div id="sellerShopSwitcher" class="card" style="margin-bottom:12px"></div>
+      <div class="card" style="margin-bottom:12px">
+        <div id="sellerShopIdentity"></div>
+        <button class="add" onclick="editCurrentShop()">تعديل بيانات وصورة المحل</button>
+        <button class="add" style="background:#555" onclick="openShopSetup()">إضافة محل آخر</button>
       </div>
       <div class="card" style="margin-bottom:12px">
-        <h3 style="margin:0 0 10px">➕ إضافة منتج</h3>
-        <div class="form">
-          <input id="sellerProductName" placeholder="اسم المنتج">
+        <h3 id="sellerProductHeading">➕ إضافة منتج</h3>
+        <div id="sellerDynamicProductFields" class="form">
+          <input id="sellerProductName" placeholder="اسم المنتج أو الخدمة">
           <input id="sellerProductPrice" type="number" min="0" step="0.01" placeholder="السعر بالجنيه">
-          <select id="sellerProductCategory"><option value="">اختر قسم المنتج</option><option value="supermarket">سوبر ماركت</option><option value="produce">خضار وفاكهة</option><option value="electronics">إلكترونيات</option><option value="pharmacy">صيدلية</option><option value="shops">منتجات المحل</option></select>
+          <input id="sellerProductCategory" placeholder="التصنيف الفرعي أو الماركة">
+          <textarea id="sellerProductDetails" rows="3" placeholder="التفاصيل والمواصفات والمقاس واللون أو الوحدة"></textarea>
           <button class="checkout" onclick="addSellerProduct()">إضافة المنتج</button>
         </div>
         <div id="sellerProductMsg" class="muted" style="margin-top:8px"></div>
       </div>
       <div class="section-title"><h3>🛍️ منتجات المحل</h3><button class="add" style="background:#555;margin:0" onclick="syncSellerProducts()">تحديث المنتجات</button></div>
       <div id="sellerProducts" class="products"></div>
-      <div class="section-title"><h3>📦 طلبات المحل</h3></div>
-      <div id="sellerOrders"></div>
+      <div class="section-title"><h3>📦 طلبات المحل</h3></div><div id="sellerOrders"></div>
+    </div>
+    <div id="shopSetupDialog" class="card hidden" style="margin-top:12px">
+      <h3>بيانات المحل الجديد</h3>
+      <div class="form">
+        <label>نوع النشاط التجاري<select id="newShopType" onchange="renderShopTypeFields()"></select></label>
+        <div id="newShopTypeHint" class="notice"></div>
+        <label>اسم المحل<input id="newShopName" placeholder="مثال: موبايلات النور"></label>
+        <label>صورة أو شعار المحل<input id="newShopImage" type="file" accept="image/*"></label>
+        <div id="newShopImagePreview" class="muted">اختار صورة للمحل (اختياري)</div>
+        <label>رقم الهاتف<input id="newShopPhone" placeholder="رقم التواصل"></label>
+        <label>المحافظة<input id="newShopGov" placeholder="المحافظة"></label>
+        <label>المنطقة<input id="newShopArea" placeholder="المنطقة أو الحي"></label>
+        <label>العنوان بالتفصيل<input id="newShopAddress" placeholder="الشارع والعنوان"></label>
+        <label>وصف المحل<input id="newShopDescription" placeholder="مواعيد العمل والخدمات وأي تفاصيل مهمة"></label>
+        <label id="customShopTypeWrap" class="hidden">اكتب نشاط محلك<input id="newShopCustomType" placeholder="اسم النشاط"></label>
+        <button class="checkout" onclick="createSellerShop()">إنشاء لوحة المحل</button>
+        <button class="add" style="background:#666" onclick="closeShopSetup()">إلغاء</button>
+        <div id="createShopMsg" class="muted"></div>
+      </div>
     </div>
   </section>
 
@@ -1319,6 +1326,183 @@ async function beginPromotionForPublishedAd(type,id,amount,days,method,msg){
 }
 document.addEventListener('DOMContentLoaded',setupSouqnaPromotionFields);
 setTimeout(setupSouqnaPromotionFields,900);
+</script>
+
+
+<script>
+/* سوقنا: حساب موحد + كتالوج شامل للأنشطة + لوحة حسب نوع المحل */
+const SOUQNA_SHOP_TYPES=[
+['food','🍎','مواد غذائية وبقالة','بقالة، سوبر ماركت، ميني ماركت، تموينات، مخزن مواد غذائية'],
+['produce','🥬','خضار وفاكهة','خضار، فاكهة، عطارة، محاصيل زراعية'],
+['meat','🥩','جزارة ودواجن وأسماك','جزارة، دواجن، أسماك، مجمدات، ألبان وجبن'],
+['bakery','🥖','مخبوزات وحلويات','مخبز، فرن، حلواني، بسبوسة، كنافة، جاتوه، آيس كريم'],
+['restaurant','🍽️','مطاعم ومشروبات','مطعم، وجبات، كافيه، عصائر، مشروبات، مأكولات سريعة'],
+['phones','📱','موبايلات واتصالات','موبايلات، إكسسوارات، صيانة، خطوط واتصالات'],
+['electronics','💻','إلكترونيات وأجهزة','كمبيوتر، لابتوب، أجهزة كهربائية، شاشات، كاميرات، ألعاب إلكترونية'],
+['clothing','👕','ملابس وأزياء','رجالي، حريمي، أطفال، أحذية، شنط، ملابس رياضية، أقمشة'],
+['home','🛋️','أثاث ومستلزمات منزل','موبيليا، مراتب، مفروشات، ستائر، سجاد، أدوات منزلية، ديكور'],
+['health','💊','صحة وصيدلة','صيدلية، مستلزمات طبية، نظارات، عناية شخصية، مستحضرات تجميل'],
+['perfume','🌸','عطور وتجميل','عطور، مستحضرات تجميل، إكسسوارات، منتجات عناية'],
+['building','🧱','مواد بناء وتشطيبات','أسمنت، حديد، سيراميك، دهانات، جبس، سباكة، كهرباء، أخشاب، عدد وأدوات'],
+['auto','🚗','سيارات وقطع غيار','قطع غيار، كاوتش، زيوت، إكسسوارات، صيانة، زينة سيارات'],
+['stationery','📚','مكتبات وتعليم','مكتبة، أدوات مدرسية، طباعة، تصوير، ألعاب أطفال'],
+['flowers','💐','هدايا وورد','ورد، هدايا، ألعاب، بالونات، مناسبات'],
+['pets','🐾','حيوانات ومستلزماتها','حيوانات أليفة، أعلاف، مستلزمات بيطرية'],
+['agri','🌱','زراعة ومستلزمات','بذور، أسمدة، مبيدات مسموح بها، معدات زراعية'],
+['services','🧰','خدمات ومهن','مغسلة، دراي كلين، صيانة، حلاقة، خياطة، تصوير، خدمات منزلية'],
+['other','➕','نشاط آخر','أي نشاط تجاري غير موجود بالقائمة']
+];
+let souqnaOwnedShops=[];
+function souqnaUnifiedSession(){return customerSession?.access_token?customerSession:(sellerSession?.access_token?sellerSession:null);}
+function souqnaSetUnifiedSession(session){
+ customerSession=session;sellerSession=session;sellerUnlocked=!!session?.access_token;
+ if(session?.access_token){localStorage.setItem('souqna_customer_session',JSON.stringify(session));localStorage.setItem('souqna_seller_session',JSON.stringify(session));}
+}
+function souqnaInitUnifiedAccount(){
+ const u=souqnaUnifiedSession();if(u)souqnaSetUnifiedSession(u);
+ const card=document.getElementById('sellerAccountCard');if(card){const el=document.getElementById('sellerAccountIdentity');if(el)el.textContent=u?'الحساب الموحد: '+(u.email||'مسجل الدخول'):'سجّل الدخول من صفحة حسابي أولًا.';}
+}
+const souqnaOldCustomerSignUp=customerSignUp;
+customerSignUp=async function(){
+ await souqnaOldCustomerSignUp();
+ if(customerSession?.access_token){souqnaSetUnifiedSession(customerSession);souqnaInitUnifiedAccount();}
+};
+const souqnaOldCustomerSignIn=customerSignIn;
+customerSignIn=async function(){
+ const email=(document.getElementById('customerEmail')?.value||'').trim(),password=document.getElementById('customerPassword')?.value||'';
+ if(!email||!password){setCustomerAuthMsg('اكتب البريد الإلكتروني وكلمة المرور أولًا.');return;}
+ setCustomerAuthMsg('جاري تسجيل الدخول...');
+ try{
+  const r=await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`,{method:'POST',headers:{apikey:SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({email,password})});
+  const data=await r.json();if(!r.ok)throw new Error(data.error_description||data.msg||data.message||'بيانات الدخول غير صحيحة');
+  const session={access_token:data.access_token,refresh_token:data.refresh_token,email:data.user?.email||email,user_id:data.user?.id||'',account_type:'unified'};
+  souqnaSetUnifiedSession(session);setCustomerAuthMsg('تم تسجيل الدخول بحساب سوقنا الموحد ✓',true);renderCustomerAccount();await loadAccount();applyAuthGate();showPage('home');souqnaInitUnifiedAccount();
+ }catch(e){setCustomerAuthMsg(e.message||'تعذر تسجيل الدخول.');}
+};
+customerSignOut=async function(){
+ const u=souqnaUnifiedSession();if(u?.access_token)await registerNativePushDevice('unregister','customer',u);
+ customerSession=null;sellerSession=null;sellerUnlocked=false;currentSellerShop=null;
+ ['souqna_customer_session','souqna_seller_session'].forEach(k=>localStorage.removeItem(k));
+ setCustomerAuthMsg('تم تسجيل الخروج.');renderCustomerAccount();renderSeller();applyAuthGate();showPage('account');
+};
+sellerSignUp=async function(){showToast('حساب موحد','أنشئ حسابك مرة واحدة من صفحة حسابي، ثم ارجع إلى إدارة المحل.');showPage('account');};
+sellerSignIn=async function(){showToast('حساب موحد','استخدم نفس البريد وكلمة المرور من صفحة حسابي.');showPage('account');};
+sellerSignOut=async function(){showToast('حساب موحد','لتسجيل الخروج من سوقنا بالكامل استخدم صفحة حسابي.');};
+function openShopSetup(){
+ if(!souqnaUnifiedSession()?.access_token){showToast('تسجيل الدخول','سجّل الدخول إلى حساب سوقنا أولًا.');showPage('account');return;}
+ const dlg=document.getElementById('shopSetupDialog');if(dlg)dlg.classList.remove('hidden');
+ const sel=document.getElementById('newShopType');
+ if(sel&&!sel.options.length){sel.innerHTML='<option value="">اختار نشاط المحل</option>'+SOUQNA_SHOP_TYPES.map(x=>'<option value="'+x[0]+'">'+x[1]+' '+x[2]+' — '+x[3]+'</option>').join('');}
+ renderShopTypeFields();
+}
+function closeShopSetup(){document.getElementById('shopSetupDialog')?.classList.add('hidden');}
+function renderShopTypeFields(){
+ const type=document.getElementById('newShopType')?.value||'';
+ const row=SOUQNA_SHOP_TYPES.find(x=>x[0]===type);
+ const hint=document.getElementById('newShopTypeHint');if(hint)hint.textContent=row?row[3]:'اختار النشاط، أو اختار نشاط آخر واكتب تخصصك.';
+ document.getElementById('customShopTypeWrap')?.classList.toggle('hidden',type!=='other');
+ const heading=document.getElementById('sellerProductHeading');if(heading)heading.textContent='➕ إضافة '+(row?row[2]:'منتج أو خدمة');
+ const details=document.getElementById('sellerProductDetails');if(details)details.placeholder=type==='phones'?'الماركة، الموديل، السعة، الرام، اللون، الضمان والحالة':type==='food'?'الوزن أو الوحدة، بلد المنشأ، تاريخ الصلاحية والتفاصيل':type==='clothing'?'المقاس، اللون، الخامة، النوع والماركة':type==='bakery'?'النوع، الحجم، الوزن، عدد القطع والمكونات':type==='building'?'الماركة، المقاس، الوحدة، بلد المنشأ والمواصفات':'التفاصيل والمواصفات والمقاس واللون أو الوحدة';
+}
+async function uploadShopImage(){
+ const file=document.getElementById('newShopImage')?.files?.[0];if(!file)return null;
+ const u=souqnaUnifiedSession();if(!u?.access_token)throw new Error('سجّل الدخول أولًا.');
+ if(!file.type.startsWith('image/')||file.size>5*1024*1024)throw new Error('اختار صورة أقل من 5 ميجابايت.');
+ const path=u.user_id+'/shops/'+Date.now()+'_'+file.name.replace(/[^a-zA-Z0-9._-]/g,'_');
+ const r=await fetch(SUPABASE_URL+'/storage/v1/object/souqna-listing-images/'+path,{method:'POST',headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+u.access_token,'Content-Type':file.type,'x-upsert':'true'},body:file});
+ if(!r.ok)throw new Error('تعذر رفع صورة المحل: '+await r.text());
+ return SUPABASE_URL+'/storage/v1/object/public/souqna-listing-images/'+path;
+}
+async function loadSellerShop(){
+ const u=souqnaUnifiedSession();currentSellerShop=null;souqnaOwnedShops=[];
+ if(!u?.access_token){sellerUnlocked=false;renderSeller();return null;}
+ try{
+  const r=await fetch(SUPABASE_URL+'/rest/v1/shops?select=*&owner_id=eq.'+encodeURIComponent(u.user_id)+'&order=id.asc',{cache:'no-store',headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+u.access_token,Accept:'application/json'}});
+  const raw=await r.text();if(!r.ok)throw new Error(raw);
+  souqnaOwnedShops=raw?JSON.parse(raw):[];
+  currentSellerShop=souqnaOwnedShops[0]||null;sellerUnlocked=true;
+  if(currentSellerShop){const productsRows=await fetch(SUPABASE_URL+'/rest/v1/products?select=id,name,price,shop_id,category,description&shop_id=eq.'+encodeURIComponent(currentSellerShop.id),{headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+u.access_token,Accept:'application/json'}});if(productsRows.ok)products=await productsRows.json();}
+ }catch(e){console.error('Unified shop lookup',e);showToast('إدارة المحل','تعذر تحميل محلات حسابك: '+e.message);}
+ renderSeller();return currentSellerShop;
+}
+function renderSeller(){
+ const login=document.getElementById('sellerLogin'),panel=document.getElementById('sellerPanel');if(!login||!panel)return;
+ const u=souqnaUnifiedSession(),identity=document.getElementById('sellerAccountIdentity');
+ if(identity)identity.textContent=u?'الحساب الموحد: '+(u.email||'مسجل الدخول'):'سجّل الدخول من صفحة حسابي أولًا.';
+ if(!u?.access_token){login.classList.remove('hidden');panel.classList.add('hidden');return;}
+ login.classList.toggle('hidden',souqnaOwnedShops.length>0);panel.classList.toggle('hidden',!currentSellerShop);
+ if(!souqnaOwnedShops.length){document.getElementById('sellerShopSwitcher').innerHTML='<div class="notice">لسه مفيش محل مربوط بحسابك. أنشئ أول محل.</div>';return;}
+ document.getElementById('sellerShopSwitcher').innerHTML='<label>محلاتك<select id="ownedShopSelect" onchange="switchOwnedShop(this.value)">'+souqnaOwnedShops.map(x=>'<option value="'+esc(x.id)+'" '+(String(x.id)===String(currentSellerShop?.id)?'selected':'')+'>'+esc(x.name)+'</option>').join('')+'</select></label>';
+ const shop=currentSellerShop;if(!shop)return;
+ const type=SOUQNA_SHOP_TYPES.find(x=>x[0]===shop.category);
+ document.getElementById('sellerShopIdentity').innerHTML='<div style="display:flex;gap:12px;align-items:center">'+(shop.image_url?'<img src="'+esc(shop.image_url)+'" style="width:72px;height:72px;object-fit:cover;border-radius:14px">':'<div style="font-size:38px">'+(type?.[1]||'🏪')+'</div>')+'<div><b>'+esc(shop.name)+'</b><div class="muted">'+esc(shop.business_type||type?.[2]||shop.category||'محل')+'</div><div class="muted">'+esc(shop.phone||'')+' • '+esc(shop.area||'')+'</div></div></div>';
+ renderShopTypeFields();
+ renderSellerProducts();
+}
+async function switchOwnedShop(id){
+ currentSellerShop=souqnaOwnedShops.find(x=>String(x.id)===String(id))||null;
+ if(currentSellerShop){const r=await fetch(SUPABASE_URL+'/rest/v1/products?select=id,name,price,shop_id,category,description&shop_id=eq.'+encodeURIComponent(currentSellerShop.id),{headers:sellerAuthHeaders({Accept:'application/json'})});if(r.ok)products=await r.json();}
+ renderSeller();
+}
+function sellerAuthHeaders(extra={}){const u=souqnaUnifiedSession();return {apikey:SUPABASE_KEY,Authorization:'Bearer '+(u?.access_token||SUPABASE_KEY),...extra};}
+async function createSellerShop(){
+ const msg=document.getElementById('createShopMsg'),u=souqnaUnifiedSession();
+ if(!u?.access_token){if(msg)msg.textContent='سجّل الدخول بحساب سوقنا أولًا.';return;}
+ const name=document.getElementById('newShopName').value.trim(),category=document.getElementById('newShopType').value;
+ if(!category||!name){if(msg)msg.textContent='اختار نشاط المحل واكتب اسمه.';return;}
+ const selected=SOUQNA_SHOP_TYPES.find(x=>x[0]===category),businessType=category==='other'?document.getElementById('newShopCustomType').value.trim():selected?.[2];
+ if(category==='other'&&!businessType){if(msg)msg.textContent='اكتب نوع نشاط المحل.';return;}
+ try{
+  if(msg)msg.textContent='جاري تجهيز المحل ورفع صورته...';
+  const image_url=await uploadShopImage();
+  const row={name,owner_id:u.user_id,phone:document.getElementById('newShopPhone').value.trim(),address:document.getElementById('newShopAddress').value.trim(),governorate:document.getElementById('newShopGov').value.trim(),area:document.getElementById('newShopArea').value.trim(),category,business_type:businessType};
+  if(image_url)row.image_url=image_url;
+  const r=await fetch(SUPABASE_URL+'/rest/v1/shops',{method:'POST',headers:sellerAuthHeaders({'Content-Type':'application/json',Prefer:'return=representation'}),body:JSON.stringify(row)});
+  const raw=await r.text();if(!r.ok)throw new Error(raw);
+  const rows=raw?JSON.parse(raw):[];const created=Array.isArray(rows)?rows[0]:rows;
+  currentSellerShop=created;souqnaOwnedShops.push(created);
+  closeShopSetup();await loadSellerShop();showToast('تم إنشاء المحل','لوحة المحل جاهزة. ابدأ بإضافة المنتجات والخدمات.');
+ }catch(e){if(msg)msg.textContent='تعذر إنشاء المحل: '+e.message;}
+}
+async function editCurrentShop(){
+ if(!currentSellerShop)return;
+ const name=prompt('اسم المحل:',currentSellerShop.name||'');if(name===null)return;
+ const phone=prompt('رقم الهاتف:',currentSellerShop.phone||'');if(phone===null)return;
+ const address=prompt('العنوان:',currentSellerShop.address||'');if(address===null)return;
+ const r=await fetch(SUPABASE_URL+'/rest/v1/shops?id=eq.'+encodeURIComponent(currentSellerShop.id),{method:'PATCH',headers:sellerAuthHeaders({'Content-Type':'application/json',Prefer:'return=representation'}),body:JSON.stringify({name:name.trim(),phone:phone.trim(),address:address.trim()})});
+ const raw=await r.text();if(!r.ok){showToast('تعديل المحل','تعذر الحفظ: '+raw);return;}
+ Object.assign(currentSellerShop,(raw?JSON.parse(raw)[0]:{}));renderSeller();
+}
+async function addSellerProduct(){
+ const name=document.getElementById('sellerProductName')?.value.trim(),price=Number(document.getElementById('sellerProductPrice')?.value),shop=currentSellerShop,msg=document.getElementById('sellerProductMsg');
+ if(!shop){if(msg)msg.textContent='أنشئ محلًا أولًا.';return;}
+ if(!name||!Number.isFinite(price)||price<0){if(msg)msg.textContent='اكتب اسم المنتج وسعرًا صحيحًا.';return;}
+ const details=document.getElementById('sellerProductDetails')?.value.trim()||'',category=document.getElementById('sellerProductCategory')?.value.trim()||shop.business_type||shop.category;
+ try{
+  const row={name,price,category,description:details,shop_id:shop.id};
+  const r=await fetch(SUPABASE_URL+'/rest/v1/products',{method:'POST',headers:sellerAuthHeaders({'Content-Type':'application/json',Prefer:'return=representation'}),body:JSON.stringify(row)});
+  const raw=await r.text();if(!r.ok)throw new Error(raw);
+  const created=JSON.parse(raw)[0];products.push(created);
+  ['sellerProductName','sellerProductPrice','sellerProductCategory','sellerProductDetails'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  if(msg)msg.textContent='تمت إضافة المنتج ✓';renderSellerProducts();
+  if(created?.id&&document.getElementById('promoEnable_product')?.checked)await beginPromotionForPublishedAd('product',created.id,Number(document.getElementById('promoAmount_product')?.value||50),Number(document.getElementById('promoDays_product')?.value||1),document.getElementById('promoMethod_product')?.value||'wallet',msg);
+ }catch(e){if(msg)msg.textContent='تعذر إضافة المنتج: '+e.message;}
+}
+function sellerLogin(){if(!souqnaUnifiedSession()?.access_token){showPage('account');showToast('تسجيل الدخول','سجّل الدخول بحساب سوقنا الموحد.');return;}loadSellerShop();}
+activeUser=function(){const u=souqnaUnifiedSession();return u?.access_token?{id:u.user_id,email:u.email,token:u.access_token}:null;};
+ensureActiveSession=async function(){const u=souqnaUnifiedSession();if(!u?.access_token)throw new Error('سجّل الدخول بحساب سوقنا أولًا.');if(jwtNeedsRefresh(u.access_token))await refreshSouqnaSession(u,'souqna_customer_session');sellerSession=customerSession;return activeUser();};
+userHeaders=function(extra={}){const u=activeUser();return {apikey:SUPABASE_KEY,Authorization:'Bearer '+(u?.token||SUPABASE_KEY),...extra};};
+sessionFetch=async function(url,options={}){const u=activeUser();if(!u?.token)throw new Error('سجّل الدخول أولًا.');if(jwtNeedsRefresh(souqnaUnifiedSession().access_token))await refreshSouqnaSession(souqnaUnifiedSession(),'souqna_customer_session');return fetch(url,{...options,headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+souqnaUnifiedSession().access_token,...(options.headers||{})}});};
+const souqnaOriginalShowPage=showPage;
+showPage=function(page){if(page==='seller'&&!souqnaUnifiedSession()?.access_token){showAuthGate();showToast('تسجيل الدخول','سجّل الدخول مرة واحدة بحساب سوقنا.');return;}souqnaOriginalShowPage(page);if(page==='seller')loadSellerShop();};
+const souqnaOriginalPromotionStart=beginPromotionForPublishedAd;
+beginPromotionForPublishedAd=async function(type,id,amount,days,method,msg){if(type==='product'){sellerSession=souqnaUnifiedSession();}else if(souqnaUnifiedSession())customerSession=souqnaUnifiedSession();return souqnaOriginalPromotionStart(type,id,amount,days,method,msg);};
+document.addEventListener('DOMContentLoaded',()=>{
+ souqnaInitUnifiedAccount();
+ const image=document.getElementById('newShopImage'),preview=document.getElementById('newShopImagePreview');
+ if(image&&preview)image.addEventListener('change',()=>{const f=image.files?.[0];preview.textContent=f?f.name+' • '+Math.round(f.size/1024)+' كيلوبايت':'اختار صورة للمحل (اختياري)';});
+});
+setTimeout(souqnaInitUnifiedAccount,0);
 </script>
 
 </body>
