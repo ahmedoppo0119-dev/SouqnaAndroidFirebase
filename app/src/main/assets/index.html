@@ -48,12 +48,70 @@ footer{box-shadow:0 -5px 22px #173d2b0a;border-top:1px solid #e6eee9;backdrop-fi
 footer button.active{color:#087847}
 @media(max-width:390px){.welcome-hero{padding:19px 16px}.welcome-hero h1{font-size:22px}.category-grid{gap:8px}.category-tile{padding:10px!important;min-height:110px}.category-tile b{font-size:12px}.category-icon{width:38px;height:38px}}
 
+
+/* Souqna premium home layout */
+.souqna-header{padding:12px 14px 13px;background:rgba(255,255,255,.97);}
+.topbar{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:8px;margin-bottom:12px;}
+.top-icon{width:42px;height:42px;border:0;border-radius:50%;background:#f0faf4;color:#087847;font-size:25px;box-shadow:0 4px 12px #123d2514;}
+.brand-wrap{text-align:center;min-width:0;}
+.brand-wrap .logo{font-size:32px;justify-content:center;line-height:1.2;}
+.brand-wrap .logo:before{display:none;}
+.brand-wrap .logo span{font-size:26px;}
+.brand-wrap .tag{font-size:13px;margin:4px 0 0;font-weight:600;color:#40594b;}
+.souqna-header .location{grid-template-columns:1fr 1fr;max-width:none;gap:9px;margin:0 0 9px;}
+.souqna-header .location select{border-radius:14px;padding:12px 11px;box-shadow:0 3px 10px #153d2810;font-weight:600;}
+.souqna-header .search{max-width:none;border-radius:17px;background:#fff;box-shadow:0 4px 13px #123d2514;}
+.souqna-header .search input{min-width:0;padding:14px 15px;font-size:15px;}
+.souqna-header .search button{min-width:54px;font-size:27px;line-height:1;}
+main{padding:13px 14px 30px;}
+.status{font-size:12px;text-align:center;border-radius:12px;padding:8px 10px;margin-bottom:13px;background:#effaf3!important;color:#14764b!important;}
+.welcome-hero{display:grid;grid-template-columns:42% 58%;align-items:center;min-height:220px;padding:18px 14px;margin:4px 0 22px;border:3px solid #d5f6e4;background:radial-gradient(circle at 18% 80%,#2ab77c 0,transparent 32%),linear-gradient(125deg,#064d32,#087b4b 58%,#0b9a61);}
+.welcome-hero:before{content:'';left:0;bottom:0;width:52%;height:100%;font-size:0;opacity:1;background:linear-gradient(160deg,transparent 38%,#ffffff12 39%,transparent 40%),linear-gradient(0deg,#043f2c55,transparent 55%);}
+.welcome-hero:after{width:150px;height:150px;left:-65px;top:-65px;box-shadow:0 0 0 18px #ffffff0b,0 0 0 36px #ffffff08;}
+.hero-copy{position:relative;z-index:3;grid-column:2;grid-row:1;text-align:right;}
+.hero-copy .hero-kicker{font-size:11px;margin-bottom:8px;padding:5px 9px;}
+.hero-copy h1{max-width:none;font-size:24px;margin-bottom:6px;}
+.hero-copy p{max-width:none;font-size:12px;line-height:1.8;margin-bottom:10px;}
+.hero-actions{gap:7px;}
+.hero-actions button{font-size:11px;padding:9px 10px;}
+.hero-visual{grid-column:1;grid-row:1;position:relative;align-self:stretch;min-height:170px;z-index:2;}
+.hero-city{position:absolute;left:0;right:0;bottom:8px;height:76px;display:flex;align-items:end;gap:5px;opacity:.7;}
+.hero-city i{display:block;width:18%;height:55%;background:linear-gradient(90deg,#c2e9d2,#4b9e79);border-radius:5px 5px 0 0;box-shadow:inset 0 8px #ffffff30;}
+.hero-city i:nth-child(2){height:85%;}.hero-city i:nth-child(3){height:68%;}.hero-city i:nth-child(4){height:48%;}
+.hero-city b{position:absolute;left:43%;bottom:58px;font-size:34px;filter:drop-shadow(0 3px 5px #003d2a66);}
+.hero-phone{position:absolute;left:12%;bottom:10px;width:78px;height:145px;border:5px solid #172a27;border-radius:18px;background:linear-gradient(#e8fff2 0 18%,#fff 18%);transform:rotate(-7deg);box-shadow:0 8px 16px #003e2d77;display:flex;flex-direction:column;align-items:center;overflow:hidden;}
+.phone-speaker{width:25px;height:5px;border-radius:9px;background:#172a27;margin:2px auto 6px;}
+.phone-brand{font-size:12px;font-weight:900;color:#087847;}
+.phone-shop{font-size:28px;margin-top:8px;}
+.phone-cart{font-size:34px;margin-top:2px;}
+.hero-bags{position:absolute;left:0;bottom:0;font-size:38px;filter:drop-shadow(0 5px 5px #003d2a66);}
+.home-section-head{margin:22px 2px 12px;}
+.home-section-head h2{font-size:21px;font-weight:800;}
+.section-hint{font-size:12px;}
+.category-grid{gap:9px;margin-bottom:23px;}
+.category-tile{min-height:132px;align-items:center;text-align:center;justify-content:center;padding:11px 7px!important;border-radius:21px!important;background:linear-gradient(145deg,#f1fff7,#fff)!important;border:2px solid #e0f1e7!important;box-shadow:0 5px 12px #123d2510;}
+.category-icon{width:58px;height:58px;border-radius:18px;font-size:34px;margin:0 auto 9px;background:#e5f8ed;}
+.category-tile b{font-size:14px;font-weight:800;line-height:1.45;}
+.category-tile small{font-size:10px;text-align:center;margin-top:4px;}
+.featured-head{display:flex;align-items:center;margin:24px 2px 12px;}
+.featured-head h2{font-size:21px;font-weight:800;}
+.featured-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:0 0 23px;}
+.featured-card{min-height:122px;border:2px solid #fff;border-radius:19px;padding:10px 5px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;box-shadow:0 5px 14px #123d2510;color:#172b22;font-family:inherit;}
+.featured-card span{font-size:30px;line-height:1.2;}
+.featured-card b{font-size:11px;line-height:1.4;text-align:center;}
+.featured-card small{font-size:9px;color:#65786d;text-align:center;line-height:1.4;}
+.offer-card{background:#fff3ee;}.home-card{background:#f0fbf6;}.jobs-card{background:#f4f1ff;}.add-card{background:#eef7ff;}
+@media(max-width:390px){.welcome-hero{grid-template-columns:39% 61%;padding:13px 10px;min-height:205px;}.hero-phone{transform:scale(.88) rotate(-7deg);transform-origin:bottom left;left:5%;}.hero-copy h1{font-size:20px;}.hero-copy p{font-size:11px;}.hero-actions button{font-size:10px;padding:8px 7px;}.category-tile{min-height:120px;}.category-icon{width:51px;height:51px;font-size:30px;}.featured-card{min-height:112px;}}
+@media(min-width:600px){.featured-grid{grid-template-columns:repeat(4,minmax(0,1fr));}.category-tile{min-height:150px;}}
 </style>
 </head>
 <body>
-<header>
-  <div class="logo">سوقنا 🛒</div>
-  <div class="tag">كل محلات مصر في مكان واحد 🇪🇬</div>
+<header class="souqna-header">
+  <div class="topbar">
+    <button class="top-icon" aria-label="البحث" onclick="document.getElementById('search').focus()">⌕</button>
+    <div class="brand-wrap"><div class="logo">سوقنا <span>🛍️</span></div><div class="tag">🇪🇬 كل محلات مصر في مكان واحد</div></div>
+    <button class="top-icon" aria-label="الطلبات والتنبيهات" onclick="showPage('orders')">🔔</button>
+  </div>
   <div class="location">
     <select id="governorate" onchange="changeGovernorate()">
       <option value="">اختر المحافظة</option>
@@ -62,7 +120,7 @@ footer button.active{color:#087847}
       <option value="">اختر المنطقة</option>
     </select>
   </div>
-  <div class="search"><input id="search" placeholder="ابحث عن منتج أو محل" onkeydown="if(event.key==='Enter')doSearch()"><button onclick="doSearch()">بحث</button></div>
+  <div class="search"><input id="search" placeholder="ابحث عن منتج أو محل أو خدمة..." onkeydown="if(event.key==='Enter')doSearch()"><button aria-label="بحث" onclick="doSearch()">⌕</button></div>
 </header>
 
 <div id="toastWrap" class="toast-wrap"></div>
@@ -71,25 +129,39 @@ footer button.active{color:#087847}
 
   <section id="homePage" class="page active">
     <div class="welcome-hero">
-      <div class="hero-kicker">🇪🇬 سوق واحد لكل احتياجاتك</div>
-      <h1>أهلاً بيك في سوقنا</h1>
-      <p>اشتري، بيع، واكتشف المحلات والخدمات القريبة منك بكل سهولة.</p>
-      <div class="hero-actions">
-        <button class="hero-primary" onclick="showPage('used')">♻️ اكتشف المستعمل</button>
-        <button class="hero-secondary" onclick="showPage('cars')">🚗 بيع عربيتك</button>
+      <div class="hero-copy">
+        <div class="hero-kicker">🇪🇬 سوق واحد لكل احتياجاتك</div>
+        <h1>أهلاً بيك في سوقنا</h1>
+        <p>تسوّق • بيع • اشتري • اطلب خدمة من محلات وخدمات منطقتك بكل سهولة</p>
+        <div class="hero-actions">
+          <button class="hero-primary" onclick="showPage('used')">♻️ اكتشف المستعمل</button>
+          <button class="hero-secondary" onclick="showPage('cars')">🚗 بيع عربيتك</button>
+        </div>
+      </div>
+      <div class="hero-visual" aria-hidden="true">
+        <div class="hero-city"><i></i><i></i><i></i><i></i><b>🏙️</b></div>
+        <div class="hero-phone"><div class="phone-speaker"></div><div class="phone-brand">سوقنا</div><div class="phone-shop">🏪</div><div class="phone-cart">🛒</div></div>
+        <div class="hero-bags">🛍️</div>
       </div>
     </div>
     <div class="home-section-head"><h2>تصفّح الأقسام</h2><span class="section-hint">اختار اللي بتدور عليه</span></div>
     <div class="category-grid">
-      <button class="category-tile" onclick="openHomeShortcut('shops')"><span class="category-icon">🏪</span><b>محلات مصر</b><small>اكتشف المحلات والمتاجر</small></button>
-      <button class="category-tile" onclick="openHomeShortcut('supermarket')"><span class="category-icon">🛒</span><b>سوبر ماركت</b><small>احتياجات البيت اليومية</small></button>
+      <button class="category-tile" onclick="openHomeShortcut('shops')"><span class="category-icon">🏪</span><b>محلات وخدمات</b><small>اكتشف المحلات</small></button>
       <button class="category-tile" onclick="openHomeShortcut('produce')"><span class="category-icon">🥬</span><b>خضار وفاكهة</b><small>منتجات طازجة</small></button>
-      <button class="category-tile" onclick="showPage('used')"><span class="category-icon">♻️</span><b>سوق المستعمل</b><small>بيع وشراء المستعمل</small></button>
-      <button class="category-tile" onclick="showPage('cars')"><span class="category-icon">🚗</span><b>بيع عربيتك</b><small>سيارات للبيع</small></button>
+      <button class="category-tile" onclick="openHomeShortcut('supermarket')"><span class="category-icon">🧺</span><b>سوبر ماركت</b><small>احتياجات البيت</small></button>
       <button class="category-tile" onclick="showPage('realestate')"><span class="category-icon">🏠</span><b>عقارات</b><small>بيع وإيجار</small></button>
-      <button class="category-tile" onclick="showPage('materials')"><span class="category-icon">🧱</span><b>الخامات</b><small>بناء وتشطيب</small></button>
-      <button class="category-tile" onclick="showPage('crafts')"><span class="category-icon">🧰</span><b>صنايعي قريب منك</b><small>خدمات وحرفيين</small></button>
+      <button class="category-tile" onclick="showPage('cars')"><span class="category-icon">🚗</span><b>بيع عربيتك</b><small>سيارات للبيع</small></button>
+      <button class="category-tile" onclick="showPage('used')"><span class="category-icon">♻️</span><b>سوق المستعمل</b><small>بيع وشراء المستعمل</small></button>
       <button class="category-tile" onclick="showPage('couriers')"><span class="category-icon">🛵</span><b>مندوب منطقتك</b><small>توصيل محلي</small></button>
+      <button class="category-tile" onclick="showPage('crafts')"><span class="category-icon">🧰</span><b>صنايعي قريب منك</b><small>خدمات وحرفيين</small></button>
+      <button class="category-tile" onclick="showPage('materials')"><span class="category-icon">🧱</span><b>خاماتك</b><small>بناء وتشطيب</small></button>
+    </div>
+    <div class="featured-head"><h2>⭐ خدمات مميزة</h2></div>
+    <div class="featured-grid">
+      <button class="featured-card offer-card" onclick="openHomeShortcut('offers')"><span>🏷️</span><b>عروض وتخفيضات</b><small>اكتشف منتجات المحلات</small></button>
+      <button class="featured-card home-card" onclick="showPage('crafts')"><span>🤝</span><b>خدمات منزلية</b><small>صيانة ونقل وتركيب</small></button>
+      <button class="featured-card jobs-card" onclick="showToast('فرص العمل','قسم فرص العمل قيد التجهيز، وسيتم إضافته دون التأثير على باقي الأقسام.')"><span>💼</span><b>فرص عمل</b><small>قريبًا على سوقنا</small></button>
+      <button class="featured-card add-card" onclick="showPage('used')"><span>➕</span><b>أضف إعلانك</b><small>بيع سلعتك بسهولة</small></button>
     </div>
     <div class="section-title"><h2>📍 محلات قريبة منك</h2></div>
     <div id="nearbyShops" class="grid"></div>
@@ -1037,6 +1109,14 @@ function openHomeShortcut(kind){
     if(search)search.value='';
     applyLocationFilter();
     const target=document.getElementById('shops');
+    if(target)target.scrollIntoView({behavior:'smooth',block:'start'});
+    return;
+  }
+  if(kind==='offers'){
+    if(search)search.value='';
+    selectedShop=null;
+    applyLocationFilter();
+    const target=document.getElementById('products');
     if(target)target.scrollIntoView({behavior:'smooth',block:'start'});
     return;
   }
