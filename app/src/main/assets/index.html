@@ -492,8 +492,6 @@ async function checkSouqnaPayment(reference){
   }else if(order.payment_status==='failed'){
    showToast('تعذر إتمام الدفع','حالة العملية فاشلة. يمكنك بدء طلب جديد.');
    if(activeKashierPoll){clearInterval(activeKashierPoll);activeKashierPoll=null;}
-  }else{
-   showToast('الدفع قيد المراجعة','لم يصل تأكيد نهائي بعد. لا تعِد الدفع الآن.');
   }
   return result;
  }catch(e){
@@ -595,6 +593,7 @@ async function placeOrder(){
   };
   const result=await callSouqnaFunction('souqna-payment-start',payload,token);
   if(!result.ok||!result.order_id)throw new Error('لم يستطع الخادم إنشاء الطلب بصورة صحيحة.');
+  if(selectedPayment!=='cash_on_delivery'&&(!result.session_url||!result.payment_reference))throw new Error('لم تُنشأ جلسة دفع صحيحة. راجع إعداد مفاتيح Kashier قبل إعادة المحاولة.');
   const order={
    id:'SQO-'+result.order_id,db_id:result.order_id,display_id:'SQ'+String(result.order_id).padStart(6,'0'),
    date:new Date().toLocaleString('ar-EG'),items:cart.map(x=>({...x,quantity:x.qty,product_name:x.name})),
