@@ -107,7 +107,7 @@ main{padding:13px 14px 30px;}
  .search-results-list{display:grid;gap:18px;margin-top:14px}.search-result-group h3{font-size:17px;margin:0 0 10px;color:#087847}.search-result-group .grid{grid-template-columns:repeat(2,minmax(0,1fr))}@media(max-width:390px){.search-result-group .grid{grid-template-columns:1fr}}
 body.auth-locked{padding-bottom:0}body.auth-locked .souqna-header .location,body.auth-locked .souqna-header .search,body.auth-locked footer,body.auth-locked .topbar .top-icon{display:none!important}body.auth-locked main{padding-top:22px}.settingsPage h3{margin:0 0 8px}.form label{display:grid;gap:6px;color:#40594b;font-size:14px;font-weight:700}.form label input,.form label select,.form label textarea{width:100%;border:1px solid #dce8e0;border-radius:11px;padding:12px;font:inherit;color:#17221d;background:#fff}
 body.souqna-dark{background:#101a15;color:#e6eee9}body.souqna-dark header,body.souqna-dark .card,body.souqna-dark .order{background:#1a2921;color:#e6eee9;border-color:#30463a}body.souqna-dark input,body.souqna-dark select,body.souqna-dark textarea{background:#203229;color:#f3f7f4;border-color:#40594b}body.souqna-dark .muted{color:#b7c8bd}
-#adRoleChooser{margin-bottom:14px}#addAdPage:not(.customer-publishing)>.grid,#addAdPage:not(.customer-publishing)>.card:not(#adRoleChooser){display:none!important}
+#adRoleChooser{margin-bottom:14px}
 #addAdPage.customer-publishing #adRoleChooser{border:1px solid #cce8d6}
 html[dir="ltr"] body{text-align:left}html[dir="ltr"] .category-tile,html[dir="ltr"] .hero-copy{text-align:left}
 </style>
@@ -183,13 +183,6 @@ html[dir="ltr"] body{text-align:left}html[dir="ltr"] .category-tile,html[dir="lt
   </section>
 
   <section id="addAdPage" class="page">
-<div id="adRoleChooser" class="card" style="margin-top:14px">
-<h3>طريقة النشر</h3><p class="muted">اختار الحساب اللي هتنشر الإعلان باسمه.</p>
-<div class="grid" style="grid-template-columns:1fr 1fr">
-<button class="category-tile" onclick="selectAdPublishingRole('customer')"><span class="category-icon">👤</span><b>النشر بحساب العميل</b><small>إعلان شخصي أو بيع مستعمل</small></button>
-<button class="category-tile" onclick="selectAdPublishingRole('merchant')"><span class="category-icon">🏪</span><b>النشر بحساب التاجر</b><small>منتجات ونشاط المحل</small></button>
-</div><div id="adRoleMessage" class="muted" style="margin-top:10px"></div>
-</div>
 <button class="back" onclick="showPage('home')">← الرئيسية</button><h2>➕ أضف إعلانك</h2><p class="muted">اختار القسم المناسب، وهيظهر لك نموذج البيانات الخاص بيه.</p><div class="grid" style="margin-top:14px">
 <button class="category-tile" onclick="chooseAdCategory('used')"><span class="category-icon">♻️</span><b>مستعمل ومنتجات متنوعة</b></button><button class="category-tile" onclick="chooseAdCategory('cars')"><span class="category-icon">🚗</span><b>سيارات</b></button><button class="category-tile" onclick="chooseAdCategory('realestate')"><span class="category-icon">🏠</span><b>عقارات</b></button><button class="category-tile" onclick="chooseAdCategory('materials')"><span class="category-icon">🧱</span><b>خامات ومواد بناء</b></button><button class="category-tile" onclick="chooseAdCategory('crafts')"><span class="category-icon">🧰</span><b>صنايعي وخدمات</b></button><button class="category-tile" onclick="chooseAdCategory('couriers')"><span class="category-icon">🛵</span><b>مندوب توصيل</b></button><button class="category-tile" onclick="chooseAdCategory('electronics')"><span class="category-icon">📱</span><b>إلكترونيات</b></button><button class="category-tile" onclick="chooseAdCategory('pharmacy')"><span class="category-icon">💊</span><b>صيدلية</b></button><button class="category-tile" onclick="chooseAdCategory('supermarket')"><span class="category-icon">🧺</span><b>سوبر ماركت</b></button><button class="category-tile" onclick="chooseAdCategory('produce')"><span class="category-icon">🥬</span><b>خضار وفاكهة</b></button><button class="category-tile" onclick="chooseAdCategory('shops')"><span class="category-icon">🏪</span><b>محل / نشاط تجاري</b></button></div>
 <div class="card" style="margin-top:14px"><label style="display:flex;gap:9px;align-items:center"><input id="adPromotionOptional" type="checkbox"> أريد معرفة خيارات ترويج الإعلان المدفوع (اختياري)</label><p class="muted">النشر العادي لا يتطلب الترويج، ولن يتم خصم أي مبلغ بدون موافقتك.</p></div>
@@ -313,7 +306,7 @@ html[dir="ltr"] body{text-align:left}html[dir="ltr"] .category-tile,html[dir="lt
 
   <section id="usedPage" class="page">
     <button class="back" onclick="showPage('home')">← الرئيسية</button><h2>♻️ سوق المستعمل</h2>
-    <div class="card" style="margin:12px 0"><div class="notice">اعرض سلعة مستعملة للبيع. يلزم تسجيل الدخول بحساب العميل أو التاجر لإضافة إعلان.</div><div class="form" style="margin-top:10px"><input id="usedTitle" placeholder="اسم السلعة"><input id="usedPrice" type="number" min="0" placeholder="السعر بالجنيه"><input id="usedPhone" placeholder="رقم التواصل"><input id="usedGov" placeholder="المحافظة"><input id="usedArea" placeholder="المنطقة"><input id="usedDesc" placeholder="وصف السلعة وحالتها"><label class="muted" for="usedImages">📷 صور السلعة المستعملة (يمكن اختيار أكثر من صورة)</label><input id="usedImages" type="file" accept="image/*" multiple><div id="usedImagesPreview" class="muted">لم يتم اختيار صور بعد</div><button class="checkout" onclick="submitListing('used')">نشر إعلان المستعمل</button><div id="usedMsg" class="muted"></div></div></div><div id="usedList" class="grid"><div class="empty">جاري تحميل الإعلانات...</div></div>
+    <div class="card" style="margin:12px 0"><div class="notice">اعرض سلعة مستعملة للبيع. يلزم تسجيل الدخول بحساب العميل أو التاجر لإضافة إعلان.</div><div class="form" style="margin-top:10px"><input id="usedCategory" type="hidden" value="مستعمل"><input id="usedTitle" placeholder="اسم المنتج أو الإعلان"><input id="usedPrice" type="number" min="0" placeholder="السعر بالجنيه"><input id="usedPhone" placeholder="رقم التواصل"><input id="usedGov" placeholder="المحافظة"><input id="usedArea" placeholder="المنطقة"><input id="usedDesc" placeholder="وصف السلعة وحالتها"><label class="muted" for="usedImages">📷 صور السلعة المستعملة (يمكن اختيار أكثر من صورة)</label><input id="usedImages" type="file" accept="image/*" multiple><div id="usedImagesPreview" class="muted">لم يتم اختيار صور بعد</div><button class="checkout" onclick="submitListing('used')">نشر إعلان المستعمل</button><div id="usedMsg" class="muted"></div></div></div><div id="usedList" class="grid"><div class="empty">جاري تحميل الإعلانات...</div></div>
   </section>
 
   <section id="craftsPage" class="page">
@@ -1148,10 +1141,9 @@ async function refreshSouqnaSession(session, storageKey){
 }
 function jwtNeedsRefresh(token){try{const part=token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/');const payload=JSON.parse(decodeURIComponent(escape(atob(part))));return !payload.exp||payload.exp*1000<Date.now()+60000;}catch{return true;}}
 async function ensureActiveSession(){
- const role=localStorage.getItem('souqna_ad_publishing_role');
- let session=role==='merchant'?(sellerSession?.access_token?sellerSession:null):(customerSession?.access_token?customerSession:sellerSession?.access_token?sellerSession:null);
- if(!session)throw new Error('سجّل الدخول أولًا من صفحة حسابي أو حساب التاجر.');
- const key=session===customerSession?'souqna_customer_session':'souqna_seller_session';
+ let session=customerSession?.access_token?customerSession:null;
+ if(!session)throw new Error('سجّل الدخول إلى حساب سوقنا العادي أولًا.');
+ const key='souqna_customer_session';
  if(jwtNeedsRefresh(session.access_token))session=await refreshSouqnaSession(session,key);
  return {session,key};
 }
@@ -1186,12 +1178,12 @@ async function doSearch(){
  const out=document.getElementById('searchResultsList');out.innerHTML=groups.length?groups.map(g=>'<section class="search-result-group"><h3>'+esc(g.label)+'</h3><div class="grid">'+g.rows.map(x=>{if(x.product)return '<div class="card"><div class="name">'+esc(x.title)+'</div><div class="muted">'+esc(x.sub)+'</div><div class="price">'+money(x.price)+'</div><button class="add" onclick="addToCart(\''+esc(x.product.id)+'\')">+ أضف للسلة</button></div>';if(x.shop)return '<div class="card shop" onclick="openShop(\''+esc(x.shop.id)+'\')"><div class="name">'+esc(x.title)+'</div><div class="muted">'+esc(x.sub)+'</div></div>';return '<div class="card"><div class="name">'+esc(x.title)+'</div><div class="muted">'+esc(x.sub)+'</div>'+(x.price!=null?'<div class="price">'+money(x.price)+'</div>':'')+(x.phone?'<div>📞 '+esc(x.phone)+'</div>':'')+'</div>';}).join('')+'</div></section>').join(''):'<div class="empty">لا توجد نتائج مطابقة. جرّب كلمة أخرى.</div>';showPage('searchResults');
 }
 const featureConfig={used:{table:'used_listings',list:'usedList',images:'usedImages',preview:'usedImagesPreview',title:'usedTitle',price:'usedPrice',phone:'usedPhone',gov:'usedGov',area:'usedArea',desc:'usedDesc',msg:'usedMsg'},crafts:{table:'craftspeople',list:'craftsList',title:'craftName',type:'craftType',phone:'craftPhone',gov:'craftGov',area:'craftArea',desc:'craftDesc',msg:'craftsMsg'},couriers:{table:'local_couriers',list:'couriersList',title:'courierName',phone:'courierPhone',gov:'courierGov',area:'courierArea',vehicle:'courierVehicle',fee:'courierFee',msg:'couriersMsg'},cars:{table:'car_listings',list:'carsList',images:'carImages',preview:'carImagesPreview',title:'carTitle',type:'carCategory',price:'carPrice',phone:'carPhone',gov:'carGov',area:'carArea',desc:'carDesc',msg:'carsMsg'},materials:{table:'material_listings',list:'materialsList',images:'materialImages',preview:'materialImagesPreview',title:'materialTitle',type:'materialCategory',price:'materialPrice',phone:'materialPhone',gov:'materialGov',area:'materialArea',desc:'materialDesc',msg:'materialsMsg'},realestate:{table:'real_estate_listings',list:'realestateList',images:'estateImages',preview:'estateImagesPreview',title:'estateTitle',type:'estateCategory',price:'estatePrice',phone:'estatePhone',gov:'estateGov',area:'estateArea',desc:'estateDesc',msg:'realestateMsg'}};
-function activeUser(){const role=localStorage.getItem('souqna_ad_publishing_role');const s=role==='merchant'?(sellerSession?.access_token?sellerSession:null):(customerSession?.access_token?customerSession:sellerSession?.access_token?sellerSession:null);return s?.access_token?{id:s.user_id,email:s.email,token:s.access_token}:null;}
+function activeUser(){const s=customerSession?.access_token?customerSession:null;return s?.access_token?{id:s.user_id,email:s.email,token:s.access_token}:null;}
 function userHeaders(extra={}){const u=activeUser();return {apikey:SUPABASE_KEY,Authorization:`Bearer ${u?.token||SUPABASE_KEY}`,...extra};}
 async function loadFeature(type){const c=featureConfig[type];const el=document.getElementById(c.list);if(!el)return;try{const rows=await api(c.table,'?select=*&order=created_at.desc&limit=100');if(!rows.length){el.innerHTML='<div class="empty">لا توجد بيانات منشورة حتى الآن.</div>';return;}el.innerHTML=rows.map(r=>{let title=r.title||r.name||'بدون اسم';let details=[r.category,r.governorate,r.area,r.description,r.vehicle_type].filter(Boolean).map(esc).join(' • ');let price=r.price!=null?`<div class="price">${money(r.price)}</div>`:r.delivery_fee!=null?`<div class="price">توصيل: ${money(r.delivery_fee)}</div>`:'';let pics=Array.isArray(r.image_urls)&&r.image_urls.length?`<div class="listing-images">${r.image_urls.map(url=>`<img src="${esc(url)}" alt="صورة الإعلان" loading="lazy" onclick="window.open(this.src,'_blank')">`).join('')}</div>`:'';return `<div class="card">${pics}<div class="name">${esc(title)}</div>${r.phone?`<div>📞 <a href="tel:${esc(r.phone)}">${esc(r.phone)}</a></div>`:''}${details?`<div class="muted" style="margin:7px 0">${details}</div>`:''}${price}</div>`}).join('');}catch(e){el.innerHTML='<div class="empty">تعذر تحميل البيانات. تأكد من تطبيق ملف إعداد الميزات المرفق بقاعدة البيانات.</div>';console.error(e);}}
 async function uploadListingImages(type){const c=featureConfig[type];if(!c.images)return [];const input=document.getElementById(c.images),files=Array.from(input?.files||[]);if(files.length>8)throw new Error('اختار 8 صور كحد أقصى لكل إعلان.');const u=activeUser();const urls=[];for(const file of files){if(!file.type.startsWith('image/'))throw new Error('الملف المختار ليس صورة.');if(file.size>5*1024*1024)throw new Error('حجم الصورة الواحدة يجب ألا يزيد عن 5 ميجابايت.');const safe=file.name.replace(/[^a-zA-Z0-9._-]/g,'_');const path=`${u.id}/${type}/${Date.now()}_${Math.random().toString(36).slice(2)}_${safe}`;const res=await fetch(`${SUPABASE_URL}/storage/v1/object/souqna-listing-images/${path}`,{method:'POST',headers:userHeaders({'Content-Type':file.type,'x-upsert':'false'}),body:file});if(!res.ok)throw new Error('تعذر رفع الصور. تأكد من تنفيذ إعداد الصور في ملف SQL المرفق. '+await res.text());urls.push(`${SUPABASE_URL}/storage/v1/object/public/souqna-listing-images/${path}`);}return urls;}
 function setupListingImagePreviews(){[['usedImages','usedImagesPreview'],['carImages','carImagesPreview'],['materialImages','materialImagesPreview'],['estateImages','estateImagesPreview']].forEach(([inputId,previewId])=>{const input=document.getElementById(inputId),preview=document.getElementById(previewId);if(!input||!preview)return;input.addEventListener('change',()=>{const files=Array.from(input.files||[]);preview.innerHTML=files.length?`<div class="image-preview">${files.map(f=>`<img src="${URL.createObjectURL(f)}" alt="معاينة الصورة">`).join('')}</div><div>${files.length} صورة مختارة</div>`:'لم يتم اختيار صور بعد';});});}
-async function submitListing(type){const c=featureConfig[type],u=activeUser(),msg=document.getElementById(c.msg);if(!u){msg.textContent='سجّل الدخول أولًا من صفحة حسابي أو حساب التاجر.';return;}const val=k=>document.getElementById(c[k])?.value.trim()||'';let row={user_id:u.id};if(type==='used'){row.title=val('title');row.price=Number(val('price'));row.phone=val('phone');row.governorate=val('gov');row.area=val('area');row.description=val('desc');if(!row.title||!row.phone||!val('price')){msg.textContent='اكتب اسم السلعة والسعر ورقم التواصل.';return;}}else if(type==='crafts'){row.name=val('title');row.category=val('type');row.phone=val('phone');row.governorate=val('gov');row.area=val('area');row.description=val('desc');if(!row.name||!row.category||!row.phone){msg.textContent='اكتب الاسم والتخصص ورقم الهاتف.';return;}}else if(type==='couriers'){row.name=val('title');row.phone=val('phone');row.governorate=val('gov');row.area=val('area');row.vehicle_type=val('vehicle');row.delivery_fee=val('fee')?Number(val('fee')):null;if(!row.name||!row.phone||!row.area){msg.textContent='اكتب الاسم ورقم الهاتف والمنطقة.';return;}}else{row.title=val('title');row.category=val('type');row.price=val('price')?Number(val('price')):null;row.phone=val('phone');row.governorate=val('gov');row.area=val('area');row.description=val('desc');if(!row.title||!row.category||!row.phone||!row.area){msg.textContent='اكتب العنوان والتصنيف ورقم التواصل والمنطقة.';return;}if(!row.price&&type!=='cars'){msg.textContent='اكتب السعر أو قيمة الإيجار بالجنيه.';return;}}try{await ensureActiveSession();if(c.images){msg.textContent='جاري رفع الصور ونشر الإعلان...';row.image_urls=await uploadListingImages(type);}const r=await sessionFetch(`${SUPABASE_URL}/rest/v1/${c.table}`,{method:'POST',headers:{'Content-Type':'application/json',Prefer:'return=representation'},body:JSON.stringify(row)});const body=await r.text();if(!r.ok)throw new Error(body.includes('JWT expired')?'انتهت جلسة الدخول. سجّل الدخول مرة أخرى ثم أعد النشر.':body);const createdRows=body?JSON.parse(body):[];const createdAd=Array.isArray(createdRows)?createdRows[0]:createdRows;msg.textContent='تم النشر بنجاح ✓';if(c.images&&document.getElementById(c.images))document.getElementById(c.images).value='';if(c.preview)document.getElementById(c.preview).textContent='لم يتم اختيار صور بعد';['title','price','phone','gov','area','desc','type','vehicle','fee'].forEach(k=>{const id=c[k];if(id&&document.getElementById(id))document.getElementById(id).value='';});await loadFeature(type);if(createdAd?.id&&document.getElementById('promoEnable_'+type)?.checked){const amount=Number(document.getElementById('promoAmount_'+type)?.value||50),days=Number(document.getElementById('promoDays_'+type)?.value||1),method=document.getElementById('promoMethod_'+type)?.value||'wallet';await beginPromotionForPublishedAd(type,createdAd.id,amount,days,method,msg);}}catch(e){msg.textContent='تعذر النشر: '+e.message;}}
+async function submitListing(type){const c=featureConfig[type],u=activeUser(),msg=document.getElementById(c.msg);if(!u){msg.textContent='سجّل الدخول أولًا من صفحة حسابي أو حساب التاجر.';return;}const val=k=>document.getElementById(c[k])?.value.trim()||'';let row={user_id:u.id};if(type==='used'){row.title=val('title');row.category=document.getElementById('usedCategory')?.value||'مستعمل';row.price=Number(val('price'));row.phone=val('phone');row.governorate=val('gov');row.area=val('area');row.description=val('desc');if(!row.title||!row.phone||!val('price')){msg.textContent='اكتب اسم السلعة والسعر ورقم التواصل.';return;}}else if(type==='crafts'){row.name=val('title');row.category=val('type');row.phone=val('phone');row.governorate=val('gov');row.area=val('area');row.description=val('desc');if(!row.name||!row.category||!row.phone){msg.textContent='اكتب الاسم والتخصص ورقم الهاتف.';return;}}else if(type==='couriers'){row.name=val('title');row.phone=val('phone');row.governorate=val('gov');row.area=val('area');row.vehicle_type=val('vehicle');row.delivery_fee=val('fee')?Number(val('fee')):null;if(!row.name||!row.phone||!row.area){msg.textContent='اكتب الاسم ورقم الهاتف والمنطقة.';return;}}else{row.title=val('title');row.category=val('type');row.price=val('price')?Number(val('price')):null;row.phone=val('phone');row.governorate=val('gov');row.area=val('area');row.description=val('desc');if(!row.title||!row.category||!row.phone||!row.area){msg.textContent='اكتب العنوان والتصنيف ورقم التواصل والمنطقة.';return;}if(!row.price&&type!=='cars'){msg.textContent='اكتب السعر أو قيمة الإيجار بالجنيه.';return;}}try{await ensureActiveSession();if(c.images){msg.textContent='جاري رفع الصور ونشر الإعلان...';row.image_urls=await uploadListingImages(type);}const r=await sessionFetch(`${SUPABASE_URL}/rest/v1/${c.table}`,{method:'POST',headers:{'Content-Type':'application/json',Prefer:'return=representation'},body:JSON.stringify(row)});const body=await r.text();if(!r.ok)throw new Error(body.includes('JWT expired')?'انتهت جلسة الدخول. سجّل الدخول مرة أخرى ثم أعد النشر.':body);const createdRows=body?JSON.parse(body):[];const createdAd=Array.isArray(createdRows)?createdRows[0]:createdRows;msg.textContent='تم النشر بنجاح ✓';if(c.images&&document.getElementById(c.images))document.getElementById(c.images).value='';if(c.preview)document.getElementById(c.preview).textContent='لم يتم اختيار صور بعد';['title','price','phone','gov','area','desc','type','vehicle','fee'].forEach(k=>{const id=c[k];if(id&&document.getElementById(id))document.getElementById(id).value='';});await loadFeature(type);if(createdAd?.id&&document.getElementById('promoEnable_'+type)?.checked){const amount=Number(document.getElementById('promoAmount_'+type)?.value||50),days=Number(document.getElementById('promoDays_'+type)?.value||1),method=document.getElementById('promoMethod_'+type)?.value||'wallet';await beginPromotionForPublishedAd(type,createdAd.id,amount,days,method,msg);}}catch(e){msg.textContent='تعذر النشر: '+e.message;}}
 async function createSellerShop(){const msg=document.getElementById('createShopMsg');if(!sellerSession?.access_token||!sellerSession.user_id){msg.textContent='سجّل الخروج ثم الدخول مرة أخرى.';return;}const name=document.getElementById('newShopName').value.trim();if(!name){msg.textContent='اكتب اسم المحل.';return;}const row={name,owner_id:sellerSession.user_id,phone:document.getElementById('newShopPhone').value.trim(),address:document.getElementById('newShopAddress').value.trim(),governorate:document.getElementById('newShopGov').value.trim(),area:document.getElementById('newShopArea').value.trim()};try{const r=await fetch(`${SUPABASE_URL}/rest/v1/shops`,{method:'POST',headers:sellerAuthHeaders({'Content-Type':'application/json',Prefer:'return=representation'}),body:JSON.stringify(row)});const body=await r.text();if(!r.ok)throw new Error(body);const rows=body?JSON.parse(body):[];currentSellerShop=Array.isArray(rows)?rows[0]:rows;msg.textContent='تم إنشاء المحل وربطه بحسابك ✓';await load();renderSeller();}catch(e){msg.textContent='تعذر إنشاء المحل: '+e.message;}}
 function openHomeShortcut(kind){
   const search=document.getElementById('search');
@@ -1389,45 +1381,20 @@ customerSignOut=async function(){
 sellerSignUp=async function(){showToast('حساب موحد','أنشئ حسابك مرة واحدة من صفحة حسابي، ثم ارجع إلى إدارة المحل.');showPage('account');};
 sellerSignIn=async function(){showToast('حساب موحد','استخدم نفس البريد وكلمة المرور من صفحة حسابي.');showPage('account');};
 sellerSignOut=async function(){showToast('حساب موحد','لتسجيل الخروج من سوقنا بالكامل استخدم صفحة حسابي.');};
-function selectAdPublishingRole(role){
- const selected=role==='merchant'?'merchant':'customer';
- localStorage.setItem('souqna_ad_publishing_role',selected);
- const page=document.getElementById('addAdPage');
- const msg=document.getElementById('adRoleMessage');
- if(selected==='customer'){
-  page?.classList.add('customer-publishing');
-  if(msg)msg.textContent='هتنشر باسم حساب العميل. اختار إعلانًا شخصيًا من الأقسام التالية.';
-  return;
- }
- page?.classList.remove('customer-publishing');
- if(!souqnaUnifiedSession()?.access_token){
-  if(msg)msg.textContent='للنشر بحساب التاجر، سجّل الدخول أو أنشئ حساب سوقنا أولًا.';
-  showPage('account');
-  return;
- }
- if(msg)msg.textContent='اختار المحل من لوحة التاجر، وبعدها أضف المنتج للمحل المحدد.';
- showPage('seller');
-}
+function selectAdPublishingRole(){return;}
 function chooseAdCategory(kind){
- const role=localStorage.getItem('souqna_ad_publishing_role')||'customer';
- const personalPages={used:'used',cars:'cars',materials:'materials',realestate:'realestate',crafts:'crafts',couriers:'couriers'};
- if(role==='merchant'){
-  if(!souqnaUnifiedSession()?.access_token){showPage('account');return;}
-  showPage('seller');
-  return;
- }
- if(personalPages[kind]){
-  showPage(personalPages[kind]);
-  return;
- }
- const personalCategoryLabels={electronics:'إلكترونيات',pharmacy:'صيدلية',supermarket:'سوبر ماركت',produce:'خضار وفاكهة',shops:'محل / نشاط تجاري'};
- if(personalCategoryLabels[kind]){
+ const pages={used:'used',cars:'cars',realestate:'realestate',materials:'materials',crafts:'crafts',couriers:'couriers'};
+ if(pages[kind]){showPage(pages[kind]);return;}
+ const labels={electronics:'إلكترونيات',pharmacy:'صيدلية',supermarket:'سوبر ماركت',produce:'خضار وفاكهة',shops:'منتجات ونشاطات متنوعة'};
+ if(labels[kind]){
+  const category=document.getElementById('usedCategory');
+  if(category)category.value=labels[kind];
   const title=document.getElementById('usedTitle');
-  const desc=document.getElementById('usedDesc');
-  if(title)title.value='';
-  if(desc)desc.value='القسم: '+personalCategoryLabels[kind];
+  if(title)title.placeholder='اسم المنتج في قسم '+labels[kind];
+  const heading=document.querySelector('#usedPage h2');
+  if(heading)heading.textContent='📢 إعلان في قسم '+labels[kind];
   showPage('used');
-  showToast('إعلان شخصي','هتنشر الإعلان بحساب العميل، وليس كمنتج داخل محل.');
+  return;
  }
 }
 function openShopSetup(){
