@@ -105,9 +105,9 @@ main{padding:13px 14px 30px;}
 @media(max-width:390px){.welcome-hero{grid-template-columns:39% 61%;padding:13px 10px;min-height:205px;}.hero-phone{transform:scale(.88) rotate(-7deg);transform-origin:bottom left;left:5%;}.hero-copy h1{font-size:20px;}.hero-copy p{font-size:11px;}.hero-actions button{font-size:10px;padding:8px 7px;}.category-tile{min-height:120px;}.category-icon{width:51px;height:51px;font-size:30px;}.featured-card{min-height:112px;}}
 @media(min-width:600px){.featured-grid{grid-template-columns:repeat(4,minmax(0,1fr));}.category-tile{min-height:150px;}}
  .search-results-list{display:grid;gap:18px;margin-top:14px}.search-result-group h3{font-size:17px;margin:0 0 10px;color:#087847}.search-result-group .grid{grid-template-columns:repeat(2,minmax(0,1fr))}@media(max-width:390px){.search-result-group .grid{grid-template-columns:1fr}}
-body.auth-locked{padding-bottom:75px}body.auth-locked .souqna-header .location,body.auth-locked .souqna-header .search{display:none!important}body.auth-locked main{padding-top:22px}body.auth-locked footer{display:flex!important}body.auth-locked .topbar .top-icon{display:block!important}.settingsPage h3{margin:0 0 8px}.form label{display:grid;gap:6px;color:#40594b;font-size:14px;font-weight:700}.form label input,.form label select,.form label textarea{width:100%;border:1px solid #dce8e0;border-radius:11px;padding:12px;font:inherit;color:#17221d;background:#fff}
+body.auth-locked{padding-bottom:0}body.auth-locked .souqna-header .location,body.auth-locked .souqna-header .search,body.auth-locked footer,body.auth-locked .topbar .top-icon{display:none!important}body.auth-locked main{padding-top:22px}.settingsPage h3{margin:0 0 8px}.form label{display:grid;gap:6px;color:#40594b;font-size:14px;font-weight:700}.form label input,.form label select,.form label textarea{width:100%;border:1px solid #dce8e0;border-radius:11px;padding:12px;font:inherit;color:#17221d;background:#fff}
 body.souqna-dark{background:#101a15;color:#e6eee9}body.souqna-dark header,body.souqna-dark .card,body.souqna-dark .order{background:#1a2921;color:#e6eee9;border-color:#30463a}body.souqna-dark input,body.souqna-dark select,body.souqna-dark textarea{background:#203229;color:#f3f7f4;border-color:#40594b}body.souqna-dark .muted{color:#b7c8bd}
-#adRoleChooser{display:none!important}#addAdPage{display:block}
+#adRoleChooser{margin-bottom:14px}#addAdPage:not(.customer-publishing)>.grid,#addAdPage:not(.customer-publishing)>.card:not(#adRoleChooser){display:none!important}
 #addAdPage.customer-publishing #adRoleChooser{border:1px solid #cce8d6}
 html[dir="ltr"] body{text-align:left}html[dir="ltr"] .category-tile,html[dir="ltr"] .hero-copy{text-align:left}
 </style>
@@ -134,7 +134,7 @@ html[dir="ltr"] body{text-align:left}html[dir="ltr"] .category-tile,html[dir="lt
 <main>
   <div id="status" class="status">جاري الاتصال بقاعدة البيانات...</div>
 
-  <section id="homePage" class="page">
+  <section id="homePage" class="page active">
     <div class="welcome-hero">
       <div class="hero-copy">
         <div class="hero-kicker">🇪🇬 سوق واحد لكل احتياجاتك</div>
@@ -182,7 +182,7 @@ html[dir="ltr"] body{text-align:left}html[dir="ltr"] .category-tile,html[dir="lt
     <div id="products" class="products"></div>
   </section>
 
-  <section id="addAdPage" class="page customer-publishing">
+  <section id="addAdPage" class="page">
 <div id="adRoleChooser" class="card" style="margin-top:14px">
 <h3>طريقة النشر</h3><p class="muted">اختار الحساب اللي هتنشر الإعلان باسمه.</p>
 <div class="grid" style="grid-template-columns:1fr 1fr">
@@ -209,7 +209,7 @@ html[dir="ltr"] body{text-align:left}html[dir="ltr"] .category-tile,html[dir="lt
     <h2>📦 طلباتي</h2><div id="orders" style="margin-top:12px"></div>
   </section>
 
-  <section id="accountPage" class="page active">
+  <section id="accountPage" class="page">
     <h2>👤 حساب سوقنا</h2>
     <div id="customerAuthCard" class="card" style="margin-top:12px">
       <div class="notice">سجّل الدخول أو أنشئ حسابًا جديدًا للمتابعة واستخدام سوقنا.</div>
@@ -821,7 +821,6 @@ async function customerSignIn(){
 }
 async function customerSignOut(){if(customerSession?.access_token)await registerNativePushDevice('unregister','customer',customerSession);customerSession=null;localStorage.removeItem('souqna_customer_session');setCustomerAuthMsg('تم تسجيل الخروج.');renderCustomerAccount();applyAuthGate();showPage('account');}
 let sellerSession=JSON.parse(localStorage.getItem('souqna_seller_session')||'null');
-// Restore legacy shop-only sessions into the unified Souqna account before any page gate runs.
 let sellerUnlocked=!!(sellerSession?.access_token);
 // Never infer a merchant's shop from the first public shop row.
 let currentSellerShop=null;
@@ -998,8 +997,7 @@ async function loadSellerShop(){
  }catch(e){console.error('Merchant shop lookup failed',e);currentSellerShop=null;}
  renderSeller();
  return currentSellerShop;
-}
-function renderSeller(){
+}function renderSeller(){
  const login=document.getElementById('sellerLogin'), panel=document.getElementById('sellerPanel');
  if(!login||!panel)return;
  if(!sellerUnlocked){login.classList.remove('hidden');panel.classList.add('hidden');return;}
@@ -1236,9 +1234,9 @@ function openSouqnaHelp(){const prior=document.getElementById('souqnaSupportDial
 async function sendSouqnaSupport(){const u=activeUser(),topic=document.getElementById('supportTopic').value.trim(),body=document.getElementById('supportBody').value.trim(),msg=document.getElementById('supportMsg');if(!u){msg.textContent='سجّل الدخول أولًا.';return;}if(!body){msg.textContent='اكتب رسالتك أولًا.';return;}try{const r=await sessionFetch(SUPABASE_URL+'/rest/v1/support_tickets',{method:'POST',headers:{'Content-Type':'application/json',Prefer:'return=representation'},body:JSON.stringify({user_id:u.id,topic:topic||'استفسار عام'})});const raw=await r.text();if(!r.ok)throw Error(raw);const ticket=JSON.parse(raw)[0];const mr=await sessionFetch(SUPABASE_URL+'/rest/v1/support_messages',{method:'POST',headers:{'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({ticket_id:ticket.id,sender_id:u.id,sender_role:'customer',body})});const mt=await mr.text();if(!mr.ok)throw Error(mt);document.getElementById('supportBody').value='';msg.textContent='تم إرسال طلبك إلى إدارة سوقنا ✓';loadSouqnaSupportTickets();}catch(e){msg.textContent='تعذر إرسال الطلب: '+e.message;}}
 async function loadSouqnaSupportTickets(){const box=document.getElementById('supportTicketList'),u=activeUser();if(!box||!u)return;try{const r=await sessionFetch(SUPABASE_URL+'/rest/v1/support_tickets?select=id,topic,status,created_at&user_id=eq.'+encodeURIComponent(u.id)+'&order=created_at.desc&limit=20',{method:'GET',headers:{Accept:'application/json'}});const raw=await r.text();if(!r.ok)throw Error(raw);const rows=raw?JSON.parse(raw):[];box.innerHTML='<h4>طلبات الدعم السابقة</h4>'+(rows.length?rows.map(x=>'<div class="order"><b>#'+x.id+' - '+esc(x.topic)+'</b><div class="muted">'+(x.status==='resolved'?'تم الحل':x.status==='in_progress'?'قيد المتابعة':'مفتوح')+' • '+new Date(x.created_at).toLocaleString('ar-EG')+'</div></div>').join(''):'<div class="muted">لا توجد طلبات سابقة.</div>');}catch(e){box.textContent='تعذر تحميل طلبات الدعم: '+e.message;}}
 function showAuthGate(){document.body.classList.add('auth-locked');document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='accountPage'));renderCustomerAccount();}
-function applyAuthGate(){const session=souqnaUnifiedSession();if(session?.access_token){souqnaSetUnifiedSession(session);document.body.classList.remove('auth-locked');return true;}showAuthGate();return false;}
-async function bootCustomerSession(){const session=souqnaUnifiedSession();if(!session?.access_token){applyAuthGate();return;}try{let valid=session;if(jwtNeedsRefresh(valid.access_token))valid=await refreshSouqnaSession(valid,'souqna_customer_session');const r=await fetch(SUPABASE_URL+'/auth/v1/user',{cache:'no-store',headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+valid.access_token}});if(!r.ok)throw new Error('انتهت الجلسة');souqnaSetUnifiedSession(valid);applyAuthGate();await loadAccount();showPage('home');}catch(e){customerSession=null;sellerSession=null;sellerUnlocked=false;localStorage.removeItem('souqna_customer_session');localStorage.removeItem('souqna_seller_session');applyAuthGate();}}
-function showPage(page){if(!souqnaUnifiedSession()?.access_token&&!['account','settings'].includes(page)){showAuthGate();return;}['home','shop','cart','orders','account','settings','seller','used','crafts','couriers','cars','materials','realestate','electronics','pharmacy','searchResults','addAd'].forEach(x=>{const el=document.getElementById(x+'Page');if(el)el.classList.toggle('active',x===page);const n=document.getElementById('nav'+x.charAt(0).toUpperCase()+x.slice(1));if(n)n.classList.toggle('active',x===page)});if(page==='cart')renderCart();if(page==='orders')renderOrders();if(page==='account'){renderCustomerAccount();}if(page==='settings'){loadAccount();renderCustomerAccount();applyAppPreferences();loadPromotions();}if(page==='addAd'){loadMyAds();}if(page==='home')applyLocationFilter();if(page==='shop')renderShopDetail();if(page==='seller'){renderSellerAccount();if(sellerUnlocked)loadSellerShop().then(()=>syncOrdersFromDB());else renderSeller();}if(page==='used')loadFeature('used');if(page==='crafts')loadFeature('crafts');if(page==='couriers')loadFeature('couriers');if(page==='cars')loadFeature('cars');if(page==='materials')loadFeature('materials');if(page==='realestate')loadFeature('realestate');}
+function applyAuthGate(){if(customerSession?.access_token){document.body.classList.remove('auth-locked');return true;}showAuthGate();return false;}
+async function bootCustomerSession(){if(!customerSession?.access_token){applyAuthGate();return;}try{if(jwtNeedsRefresh(customerSession.access_token))await refreshSouqnaSession(customerSession,'souqna_customer_session');const r=await fetch(SUPABASE_URL+'/auth/v1/user',{cache:'no-store',headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+customerSession.access_token}});if(!r.ok)throw new Error('انتهت الجلسة');applyAuthGate();await loadAccount();showPage('home');}catch(e){customerSession=null;localStorage.removeItem('souqna_customer_session');applyAuthGate();}}
+function showPage(page){if(!customerSession?.access_token&&page!=='account'){showAuthGate();return;}['home','shop','cart','orders','account','settings','seller','used','crafts','couriers','cars','materials','realestate','electronics','pharmacy','searchResults','addAd'].forEach(x=>{const el=document.getElementById(x+'Page');if(el)el.classList.toggle('active',x===page);const n=document.getElementById('nav'+x.charAt(0).toUpperCase()+x.slice(1));if(n)n.classList.toggle('active',x===page)});if(page==='cart')renderCart();if(page==='orders')renderOrders();if(page==='account'){renderCustomerAccount();}if(page==='settings'){loadAccount();renderCustomerAccount();applyAppPreferences();loadPromotions();}if(page==='addAd'){loadMyAds();}if(page==='home')applyLocationFilter();if(page==='shop')renderShopDetail();if(page==='seller'){renderSellerAccount();if(sellerUnlocked)loadSellerShop().then(()=>syncOrdersFromDB());else renderSeller();}if(page==='used')loadFeature('used');if(page==='crafts')loadFeature('crafts');if(page==='couriers')loadFeature('couriers');if(page==='cars')loadFeature('cars');if(page==='materials')loadFeature('materials');if(page==='realestate')loadFeature('realestate');}
 setupListingImagePreviews();setupLocations();applyAppPreferences();load();renderOrders();renderCustomerAccount();renderSeller();bootCustomerSession();startDbSync();
 </script>
 
@@ -1362,7 +1360,7 @@ function souqnaSetUnifiedSession(session){
  if(session?.access_token){localStorage.setItem('souqna_customer_session',JSON.stringify(session));localStorage.setItem('souqna_seller_session',JSON.stringify(session));}
 }
 function souqnaInitUnifiedAccount(){
- const u=souqnaUnifiedSession();
+ const u=souqnaUnifiedSession();if(u){souqnaSetUnifiedSession(u);if(!customerSession?.access_token){applyAuthGate();loadAccount().then(()=>showPage('home')).catch(()=>{});}}
  const card=document.getElementById('sellerAccountCard');if(card){const el=document.getElementById('sellerAccountIdentity');if(el)el.textContent=u?'الحساب الموحد: '+(u.email||'مسجل الدخول'):'سجّل الدخول من صفحة حسابي أولًا.';}
 }
 const souqnaOldCustomerSignUp=customerSignUp;
@@ -1413,10 +1411,7 @@ function selectAdPublishingRole(role){
 function chooseAdCategory(kind){const pages={used:'used',cars:'cars',materials:'materials',realestate:'realestate',crafts:'crafts',couriers:'couriers'};if(pages[kind]){showPage(pages[kind]);return;}if(['electronics','pharmacy','supermarket','produce','shops'].includes(kind)){if(!souqnaUnifiedSession()?.access_token){showPage('account');return;}showPage('seller');loadSellerShop();showToast('إدارة المحل','أضف المنتج من لوحة محلك، أو انشر إعلانًا شخصيًا من القسم المناسب.');}}
 function openShopSetup(){
  if(!souqnaUnifiedSession()?.access_token){showToast('تسجيل الدخول','سجّل الدخول إلى حساب سوقنا أولًا.');showPage('account');return;}
- showPage('seller');
- const dlg=document.getElementById('shopSetupDialog');const sellerPage=document.getElementById('sellerPage');if(dlg&&sellerPage&&dlg.parentElement!==sellerPage)sellerPage.appendChild(dlg);
- if(dlg)dlg.classList.remove('hidden');
- const imageInput=document.getElementById('newShopImage');if(imageInput&&!imageInput.dataset.previewBound){imageInput.dataset.previewBound='1';imageInput.addEventListener('change',()=>{const file=imageInput.files?.[0],preview=document.getElementById('newShopImagePreview');if(!preview)return;if(!file){preview.textContent='اختار صورة للمحل (اختياري)';return;}if(!file.type.startsWith('image/')){imageInput.value='';preview.textContent='الملف المختار ليس صورة.';return;}if(file.size>5*1024*1024){imageInput.value='';preview.textContent='حجم الصورة أكبر من 5 ميجابايت.';return;}const url=URL.createObjectURL(file);preview.innerHTML='<img src="'+url+'" alt="معاينة صورة المحل" style="width:110px;height:110px;object-fit:cover;border-radius:14px"><div>تم اختيار الصورة: '+esc(file.name)+'</div>';});}
+ const dlg=document.getElementById('shopSetupDialog');if(dlg)dlg.classList.remove('hidden');
  const sel=document.getElementById('newShopType');
  if(sel&&!sel.options.length){sel.innerHTML='<option value="">اختار نشاط المحل</option>'+SOUQNA_SHOP_TYPES.map(x=>'<option value="'+x[0]+'">'+x[1]+' '+x[2]+' — '+x[3]+'</option>').join('');}
  renderShopTypeFields();
@@ -1502,7 +1497,7 @@ async function createSellerShop(){
  try{
   if(msg)msg.textContent='جاري تجهيز المحل ورفع صورته...';
   const image_url=await uploadShopImage();
-  const row={name,owner_id:u.user_id,owner_name:u.email||'',phone:document.getElementById('newShopPhone').value.trim(),address:document.getElementById('newShopAddress').value.trim(),governorate:document.getElementById('newShopGov').value.trim(),area:document.getElementById('newShopArea').value.trim(),category:businessType,description:document.getElementById('newShopDescription').value.trim()};
+  const row={name,owner_id:u.user_id,phone:document.getElementById('newShopPhone').value.trim(),address:document.getElementById('newShopAddress').value.trim(),governorate:document.getElementById('newShopGov').value.trim(),area:document.getElementById('newShopArea').value.trim(),category,description:document.getElementById('newShopDescription').value.trim()};
   if(image_url)row.image_url=image_url;
   const r=await fetch(SUPABASE_URL+'/rest/v1/shops',{method:'POST',headers:sellerAuthHeaders({'Content-Type':'application/json',Prefer:'return=representation'}),body:JSON.stringify(row)});
   const raw=await r.text();if(!r.ok)throw new Error(raw);
@@ -1546,7 +1541,6 @@ showPage=function(page){if(page==='seller'&&!souqnaUnifiedSession()?.access_toke
 const souqnaOriginalPromotionStart=beginPromotionForPublishedAd;
 beginPromotionForPublishedAd=async function(type,id,amount,days,method,msg){if(type==='product'){sellerSession=souqnaUnifiedSession();}else if(souqnaUnifiedSession())customerSession=souqnaUnifiedSession();return souqnaOriginalPromotionStart(type,id,amount,days,method,msg);};
 document.addEventListener('DOMContentLoaded',()=>{
- document.getElementById('addAdPage')?.classList.add('customer-publishing');
  souqnaInitUnifiedAccount();
  const image=document.getElementById('newShopImage'),preview=document.getElementById('newShopImagePreview');
  if(image&&preview)image.addEventListener('change',()=>{const f=image.files?.[0];preview.textContent=f?f.name+' • '+Math.round(f.size/1024)+' كيلوبايت':'اختار صورة للمحل (اختياري)';});
