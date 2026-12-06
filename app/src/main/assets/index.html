@@ -233,6 +233,8 @@ body.auth-locked{padding-bottom:0}body.auth-locked .souqna-header .location,body
       <p class="muted">تفعيل إشعارات الطلبات والتنبيهات على هاتفك.</p>
       <button class="checkout" style="margin-top:0;background:#555" onclick="enableNotifications()">تفعيل الإشعارات</button>
     </div>
+    <div class="card" style="margin-top:12px"><h3>⚙️ تفضيلات التطبيق</h3><div class="form"><label>اللغة<select id="appLanguage"><option value="ar">العربية</option><option value="en">English</option></select></label><label>المظهر<select id="appTheme"><option value="light">فاتح</option><option value="dark">داكن (قريبًا)</option><option value="system">حسب الجهاز</option></select></label><button class="add" onclick="saveAppPreferences()">حفظ التفضيلات</button></div></div>
+    <div class="card" style="margin-top:12px"><h3>المساعدة والدعم</h3><button class="add" onclick="showToast('المساعدة','مركز المساعدة قيد التجهيز.')">مركز المساعدة</button><button class="add" style="background:#555" onclick="showToast('عن سوقنا','سوقنا منصة للتسوق والبيع والخدمات المحلية.')">عن سوقنا</button><button class="add" style="background:#555" onclick="showToast('الخصوصية','بياناتك تستخدم لإدارة حسابك وطلباتك وإعلاناتك.')">الخصوصية</button></div>
     <div class="card" style="margin-top:12px">
       <h3>إدارة الحساب</h3>
       <button class="add" style="margin-top:8px;background:#555" onclick="customerSignOut()">تسجيل الخروج</button>
@@ -275,6 +277,7 @@ body.auth-locked{padding-bottom:0}body.auth-locked .souqna-header .location,body
         <div class="form">
           <input id="sellerProductName" placeholder="اسم المنتج">
           <input id="sellerProductPrice" type="number" min="0" step="0.01" placeholder="السعر بالجنيه">
+          <select id="sellerProductCategory"><option value="">اختر قسم المنتج</option><option value="supermarket">سوبر ماركت</option><option value="produce">خضار وفاكهة</option><option value="electronics">إلكترونيات</option><option value="pharmacy">صيدلية</option><option value="shops">منتجات المحل</option></select>
           <button class="checkout" onclick="addSellerProduct()">إضافة المنتج</button>
         </div>
         <div id="sellerProductMsg" class="muted" style="margin-top:8px"></div>
@@ -1029,10 +1032,10 @@ async function addSellerProduct(){
  if(!shop){if(msg)msg.textContent='لا يوجد محل لإضافة المنتج إليه.';return;}
  if(!name||!Number.isFinite(price)||price<0){if(msg)msg.textContent='اكتب اسم المنتج والسعر بشكل صحيح.';return;}
  try{
-  const r=await fetch(`${SUPABASE_URL}/rest/v1/products`,{method:'POST',headers:sellerAuthHeaders({'Content-Type':'application/json',Prefer:'return=representation'}),body:JSON.stringify({name,price,shop_id:shop.id})});
+  const r=await fetch(`${SUPABASE_URL}/rest/v1/products`,{method:'POST',headers:sellerAuthHeaders({'Content-Type':'application/json',Prefer:'return=representation'}),body:JSON.stringify({name,price,category:document.getElementById('sellerProductCategory')?.value||shop.category||'shops',shop_id:shop.id})});
   const body=await r.text(); if(!r.ok)throw new Error(body);
   const created=body?JSON.parse(body):[]; products.push(Array.isArray(created)?created[0]:created);
-  document.getElementById('sellerProductName').value=''; document.getElementById('sellerProductPrice').value='';
+  document.getElementById('sellerProductName').value=''; document.getElementById('sellerProductPrice').value='';document.getElementById('sellerProductCategory').value='';
   if(msg)msg.textContent='تمت إضافة المنتج ✓';
   renderSellerProducts(); applyLocationFilter();
  }catch(e){if(msg)msg.textContent='تعذر إضافة المنتج: '+e.message;}
@@ -1200,7 +1203,7 @@ function openHomeShortcut(kind){
     if(target)target.scrollIntoView({behavior:'smooth',block:'start'});
   }
 }
-function chooseAdCategory(kind){const pages={used:'used',cars:'cars',materials:'materials',realestate:'realestate',crafts:'crafts',couriers:'couriers'};if(pages[kind]){showPage(pages[kind]);return;}if(['electronics','pharmacy','supermarket','produce','shops'].includes(kind)){showToast('إضافة المنتجات','إضافة منتجات المحل تتم من حساب التاجر بعد ربط المنتج بالمحل، حتى يظهر المنتج باسم المحل الصحيح.');showPage('seller');}}
+function chooseAdCategory(kind){const pages={used:'used',cars:'cars',materials:'materials',realestate:'realestate',crafts:'crafts',couriers:'couriers'};if(pages[kind]){showPage(pages[kind]);return;}if(['electronics','pharmacy','supermarket','produce','shops'].includes(kind)){const sel=document.getElementById('sellerProductCategory');if(sel)sel.value=kind==='shops'?'shops':kind;showToast('إضافة منتج','سجّل الدخول بحساب التاجر واختر اسم المنتج والسعر والقسم.');showPage('seller');}}
 function toggleProfileEdit(open){const f=document.getElementById('profileEditForm'),s=document.getElementById('profileSummary'),b=document.getElementById('editProfileBtn');if(f)f.classList.toggle('hidden',!open);if(s)s.classList.toggle('hidden',open);if(b)b.classList.toggle('hidden',open);}
 function updateProfileSummary(){const s=document.getElementById('profileSummary');if(!s)return;const p=[account.name,account.phone,account.governorate,account.area,account.address].filter(Boolean);s.textContent=p.join(' • ')||'لم تُحفظ بيانات الحساب بعد';toggleProfileEdit(false);}
 function loadMyAds(){const box=document.getElementById('myAdsList'),u=activeUser();if(!box)return;if(!u){box.textContent='سجّل الدخول أولًا.';return;}box.textContent='جاري تحميل إعلاناتك...';Promise.all(Object.entries(featureConfig).map(async([type,c])=>{try{return(await api(c.table,'?select=*&user_id=eq.'+encodeURIComponent(u.id)+'&order=created_at.desc&limit=100')).map(row=>({type,row}));}catch(e){return[];}})).then(groups=>{const ads=groups.flat();if(!ads.length){box.innerHTML='<div class="empty">لا توجد إعلانات منشورة باسم حسابك.</div>';return;}box.innerHTML=ads.map(({type,row})=>'<div class="order"><b>'+esc(row.title||row.name||'إعلان')+'</b><div class="muted">'+esc(type)+'</div><div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:8px"><button class="add" onclick="editMyAd(\''+type+'\',\''+esc(row.id)+'\')">تعديل</button><button class="add" style="background:#b42318" onclick="deleteMyAd(\''+type+'\',\''+esc(row.id)+'\')">حذف</button><button class="add" style="background:#555" onclick="requestAdPromotion()">ترويج</button></div></div>').join('');});}
