@@ -35,6 +35,19 @@ jobs:
         run: |
           sdkmanager "platforms;android-35" "build-tools;35.0.0"
 
+      - name: Validate embedded JavaScript
+        run: |
+          node <<'NODE'
+          const fs = require('fs');
+          const html = fs.readFileSync('app/src/main/assets/index.html', 'utf8');
+          const scripts = [...html.matchAll(/<script\\b[^>]*>([\\s\\S]*?)<\\/script>/gi)];
+          if (!scripts.length) throw new Error('No inline JavaScript found in index.html');
+          for (const [index, match] of scripts.entries()) {
+            if (match[1].trim()) new Function(match[1]);
+          }
+          console.log('Validated ' + scripts.length + ' script block(s).');
+          NODE
+
       - name: Build customer APK
         run: gradle :app:assembleDebug --no-daemon
 
