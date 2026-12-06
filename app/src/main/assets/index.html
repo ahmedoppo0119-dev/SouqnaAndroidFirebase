@@ -1359,7 +1359,7 @@ function souqnaSetUnifiedSession(session){
  if(session?.access_token){localStorage.setItem('souqna_customer_session',JSON.stringify(session));localStorage.setItem('souqna_seller_session',JSON.stringify(session));}
 }
 function souqnaInitUnifiedAccount(){
- const u=souqnaUnifiedSession();if(u)souqnaSetUnifiedSession(u);
+ const u=souqnaUnifiedSession();if(u){souqnaSetUnifiedSession(u);if(!customerSession?.access_token){applyAuthGate();loadAccount().then(()=>showPage('home')).catch(()=>{});}}
  const card=document.getElementById('sellerAccountCard');if(card){const el=document.getElementById('sellerAccountIdentity');if(el)el.textContent=u?'الحساب الموحد: '+(u.email||'مسجل الدخول'):'سجّل الدخول من صفحة حسابي أولًا.';}
 }
 const souqnaOldCustomerSignUp=customerSignUp;
@@ -1388,6 +1388,8 @@ customerSignOut=async function(){
 sellerSignUp=async function(){showToast('حساب موحد','أنشئ حسابك مرة واحدة من صفحة حسابي، ثم ارجع إلى إدارة المحل.');showPage('account');};
 sellerSignIn=async function(){showToast('حساب موحد','استخدم نفس البريد وكلمة المرور من صفحة حسابي.');showPage('account');};
 sellerSignOut=async function(){showToast('حساب موحد','لتسجيل الخروج من سوقنا بالكامل استخدم صفحة حسابي.');};
+function selectAdPublishingRole(role){localStorage.setItem('souqna_ad_publishing_role','customer');const msg=document.getElementById('adRoleMessage');if(msg)msg.textContent='كل النشر وإدارة المحل يتمان من نفس حساب سوقنا.';document.getElementById('addAdPage')?.classList.add('customer-publishing');}
+function chooseAdCategory(kind){const pages={used:'used',cars:'cars',materials:'materials',realestate:'realestate',crafts:'crafts',couriers:'couriers'};if(pages[kind]){showPage(pages[kind]);return;}if(['electronics','pharmacy','supermarket','produce','shops'].includes(kind)){if(!souqnaUnifiedSession()?.access_token){showPage('account');return;}showPage('seller');loadSellerShop();showToast('إدارة المحل','أضف المنتج من لوحة محلك، أو انشر إعلانًا شخصيًا من القسم المناسب.');}}
 function openShopSetup(){
  if(!souqnaUnifiedSession()?.access_token){showToast('تسجيل الدخول','سجّل الدخول إلى حساب سوقنا أولًا.');showPage('account');return;}
  const dlg=document.getElementById('shopSetupDialog');if(dlg)dlg.classList.remove('hidden');
@@ -1435,7 +1437,7 @@ function renderSeller(){
  document.getElementById('sellerShopSwitcher').innerHTML='<label>محلاتك<select id="ownedShopSelect" onchange="switchOwnedShop(this.value)">'+souqnaOwnedShops.map(x=>'<option value="'+esc(x.id)+'" '+(String(x.id)===String(currentSellerShop?.id)?'selected':'')+'>'+esc(x.name)+'</option>').join('')+'</select></label>';
  const shop=currentSellerShop;if(!shop)return;
  const type=SOUQNA_SHOP_TYPES.find(x=>x[0]===shop.category);
- document.getElementById('sellerShopIdentity').innerHTML='<div style="display:flex;gap:12px;align-items:center">'+(shop.image_url?'<img src="'+esc(shop.image_url)+'" style="width:72px;height:72px;object-fit:cover;border-radius:14px">':'<div style="font-size:38px">'+(type?.[1]||'🏪')+'</div>')+'<div><b>'+esc(shop.name)+'</b><div class="muted">'+esc(shop.business_type||type?.[2]||shop.category||'محل')+'</div><div class="muted">'+esc(shop.phone||'')+' • '+esc(shop.area||'')+'</div></div></div>';
+ document.getElementById('sellerShopIdentity').innerHTML='<div style="display:flex;gap:12px;align-items:center">'+(shop.image_url?'<img src="'+esc(shop.image_url)+'" style="width:72px;height:72px;object-fit:cover;border-radius:14px">':'<div style="font-size:38px">'+(type?.[1]||'🏪')+'</div>')+'<div><b>'+esc(shop.name)+'</b><div class="muted">'+esc(type?.[2]||shop.category||'محل')+'</div><div class="muted">'+esc(shop.phone||'')+' • '+esc(shop.area||'')+'</div></div></div>';
  renderShopTypeFields();
  renderSellerProducts();
 }
@@ -1455,7 +1457,7 @@ async function createSellerShop(){
  try{
   if(msg)msg.textContent='جاري تجهيز المحل ورفع صورته...';
   const image_url=await uploadShopImage();
-  const row={name,owner_id:u.user_id,phone:document.getElementById('newShopPhone').value.trim(),address:document.getElementById('newShopAddress').value.trim(),governorate:document.getElementById('newShopGov').value.trim(),area:document.getElementById('newShopArea').value.trim(),category,business_type:businessType};
+  const row={name,owner_id:u.user_id,phone:document.getElementById('newShopPhone').value.trim(),address:document.getElementById('newShopAddress').value.trim(),governorate:document.getElementById('newShopGov').value.trim(),area:document.getElementById('newShopArea').value.trim(),category,description:document.getElementById('newShopDescription').value.trim()};
   if(image_url)row.image_url=image_url;
   const r=await fetch(SUPABASE_URL+'/rest/v1/shops',{method:'POST',headers:sellerAuthHeaders({'Content-Type':'application/json',Prefer:'return=representation'}),body:JSON.stringify(row)});
   const raw=await r.text();if(!r.ok)throw new Error(raw);
@@ -1477,7 +1479,7 @@ async function addSellerProduct(){
  const name=document.getElementById('sellerProductName')?.value.trim(),price=Number(document.getElementById('sellerProductPrice')?.value),shop=currentSellerShop,msg=document.getElementById('sellerProductMsg');
  if(!shop){if(msg)msg.textContent='أنشئ محلًا أولًا.';return;}
  if(!name||!Number.isFinite(price)||price<0){if(msg)msg.textContent='اكتب اسم المنتج وسعرًا صحيحًا.';return;}
- const details=document.getElementById('sellerProductDetails')?.value.trim()||'',category=document.getElementById('sellerProductCategory')?.value.trim()||shop.business_type||shop.category;
+ const details=document.getElementById('sellerProductDetails')?.value.trim()||'',category=document.getElementById('sellerProductCategory')?.value.trim()||shop.category;
  try{
   const row={name,price,category,description:details,shop_id:shop.id};
   const r=await fetch(SUPABASE_URL+'/rest/v1/products',{method:'POST',headers:sellerAuthHeaders({'Content-Type':'application/json',Prefer:'return=representation'}),body:JSON.stringify(row)});
