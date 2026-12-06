@@ -35,6 +35,8 @@ main{padding-top:16px}
 .category-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 22px}
 .category-tile{position:relative;min-height:116px;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;text-align:right;border:1px solid #e3eee7!important;border-radius:18px!important;padding:13px!important;background:linear-gradient(145deg,#fff,#f8fcf9)!important;box-shadow:0 5px 16px #174b2b08;cursor:pointer;transition:transform .15s,box-shadow .15s}
 .category-tile:active{transform:scale(.97)}
+.category-tile:focus-visible{outline:3px solid #78c99b;outline-offset:2px}
+.category-tile:hover{box-shadow:0 8px 20px #174b2b12;transform:translateY(-2px)}
 .category-icon{display:grid;place-items:center;width:42px;height:42px;border-radius:14px;background:#e7f7ed;font-size:24px;margin-bottom:10px}
 .category-tile b{font-size:13px;line-height:1.5;color:#20372b}
 .category-tile small{font-size:10px;line-height:1.5;color:#829087;margin-top:3px}
@@ -79,6 +81,9 @@ footer button.active{color:#087847}
     </div>
     <div class="home-section-head"><h2>تصفّح الأقسام</h2><span class="section-hint">اختار اللي بتدور عليه</span></div>
     <div class="category-grid">
+      <button class="category-tile" onclick="openHomeShortcut('shops')"><span class="category-icon">🏪</span><b>محلات مصر</b><small>اكتشف المحلات والمتاجر</small></button>
+      <button class="category-tile" onclick="openHomeShortcut('supermarket')"><span class="category-icon">🛒</span><b>سوبر ماركت</b><small>احتياجات البيت اليومية</small></button>
+      <button class="category-tile" onclick="openHomeShortcut('produce')"><span class="category-icon">🥬</span><b>خضار وفاكهة</b><small>منتجات طازجة</small></button>
       <button class="category-tile" onclick="showPage('used')"><span class="category-icon">♻️</span><b>سوق المستعمل</b><small>بيع وشراء المستعمل</small></button>
       <button class="category-tile" onclick="showPage('cars')"><span class="category-icon">🚗</span><b>بيع عربيتك</b><small>سيارات للبيع</small></button>
       <button class="category-tile" onclick="showPage('realestate')"><span class="category-icon">🏠</span><b>عقارات</b><small>بيع وإيجار</small></button>
@@ -1025,6 +1030,23 @@ async function uploadListingImages(type){const c=featureConfig[type];if(!c.image
 function setupListingImagePreviews(){[['usedImages','usedImagesPreview'],['carImages','carImagesPreview'],['materialImages','materialImagesPreview'],['estateImages','estateImagesPreview']].forEach(([inputId,previewId])=>{const input=document.getElementById(inputId),preview=document.getElementById(previewId);if(!input||!preview)return;input.addEventListener('change',()=>{const files=Array.from(input.files||[]);preview.innerHTML=files.length?`<div class="image-preview">${files.map(f=>`<img src="${URL.createObjectURL(f)}" alt="معاينة الصورة">`).join('')}</div><div>${files.length} صورة مختارة</div>`:'لم يتم اختيار صور بعد';});});}
 async function submitListing(type){const c=featureConfig[type],u=activeUser(),msg=document.getElementById(c.msg);if(!u){msg.textContent='سجّل الدخول أولًا من صفحة حسابي أو حساب التاجر.';return;}const val=k=>document.getElementById(c[k])?.value.trim()||'';let row={user_id:u.id};if(type==='used'){row.title=val('title');row.price=Number(val('price'));row.phone=val('phone');row.governorate=val('gov');row.area=val('area');row.description=val('desc');if(!row.title||!row.phone||!val('price')){msg.textContent='اكتب اسم السلعة والسعر ورقم التواصل.';return;}}else if(type==='crafts'){row.name=val('title');row.category=val('type');row.phone=val('phone');row.governorate=val('gov');row.area=val('area');row.description=val('desc');if(!row.name||!row.category||!row.phone){msg.textContent='اكتب الاسم والتخصص ورقم الهاتف.';return;}}else if(type==='couriers'){row.name=val('title');row.phone=val('phone');row.governorate=val('gov');row.area=val('area');row.vehicle_type=val('vehicle');row.delivery_fee=val('fee')?Number(val('fee')):null;if(!row.name||!row.phone||!row.area){msg.textContent='اكتب الاسم ورقم الهاتف والمنطقة.';return;}}else{row.title=val('title');row.category=val('type');row.price=val('price')?Number(val('price')):null;row.phone=val('phone');row.governorate=val('gov');row.area=val('area');row.description=val('desc');if(!row.title||!row.category||!row.phone||!row.area){msg.textContent='اكتب العنوان والتصنيف ورقم التواصل والمنطقة.';return;}if(!row.price&&type!=='cars'){msg.textContent='اكتب السعر أو قيمة الإيجار بالجنيه.';return;}}try{await ensureActiveSession();if(c.images){msg.textContent='جاري رفع الصور ونشر الإعلان...';row.image_urls=await uploadListingImages(type);}const r=await sessionFetch(`${SUPABASE_URL}/rest/v1/${c.table}`,{method:'POST',headers:{'Content-Type':'application/json',Prefer:'return=representation'},body:JSON.stringify(row)});const body=await r.text();if(!r.ok)throw new Error(body.includes('JWT expired')?'انتهت جلسة الدخول. سجّل الدخول مرة أخرى ثم أعد النشر.':body);msg.textContent='تم النشر بنجاح ✓';if(c.images&&document.getElementById(c.images))document.getElementById(c.images).value='';if(c.preview)document.getElementById(c.preview).textContent='لم يتم اختيار صور بعد';['title','price','phone','gov','area','desc','type','vehicle','fee'].forEach(k=>{const id=c[k];if(id&&document.getElementById(id))document.getElementById(id).value='';});await loadFeature(type);}catch(e){msg.textContent='تعذر النشر: '+e.message;}}
 async function createSellerShop(){const msg=document.getElementById('createShopMsg');if(!sellerSession?.access_token||!sellerSession.user_id){msg.textContent='سجّل الخروج ثم الدخول مرة أخرى.';return;}const name=document.getElementById('newShopName').value.trim();if(!name){msg.textContent='اكتب اسم المحل.';return;}const row={name,owner_id:sellerSession.user_id,phone:document.getElementById('newShopPhone').value.trim(),address:document.getElementById('newShopAddress').value.trim(),governorate:document.getElementById('newShopGov').value.trim(),area:document.getElementById('newShopArea').value.trim()};try{const r=await fetch(`${SUPABASE_URL}/rest/v1/shops`,{method:'POST',headers:sellerAuthHeaders({'Content-Type':'application/json',Prefer:'return=representation'}),body:JSON.stringify(row)});const body=await r.text();if(!r.ok)throw new Error(body);const rows=body?JSON.parse(body):[];currentSellerShop=Array.isArray(rows)?rows[0]:rows;msg.textContent='تم إنشاء المحل وربطه بحسابك ✓';await load();renderSeller();}catch(e){msg.textContent='تعذر إنشاء المحل: '+e.message;}}
+function openHomeShortcut(kind){
+  const search=document.getElementById('search');
+  if(kind==='shops'){
+    selectedShop=null;
+    if(search)search.value='';
+    applyLocationFilter();
+    const target=document.getElementById('shops');
+    if(target)target.scrollIntoView({behavior:'smooth',block:'start'});
+    return;
+  }
+  if(search){
+    search.value=kind==='supermarket'?'سوبر ماركت':'خضار';
+    doSearch();
+    const target=document.getElementById('products');
+    if(target)target.scrollIntoView({behavior:'smooth',block:'start'});
+  }
+}
 function showPage(page){['home','shop','cart','orders','account','seller','used','crafts','couriers','cars','materials','realestate'].forEach(x=>{const el=document.getElementById(x+'Page');if(el)el.classList.toggle('active',x===page);const n=document.getElementById('nav'+x.charAt(0).toUpperCase()+x.slice(1));if(n)n.classList.toggle('active',x===page)});if(page==='cart')renderCart();if(page==='orders')renderOrders();if(page==='account'){loadAccount();renderCustomerAccount();}if(page==='home')applyLocationFilter();if(page==='shop')renderShopDetail();if(page==='seller'){renderSellerAccount();if(sellerUnlocked)loadSellerShop().then(()=>syncOrdersFromDB());else renderSeller();}if(page==='used')loadFeature('used');if(page==='crafts')loadFeature('crafts');if(page==='couriers')loadFeature('couriers');if(page==='cars')loadFeature('cars');if(page==='materials')loadFeature('materials');if(page==='realestate')loadFeature('realestate');}
 setupListingImagePreviews();setupLocations();load();renderOrders();loadAccount();renderCustomerAccount();renderSeller();startDbSync();
 </script>
