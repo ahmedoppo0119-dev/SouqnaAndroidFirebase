@@ -279,6 +279,8 @@ html[dir="ltr"] body{text-align:left}html[dir="ltr"] .category-tile,html[dir="lt
           <input id="sellerProductName" placeholder="اسم المنتج أو الخدمة">
           <input id="sellerProductPrice" type="number" min="0" step="0.01" placeholder="السعر بالجنيه">
           <input id="sellerProductCategory" placeholder="التصنيف الفرعي أو الماركة">
+          <div id="sellerProductAttributes" class="form"></div>
+          <label>صورة المنتج<input id="sellerProductImage" type="file" accept="image/*"></label>
           <textarea id="sellerProductDetails" rows="3" placeholder="التفاصيل والمواصفات والمقاس واللون أو الوحدة"></textarea>
           <button class="checkout" onclick="addSellerProduct()">إضافة المنتج</button>
         </div>
@@ -1399,12 +1401,33 @@ function openShopSetup(){
 }
 function closeShopSetup(){document.getElementById('shopSetupDialog')?.classList.add('hidden');}
 function renderShopTypeFields(){
- const type=document.getElementById('newShopType')?.value||'';
+ const type=document.getElementById('newShopType')?.value||currentSellerShop?.category||'';
  const row=SOUQNA_SHOP_TYPES.find(x=>x[0]===type);
  const hint=document.getElementById('newShopTypeHint');if(hint)hint.textContent=row?row[3]:'اختار النشاط، أو اختار نشاط آخر واكتب تخصصك.';
  document.getElementById('customShopTypeWrap')?.classList.toggle('hidden',type!=='other');
  const heading=document.getElementById('sellerProductHeading');if(heading)heading.textContent='➕ إضافة '+(row?row[2]:'منتج أو خدمة');
  const details=document.getElementById('sellerProductDetails');if(details)details.placeholder=type==='phones'?'الماركة، الموديل، السعة، الرام، اللون، الضمان والحالة':type==='food'?'الوزن أو الوحدة، بلد المنشأ، تاريخ الصلاحية والتفاصيل':type==='clothing'?'المقاس، اللون، الخامة، النوع والماركة':type==='bakery'?'النوع، الحجم، الوزن، عدد القطع والمكونات':type==='building'?'الماركة، المقاس، الوحدة، بلد المنشأ والمواصفات':'التفاصيل والمواصفات والمقاس واللون أو الوحدة';
+ const specs={
+  phones:[['الماركة','مثال: سامسونج'],['الموديل','اسم الموديل'],['السعة','مثال: 128 جيجا'],['الرام','مثال: 8 جيجا'],['اللون','اللون'],['الحالة والضمان','جديد أو مستعمل']],
+  electronics:[['الماركة','الماركة'],['الموديل','الموديل'],['الحالة','جديد أو مستعمل'],['الضمان','مدة الضمان']],
+  food:[['الوحدة','قطعة / كيلو / عبوة'],['الوزن أو الحجم','الوزن أو الحجم'],['بلد المنشأ','بلد المنشأ'],['الصلاحية','تاريخ الصلاحية']],
+  produce:[['الوحدة','كيلو / صندوق / قطعة'],['النوع أو الصنف','الصنف'],['بلد المنشأ','بلد المنشأ']],
+  meat:[['النوع أو القطعية','النوع'],['الوحدة','كيلو / قطعة'],['طازج أم مجمد','الحالة']],
+  bakery:[['النوع أو النكهة','النوع'],['الحجم','صغير / وسط / كبير'],['الوزن أو العدد','الوزن أو عدد القطع']],
+  restaurant:[['نوع الوجبة','النوع'],['الحجم','فردي / عائلي'],['الإضافات','الإضافات المتاحة']],
+  clothing:[['المقاس','المقاس'],['اللون','اللون'],['الخامة','الخامة'],['الفئة','رجالي / حريمي / أطفال']],
+  home:[['الخامة','الخامة'],['المقاس','الأبعاد'],['اللون','اللون'],['الماركة','الماركة']],
+  health:[['الشركة أو الماركة','الاسم'],['الحجم أو التركيز','التفاصيل'],['النوع','النوع']],
+  building:[['الماركة','الماركة'],['المقاس','المقاس'],['الوحدة','شيكارة / متر / قطعة'],['اللون أو الدرجة','اللون']],
+  auto:[['ماركة السيارة','الماركة المتوافقة'],['الموديل أو السنة','الموديل'],['رقم القطعة','رقم القطعة'],['الحالة','جديد أو استيراد']],
+  stationery:[['النوع','النوع'],['المقاس','المقاس'],['اللون أو العدد','التفاصيل']],
+  pets:[['النوع أو السلالة','النوع'],['العمر أو الحجم','العمر'],['الوحدة','قطعة / عبوة']],
+  agri:[['النوع','النوع'],['الوزن أو العبوة','الحجم'],['الشركة','الشركة المنتجة']],
+  services:[['نوع الخدمة','الخدمة'],['مدة التنفيذ','المدة'],['نطاق الخدمة','المناطق']],
+  other:[['الماركة أو النوع','اكتب النوع'],['المقاس أو الوحدة','المقاس'],['مواصفات إضافية','التفاصيل']]
+ };
+ const box=document.getElementById('sellerProductAttributes');
+ if(box)box.innerHTML=(specs[type]||specs.other).map((x,i)=>'<label>'+x[0]+'<input data-shop-spec="'+i+'" placeholder="'+x[1]+'"></label>').join('');
 }
 async function uploadShopImage(){
  const file=document.getElementById('newShopImage')?.files?.[0];if(!file)return null;
@@ -1479,13 +1502,14 @@ async function addSellerProduct(){
  const name=document.getElementById('sellerProductName')?.value.trim(),price=Number(document.getElementById('sellerProductPrice')?.value),shop=currentSellerShop,msg=document.getElementById('sellerProductMsg');
  if(!shop){if(msg)msg.textContent='أنشئ محلًا أولًا.';return;}
  if(!name||!Number.isFinite(price)||price<0){if(msg)msg.textContent='اكتب اسم المنتج وسعرًا صحيحًا.';return;}
- const details=document.getElementById('sellerProductDetails')?.value.trim()||'',category=document.getElementById('sellerProductCategory')?.value.trim()||shop.category;
+ const baseDetails=document.getElementById('sellerProductDetails')?.value.trim()||'',specs=[...document.querySelectorAll('#sellerProductAttributes [data-shop-spec]')].map(el=>el.value.trim()).filter(Boolean),details=[baseDetails,...specs].filter(Boolean).join(' • '),category=document.getElementById('sellerProductCategory')?.value.trim()||shop.category;
  try{
   const row={name,price,category,description:details,shop_id:shop.id};
+  const imageFile=document.getElementById('sellerProductImage')?.files?.[0];if(imageFile){if(!imageFile.type.startsWith('image/')||imageFile.size>5*1024*1024)throw new Error('اختار صورة منتج أقل من 5 ميجابايت.');const u=souqnaUnifiedSession(),path=u.user_id+'/products/'+Date.now()+'_'+imageFile.name.replace(/[^a-zA-Z0-9._-]/g,'_');const up=await fetch(SUPABASE_URL+'/storage/v1/object/souqna-listing-images/'+path,{method:'POST',headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+u.access_token,'Content-Type':imageFile.type,'x-upsert':'true'},body:imageFile});if(!up.ok)throw new Error('تعذر رفع صورة المنتج: '+await up.text());row.image_url=SUPABASE_URL+'/storage/v1/object/public/souqna-listing-images/'+path;}
   const r=await fetch(SUPABASE_URL+'/rest/v1/products',{method:'POST',headers:sellerAuthHeaders({'Content-Type':'application/json',Prefer:'return=representation'}),body:JSON.stringify(row)});
   const raw=await r.text();if(!r.ok)throw new Error(raw);
   const created=JSON.parse(raw)[0];products.push(created);
-  ['sellerProductName','sellerProductPrice','sellerProductCategory','sellerProductDetails'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  ['sellerProductName','sellerProductPrice','sellerProductCategory','sellerProductDetails','sellerProductImage'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
   if(msg)msg.textContent='تمت إضافة المنتج ✓';renderSellerProducts();
   if(created?.id&&document.getElementById('promoEnable_product')?.checked)await beginPromotionForPublishedAd('product',created.id,Number(document.getElementById('promoAmount_product')?.value||50),Number(document.getElementById('promoDays_product')?.value||1),document.getElementById('promoMethod_product')?.value||'wallet',msg);
  }catch(e){if(msg)msg.textContent='تعذر إضافة المنتج: '+e.message;}
