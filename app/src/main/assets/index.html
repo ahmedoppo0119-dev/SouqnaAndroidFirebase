@@ -467,7 +467,7 @@ async function load(){
  try{
   let shopError=null, productError=null;
   try{ shops=await api('shops','?select=*'); }catch(e){ shopError=e; shops=[]; }
-  try{ products=await api('products','?select=id,name,price,shop_id,category,description'); }catch(e){ productError=e; products=[]; }
+  try{ products=await api('products','?select=id,name,price,shop_id,category,description,image_url'); }catch(e){ productError=e; products=[]; }
   applyLocationFilter();updateCart();
   if(shopError){
    status.textContent='تعذر تحميل المحلات من قاعدة البيانات. '+shopError.message;
@@ -494,10 +494,10 @@ function renderShops(data,targetId='shops',emptyText='لا توجد محلات �
 }
 function renderProducts(data,targetId='products'){
  const el=document.getElementById(targetId); if(!el)return;
- let list=selectedShop?data.filter(p=>String(p.shop_id)===String(selectedShop.id||selectedShop)):data;
+ let list=targetId==='shopProducts'&&selectedShop?data.filter(p=>String(p.shop_id)===String(selectedShop.id)):data;
  if(!list.length){el.innerHTML='<div class="empty">لا توجد منتجات متاحة</div>';return}
  const map={};shops.forEach(s=>map[s.id]=s.name);
- el.innerHTML=list.map(p=>`<div class="card product"><div><div class="name">${esc(p.name)}</div><div class="muted">${esc(map[p.shop_id]||'محل')}</div><div class="price">${money(p.price)}</div><button class="add" onclick="addToCart('${esc(p.id)}')">+ أضف للسلة</button></div></div>`).join('');
+ el.innerHTML=list.map(p=>`<div class="card product"><div style="width:100%;"><div style="width:100%;height:165px;background:#f2f5f3;border-radius:12px;overflow:hidden;margin-bottom:10px;display:flex;align-items:center;justify-content:center">${p.image_url?`<img src="${esc(p.image_url)}" alt="${esc(p.name)}" loading="lazy" style="width:100%;height:100%;object-fit:cover" onerror="this.style.display='none';this.parentElement.innerHTML='📦'">`:'<span style="font-size:42px">📦</span>'}</div><div class="name">${esc(p.name)}</div><div class="muted">${esc(map[p.shop_id]||'إعلان مباشر')}</div><div class="price">${money(p.price)}</div><button class="add" onclick="addToCart('${esc(p.id)}')">+ أضف للسلة</button></div></div>`).join('');
 }
 function openShop(id){
  selectedShop=shops.find(s=>String(s.id)===String(id))||null;
@@ -1020,7 +1020,7 @@ async function loadSellerShop(){
 }
 function renderSellerProducts(){const el=document.getElementById('sellerProducts');if(!el)return;const shop=currentSellerShop;const list=shop?products.filter(p=>String(p.shop_id)===String(shop.id)):[];if(!shop){el.innerHTML='<div class="empty">لا يوجد محل مربوط بحساب التاجر.</div>';return;}if(!list.length){el.innerHTML='<div class="empty">لا توجد منتجات لهذا المحل. أضف أول منتج من الأعلى.</div>';return;}el.innerHTML=list.map(p=>'<div class="card product"><div><div class="name">'+esc(p.name)+'</div><div class="price">'+money(p.price)+'</div></div><div style="display:flex;gap:7px;align-items:center;flex-wrap:wrap"><button class="add" onclick="editSellerProduct(\''+esc(p.id)+'\')">تعديل</button><button class="add" style="background:#b3261e" onclick="deleteSellerProduct(\''+esc(p.id)+'\')">حذف</button><button class="add" style="background:#555" onclick="requestAdPromotion(\'product\',\''+esc(p.id)+'\')">ترويج</button></div></div>').join('');}async function syncSellerProducts(){
  try{
-  products=await api('products','?select=id,name,price,shop_id');
+  products=await api('products','?select=id,name,price,shop_id,category,description,image_url');
   renderSellerProducts(); applyLocationFilter();
  }catch(e){
   const m=document.getElementById('sellerProductMsg'); if(m)m.textContent='تعذر تحميل المنتجات: '+e.message;
