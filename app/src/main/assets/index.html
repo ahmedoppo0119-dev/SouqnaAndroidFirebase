@@ -233,6 +233,12 @@ html[dir="ltr"] body{text-align:left}html[dir="ltr"] .category-tile,html[dir="lt
       </div>
       <div id="customerAuthMsg" class="muted" style="margin-top:10px"></div>
     </div>
+    <div id="customerLoggedCard" class="card hidden" style="margin-top:12px">
+      <b>تم تسجيل الدخول إلى حساب سوقنا ✓</b>
+      <div id="customerLoggedEmail" class="muted" style="margin-top:8px"></div>
+      <button class="add" onclick="showPage('home')">متابعة التسوق</button>
+      <button class="add" style="background:#555" onclick="customerSignOut()">تسجيل الخروج</button>
+    </div>
   </section>
 
   <section id="settingsPage" class="page">
@@ -822,7 +828,7 @@ async function saveAccount(){
 }
 let customerSession=JSON.parse(localStorage.getItem('souqna_customer_session')||'null');
 function setCustomerAuthMsg(msg,ok=false){const el=document.getElementById('customerAuthMsg');if(el){el.textContent=msg||'';el.style.color=ok?'#08753f':'#b33';}}
-function renderCustomerAccount(){const card=document.getElementById('customerAuthCard'),logged=document.getElementById('customerLoggedCard'),email=document.getElementById('customerLoggedEmail');if(!card||!logged)return;if(customerSession?.access_token){card.classList.add('hidden');logged.classList.remove('hidden');if(email)email.textContent='البريد: '+(customerSession.email||'');}else{card.classList.remove('hidden');logged.classList.add('hidden');}}
+function renderCustomerAccount(){const card=document.getElementById('customerAuthCard'),logged=document.getElementById('customerLoggedCard'),email=document.getElementById('customerLoggedEmail');if(!card)return;const signedIn=!!customerSession?.access_token;card.classList.toggle('hidden',signedIn);if(logged)logged.classList.toggle('hidden',!signedIn);if(email&&signedIn)email.textContent='البريد: '+(customerSession.email||'');}
 async function customerSignUp(){
  const email=(document.getElementById('customerEmail')?.value||'').trim();const password=document.getElementById('customerPassword')?.value||'';
  if(!email||!email.includes('@')){setCustomerAuthMsg('اكتب بريدًا إلكترونيًا صحيحًا.');return;}if(password.length<6){setCustomerAuthMsg('كلمة المرور يجب أن تكون 6 أحرف على الأقل.');return;}
