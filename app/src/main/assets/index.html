@@ -1518,7 +1518,7 @@ async function createSellerShop(){
  try{
   if(msg)msg.textContent='جاري تجهيز المحل ورفع صورته...';
   const image_url=await uploadShopImage();
-  const row={name,owner_id:u.user_id,phone:document.getElementById('newShopPhone').value.trim(),address:document.getElementById('newShopAddress').value.trim(),governorate:document.getElementById('newShopGov').value.trim(),area:document.getElementById('newShopArea').value.trim(),category,description:document.getElementById('newShopDescription').value.trim()};
+  const shopCountry=document.getElementById('newShopCountry').value||'Egypt';const shopRegion=document.getElementById('newShopGov').value||'';const row={name,owner_id:u.user_id,phone:document.getElementById('newShopPhone').value.trim(),address:document.getElementById('newShopAddress').value.trim(),governorate:shopRegion?(shopCountry+' — '+shopRegion):'',area:document.getElementById('newShopArea').value.trim(),category,description:document.getElementById('newShopDescription').value.trim()};
   if(image_url)row.image_url=image_url;
   const r=await fetch(SUPABASE_URL+'/rest/v1/shops',{method:'POST',headers:sellerAuthHeaders({'Content-Type':'application/json',Prefer:'return=representation'}),body:JSON.stringify(row)});
   const raw=await r.text();if(!r.ok)throw new Error(raw);
@@ -1678,6 +1678,38 @@ setTimeout(souqnaInitUnifiedAccount,0);
  window.souqnaLocationCountryLabel=function(country){return countryNames[country]||country||'';};
  document.addEventListener('DOMContentLoaded',()=>{populateCountries().catch(e=>console.warn('Country lists unavailable',e));});
  setTimeout(()=>{if(document.getElementById('countrySelect'))populateCountries().catch(()=>{});},0);
+})();
+</script>
+
+
+<script>
+/* Rehydrate country-specific account address after the saved profile loads. */
+(function(){
+ const priorLoadAccount=window.loadAccount;
+ if(typeof priorLoadAccount==='function'){
+  window.loadAccount=async function(){
+   await priorLoadAccount();
+   const raw=String(account.governorate||'');
+   const country=account.country||(raw.includes(' — ')?raw.split(' — ')[0]:'Egypt');
+   const region=raw.includes(' — ')?raw.split(' — ').slice(1).join(' — '):raw;
+   const countryEl=document.getElementById('profileCountry');
+   if(countryEl){
+    const options=[...countryEl.options];
+    if(!options.some(o=>o.value===country))countryEl.insertAdjacentHTML('beforeend','<option value="'+esc(country)+'">'+esc(country)+'</option>');
+    countryEl.value=country;
+    if(window.souqnaProfileCountryChanged)await window.souqnaProfileCountryChanged(false);
+    const regionEl=document.getElementById('profileGovernorate');
+    if(regionEl){
+     if(region&&!([...regionEl.options].some(o=>o.value===region)))regionEl.insertAdjacentHTML('beforeend','<option value="'+esc(region)+'">'+esc(region)+'</option>');
+     regionEl.value=region;
+     if(window.souqnaProfileRegionChanged)await window.souqnaProfileRegionChanged(false);
+    }
+    const areaEl=document.getElementById('profileArea');if(areaEl)areaEl.value=account.area||'';
+   }
+  };
+ }
+ const oldChange=window.changeGovernorate;
+ window.changeGovernorate=function(){if(window.souqnaHomeRegionChanged)window.souqnaHomeRegionChanged();else if(oldChange)oldChange();};
 })();
 </script>
 
