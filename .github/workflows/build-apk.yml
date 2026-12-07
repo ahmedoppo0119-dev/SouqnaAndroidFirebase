@@ -51,7 +51,19 @@ jobs:
           for (const [index, match] of scripts.entries()) {
             if (match[1].trim()) new Function(match[1]);
           }
-          console.log('Validated ' + scripts.length + ' script block(s).');
+          const required = [
+            ['unified account session', /function\\s+souqnaUnifiedSession\\s*\\(/],
+            ['customer sign-in', /customerSignIn\\s*=\\s*async\\s+function/],
+            ['settings page', /id="settingsPage"/],
+            ['top settings button', /onclick="showPage\\('settings'\\)"/],
+            ['save preferences action', /function\\s+saveAppPreferences\\s*\\(/],
+            ['apply preferences action', /function\\s+applyAppPreferences\\s*\\(/],
+            ['support center action', /function\\s+openSouqnaHelp\\s*\\(/]
+          ];
+          for (const [label, pattern] of required) {
+            if (!pattern.test(html)) throw new Error('Missing required feature: ' + label);
+          }
+          console.log('Validated ' + scripts.length + ' script block(s) and required account/settings features.');
           NODE
 
       - name: Decode upload keystore
