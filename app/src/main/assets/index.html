@@ -137,12 +137,9 @@ html[dir="ltr"] body{text-align:left}html[dir="ltr"] .category-tile,html[dir="lt
     <button class="top-icon" aria-label="الإعدادات" title="الإعدادات" onclick="showPage('settings')">⚙️</button>
   </div>
   <div class="location">
-    <select id="governorate" onchange="changeGovernorate()">
-      <option value="">اختر المحافظة</option>
-    </select>
-    <select id="area" onchange="changeArea()" disabled>
-      <option value="">اختر المنطقة</option>
-    </select>
+    <select id="countrySelect" onchange="souqnaCountryChanged()"><option value="">اختر الدولة</option></select>
+    <select id="governorate" onchange="changeGovernorate()" disabled><option value="">اختر المحافظة / الولاية</option></select>
+    <select id="area" onchange="changeArea()" disabled><option value="">اختر المدينة / المنطقة</option></select>
   </div>
   <div class="search"><input id="search" placeholder="ابحث عن منتج أو محل أو خدمة..." onkeydown="if(event.key==='Enter')doSearch()"><button aria-label="بحث" onclick="doSearch()">⌕</button></div>
 </header>
@@ -250,8 +247,9 @@ html[dir="ltr"] body{text-align:left}html[dir="ltr"] .category-tile,html[dir="lt
       <div id="profileSummary" class="notice hidden"></div><button id="editProfileBtn" class="add hidden" onclick="toggleProfileEdit(true)">✏️ تعديل بياناتي</button><div id="profileEditForm" class="form" style="margin-top:14px">
         <label>الاسم بالكامل<input id="customerName" autocomplete="name" placeholder="اكتب اسمك"></label>
         <label>رقم الهاتف<input id="customerPhone" type="tel" autocomplete="tel" placeholder="رقم الموبايل"></label>
-        <label>المحافظة<select id="profileGovernorate" onchange="profileGovernorateChanged()"><option value="">اختر المحافظة</option></select></label>
-        <label>المنطقة<input id="profileArea" placeholder="المنطقة أو الحي"></label>
+        <label>الدولة<select id="profileCountry" onchange="souqnaProfileCountryChanged()"><option value="">اختر الدولة</option></select></label>
+        <label>المحافظة / الولاية<select id="profileGovernorate" onchange="souqnaProfileRegionChanged()" disabled><option value="">اختر المحافظة / الولاية</option></select></label>
+        <label>المدينة / المنطقة<select id="profileArea" disabled><option value="">اختر المدينة / المنطقة</option></select></label>
         <label>العنوان بالتفصيل<textarea id="customerAddress" rows="3" placeholder="الشارع ورقم العقار وأقرب علامة مميزة"></textarea></label>
         <button class="checkout" onclick="saveAccount()">حفظ بياناتي</button>
         <div id="profileSaveMsg" class="muted"></div>
@@ -315,8 +313,9 @@ html[dir="ltr"] body{text-align:left}html[dir="ltr"] .category-tile,html[dir="lt
         <label>صورة أو شعار المحل<input id="newShopImage" type="file" accept="image/*"></label>
         <div id="newShopImagePreview" class="muted">اختار صورة للمحل (اختياري)</div>
         <label>رقم الهاتف<input id="newShopPhone" placeholder="رقم التواصل"></label>
-        <label>المحافظة<input id="newShopGov" placeholder="المحافظة"></label>
-        <label>المنطقة<input id="newShopArea" placeholder="المنطقة أو الحي"></label>
+        <label>الدولة<select id="newShopCountry" onchange="souqnaShopCountryChanged()"><option value="">اختر الدولة</option></select></label>
+        <label>المحافظة / الولاية<select id="newShopGov" disabled><option value="">اختر المحافظة / الولاية</option></select></label>
+        <label>المدينة / المنطقة<input id="newShopArea" placeholder="المدينة أو المنطقة"></label>
         <label>العنوان بالتفصيل<input id="newShopAddress" placeholder="الشارع والعنوان"></label>
         <label>وصف المحل<input id="newShopDescription" placeholder="مواعيد العمل والخدمات وأي تفاصيل مهمة"></label>
         <label id="customShopTypeWrap" class="hidden">اكتب نشاط محلك<input id="newShopCustomType" placeholder="اسم النشاط"></label>
@@ -1569,6 +1568,118 @@ document.addEventListener('DOMContentLoaded',()=>{
  if(image&&preview)image.addEventListener('change',()=>{const f=image.files?.[0];preview.textContent=f?f.name+' • '+Math.round(f.size/1024)+' كيلوبايت':'اختار صورة للمحل (اختياري)';});
 });
 setTimeout(souqnaInitUnifiedAccount,0);
+</script>
+
+
+<script>
+/* Global country / state / city selectors. Uses country-specific administrative data. */
+(function(){
+ const API='https://countriesnow.space/api/v0.1';
+ const countryCache={};
+ const stateCache={};
+ const cityCache={};
+ const fallbackCountries=['Egypt','Saudi Arabia','United Arab Emirates','Kuwait','Qatar','Bahrain','Oman','Jordan','Iraq','Lebanon','Morocco','Algeria','Tunisia','Libya','Sudan','United States','United Kingdom','Canada','Australia','Germany','France','Italy','Turkey','India','Pakistan'];
+ const countryNames={Egypt:'مصر','Saudi Arabia':'السعودية','United Arab Emirates':'الإمارات','Kuwait':'الكويت','Qatar':'قطر','Bahrain':'البحرين','Oman':'عُمان','Jordan':'الأردن','Iraq':'العراق','Lebanon':'لبنان','Morocco':'المغرب','Algeria':'الجزائر','Tunisia':'تونس','Libya':'ليبيا','Sudan':'السودان','United States':'الولايات المتحدة','United Kingdom':'المملكة المتحدة','Canada':'كندا','Australia':'أستراليا','Germany':'ألمانيا','France':'فرنسا','Italy':'إيطاليا','Turkey':'تركيا','India':'الهند','Pakistan':'باكستان'};
+ const savedCountry=()=>localStorage.getItem('souqna_country')||account.country||'Egypt';
+ function fillSelect(el,items,placeholder,selected=''){
+  if(!el)return;
+  el.innerHTML='<option value="">'+placeholder+'</option>';
+  (items||[]).forEach(x=>{const name=typeof x==='string'?x:(x.name||'');if(name)el.insertAdjacentHTML('beforeend','<option value="'+esc(name)+'">'+esc(name)+'</option>');});
+  if(selected&&[...el.options].some(o=>o.value===selected))el.value=selected;
+ }
+ async function post(path,body){
+  const res=await fetch(API+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  if(!res.ok)throw new Error('Location service HTTP '+res.status);
+  const json=await res.json();if(json.error)throw new Error(json.msg||'Location data unavailable');
+  return json.data;
+ }
+ async function countries(){
+  if(countryCache.all)return countryCache.all;
+  try{
+   const data=await post('/countries/iso',{});
+   const names=(data||[]).map(x=>x.name).filter(Boolean).sort((a,b)=>a.localeCompare(b));
+   countryCache.all=names.length?names:fallbackCountries;
+  }catch(e){countryCache.all=fallbackCountries;}
+  return countryCache.all;
+ }
+ async function states(country){
+  if(!country)return [];
+  if(stateCache[country])return stateCache[country];
+  try{
+   if(country==='Egypt')return stateCache[country]=Object.keys(governorates);
+   const data=await post('/countries/states',{country});
+   const names=(data?.states||[]).map(x=>typeof x==='string'?x:x.name).filter(Boolean);
+   stateCache[country]=names;
+  }catch(e){stateCache[country]=[];}
+  return stateCache[country];
+ }
+ async function cities(country,state){
+  const key=country+'|'+state;if(cityCache[key])return cityCache[key];
+  try{
+   if(country==='Egypt'&&governorates[state])return cityCache[key]=governorates[state];
+   const data=await post('/countries/state/cities',{country,state});
+   cityCache[key]=Array.isArray(data)?data:[];
+  }catch(e){cityCache[key]=[];}
+  return cityCache[key];
+ }
+ async function populateCountries(){
+  const list=await countries();
+  ['countrySelect','profileCountry','newShopCountry'].forEach(id=>{
+   const el=document.getElementById(id);if(!el)return;
+   const selected=el.value||savedCountry();
+   fillSelect(el,list,'اختر الدولة',selected);
+  });
+  if(document.getElementById('countrySelect')?.value)await window.souqnaCountryChanged(true);
+  if(document.getElementById('profileCountry')?.value)await window.souqnaProfileCountryChanged(true);
+  if(document.getElementById('newShopCountry')?.value)await window.souqnaShopCountryChanged(true);
+ }
+ window.souqnaCountryChanged=async function(initial=false){
+  const country=document.getElementById('countrySelect')?.value||'';
+  localStorage.setItem('souqna_country',country);
+  selectedGovernorate='';selectedArea='';
+  fillSelect(document.getElementById('governorate'),await states(country),'اختر المحافظة / الولاية');
+  fillSelect(document.getElementById('area'),[],'اختر المدينة / المنطقة');
+  const gov=document.getElementById('governorate');if(gov)gov.disabled=!country;
+  const area=document.getElementById('area');if(area)area.disabled=true;
+  if(initial&&country&&account.governorate){
+   const saved=String(account.governorate).split(' — ').pop();
+   if([...gov.options].some(o=>o.value===saved)){gov.value=saved;await window.souqnaHomeRegionChanged(true);}
+  }
+  if(!initial){localStorage.removeItem('souqna_governorate');localStorage.removeItem('souqna_area');applyLocationFilter();}
+ };
+ window.souqnaHomeRegionChanged=async function(initial=false){
+  const country=document.getElementById('countrySelect')?.value||'';
+  const region=document.getElementById('governorate')?.value||'';
+  const list=await cities(country,region);
+  fillSelect(document.getElementById('area'),list,'اختر المدينة / المنطقة',initial?selectedArea:'');
+  const area=document.getElementById('area');if(area)area.disabled=!region||!list.length;
+  selectedGovernorate=region?(country+' — '+region):'';selectedArea=initial?selectedArea:'';
+  localStorage.setItem('souqna_governorate',selectedGovernorate);
+  if(!initial){localStorage.removeItem('souqna_area');applyLocationFilter();}
+ };
+ window.souqnaProfileCountryChanged=async function(initial=false){
+  const country=document.getElementById('profileCountry')?.value||'';
+  fillSelect(document.getElementById('profileGovernorate'),await states(country),'اختر المحافظة / الولاية',initial?(account.governorate||'').split(' — ').pop():'');
+  const el=document.getElementById('profileGovernorate');if(el)el.disabled=!country;
+  if(initial&&el?.value)await window.souqnaProfileRegionChanged(true);
+  else fillSelect(document.getElementById('profileArea'),[],'اختر المدينة / المنطقة');
+ };
+ window.souqnaProfileRegionChanged=async function(initial=false){
+  const country=document.getElementById('profileCountry')?.value||'';
+  const region=document.getElementById('profileGovernorate')?.value||'';
+  const list=await cities(country,region);
+  fillSelect(document.getElementById('profileArea'),list,'اختر المدينة / المنطقة',initial?(account.area||''):'');
+  const el=document.getElementById('profileArea');if(el)el.disabled=!region||!list.length;
+ };
+ window.souqnaShopCountryChanged=async function(){
+  const country=document.getElementById('newShopCountry')?.value||'';
+  fillSelect(document.getElementById('newShopGov'),await states(country),'اختر المحافظة / الولاية');
+  const el=document.getElementById('newShopGov');if(el)el.disabled=!country;
+ };
+ window.souqnaLocationCountryLabel=function(country){return countryNames[country]||country||'';};
+ document.addEventListener('DOMContentLoaded',()=>{populateCountries().catch(e=>console.warn('Country lists unavailable',e));});
+ setTimeout(()=>{if(document.getElementById('countrySelect'))populateCountries().catch(()=>{});},0);
+})();
 </script>
 
 </body>
