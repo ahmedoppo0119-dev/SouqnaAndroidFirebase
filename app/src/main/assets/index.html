@@ -189,6 +189,20 @@ main{padding-top:11px!important}
  #shops>.shop{flex-basis:calc(50% - 6px);min-width:calc(50% - 6px);min-height:158px}
 }
 
+
+/* Final compact header sizing for small screens */
+.souqna-header{padding:5px 10px 7px!important}
+.souqna-header .topbar{grid-template-columns:38px minmax(0,1fr) 38px!important;gap:5px!important;margin:0 0 4px!important}
+.souqna-header .top-icon{width:36px!important;height:36px!important;font-size:21px!important}
+.souqna-header .brand-wrap .logo{font-size:26px!important;line-height:1.05!important}
+.souqna-header .brand-wrap .logo span{font-size:22px!important}
+.souqna-header .brand-wrap .tag{font-size:11px!important;margin:2px 0 5px!important}
+.souqna-header .location{gap:5px!important;margin:0 0 5px!important}
+.souqna-header .location select{height:32px!important;min-height:32px!important;padding:4px 8px!important;font-size:12px!important;border-radius:10px!important}
+.souqna-header .search{height:36px!important;min-height:36px!important;border-radius:12px!important}
+.souqna-header .search input{padding:6px 10px!important;font-size:13px!important}
+.souqna-header .search button{min-width:40px!important;padding:0 10px!important;font-size:20px!important}
+
 </style>
 </head>
 <body class="auth-locked">
@@ -1497,14 +1511,22 @@ function openShopSetup(){
  const dlg=document.getElementById('shopSetupDialog');if(dlg)dlg.classList.remove('hidden');
  const sel=document.getElementById('newShopType');
  if(sel&&!sel.options.length){sel.innerHTML='<option value="">اختار نشاط المحل</option>'+SOUQNA_SHOP_TYPES.map(x=>'<option value="'+x[0]+'">'+x[1]+' '+x[2]+' — '+x[3]+'</option>').join('');}
+ if(sel)sel.value='';
+ ['newShopName','newShopPhone','newShopAddress','newShopArea','newShopDescription','newShopCustomType'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+ const image=document.getElementById('newShopImage');if(image)image.value='';
+ const preview=document.getElementById('newShopImagePreview');if(preview)preview.textContent='اختار صورة للمحل (اختياري)';
+ const msg=document.getElementById('createShopMsg');if(msg)msg.textContent='';
  renderShopTypeFields();
 }
 function closeShopSetup(){document.getElementById('shopSetupDialog')?.classList.add('hidden');}
 function renderShopTypeFields(){
- const type=document.getElementById('newShopType')?.value||currentSellerShop?.category||'';
+ const selectedType=document.getElementById('newShopType')?.value||'';
+ const selectedRow=SOUQNA_SHOP_TYPES.find(x=>x[0]===selectedType);
+ const hint=document.getElementById('newShopTypeHint');if(hint)hint.textContent=selectedRow?selectedRow[3]:'اختار النشاط، أو اختار نشاط آخر واكتب تخصصك.';
+ document.getElementById('customShopTypeWrap')?.classList.toggle('hidden',selectedType!=='other');
+ // Product fields always follow the currently selected shop, never the last type chosen in the new-shop dialog.
+ const type=currentSellerShop?.category||selectedType||'';
  const row=SOUQNA_SHOP_TYPES.find(x=>x[0]===type);
- const hint=document.getElementById('newShopTypeHint');if(hint)hint.textContent=row?row[3]:'اختار النشاط، أو اختار نشاط آخر واكتب تخصصك.';
- document.getElementById('customShopTypeWrap')?.classList.toggle('hidden',type!=='other');
  const heading=document.getElementById('sellerProductHeading');if(heading)heading.textContent='➕ إضافة '+(row?row[2]:'منتج أو خدمة');
  const details=document.getElementById('sellerProductDetails');if(details)details.placeholder=type==='phones'?'الماركة، الموديل، السعة، الرام، اللون، الضمان والحالة':type==='food'?'الوزن أو الوحدة، بلد المنشأ، تاريخ الصلاحية والتفاصيل':type==='clothing'?'المقاس، اللون، الخامة، النوع والماركة':type==='bakery'?'النوع، الحجم، الوزن، عدد القطع والمكونات':type==='building'?'الماركة، المقاس، الوحدة، بلد المنشأ والمواصفات':'التفاصيل والمواصفات والمقاس واللون أو الوحدة';
  const specs={
@@ -1539,13 +1561,14 @@ async function uploadShopImage(){
  return SUPABASE_URL+'/storage/v1/object/public/souqna-listing-images/'+path;
 }
 async function loadSellerShop(){
- const u=souqnaUnifiedSession();currentSellerShop=null;souqnaOwnedShops=[];
+ const u=souqnaUnifiedSession(),preferredShopId=currentSellerShop?.id||null;
+ currentSellerShop=null;souqnaOwnedShops=[];
  if(!u?.access_token){sellerUnlocked=false;renderSeller();return null;}
  try{
   const r=await fetch(SUPABASE_URL+'/rest/v1/shops?select=*&owner_id=eq.'+encodeURIComponent(u.user_id)+'&order=id.asc',{cache:'no-store',headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+u.access_token,Accept:'application/json'}});
   const raw=await r.text();if(!r.ok)throw new Error(raw);
   souqnaOwnedShops=raw?JSON.parse(raw):[];
-  currentSellerShop=souqnaOwnedShops[0]||null;sellerUnlocked=true;
+  currentSellerShop=souqnaOwnedShops.find(x=>String(x.id)===String(preferredShopId))||souqnaOwnedShops[0]||null;sellerUnlocked=true;
   // Keep the public marketplace products array intact; seller products are filtered by shop in renderSellerProducts().
  }catch(e){console.error('Unified shop lookup',e);showToast('إدارة المحل','تعذر تحميل محلات حسابك: '+e.message);}
  renderSeller();return currentSellerShop;
