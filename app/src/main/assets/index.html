@@ -1640,8 +1640,8 @@ setTimeout(souqnaInitUnifiedAccount,0);
   fillSelect(document.getElementById('area'),[],'اختر المدينة / المنطقة');
   const gov=document.getElementById('governorate');if(gov)gov.disabled=!country;
   const area=document.getElementById('area');if(area)area.disabled=true;
-  if(initial&&country&&account.governorate){
-   const saved=String(account.governorate).split(' — ').pop();
+  if(initial&&country&&(account.governorate||localStorage.getItem('souqna_governorate'))){
+   const saved=String(account.governorate||localStorage.getItem('souqna_governorate')).split(' — ').pop();
    if([...gov.options].some(o=>o.value===saved)){gov.value=saved;await window.souqnaHomeRegionChanged(true);}
   }
   if(!initial){localStorage.removeItem('souqna_governorate');localStorage.removeItem('souqna_area');applyLocationFilter();}
