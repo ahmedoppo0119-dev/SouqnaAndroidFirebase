@@ -27,6 +27,8 @@ main{padding-top:16px}
 .hero-kicker{display:inline-block;background:#ffffff22;border:1px solid #ffffff35;border-radius:30px;padding:5px 10px;font-size:12px;margin-bottom:10px;position:relative;z-index:1}
 .welcome-hero h1{font-size:25px;line-height:1.4;margin:0 0 7px;max-width:78%;position:relative;z-index:1}
 .welcome-hero p{font-size:13px;line-height:1.8;margin:0 0 14px;color:#e7fff0;max-width:80%;position:relative;z-index:1}
+.hero-feature-list{display:flex;flex-wrap:wrap;gap:8px;position:relative;z-index:1;max-width:90%}.hero-feature-list span{display:inline-flex;align-items:center;gap:6px;padding:8px 11px;border-radius:12px;background:#ffffff18;border:1px solid #ffffff38;color:#f2fff6;font-size:12px;font-weight:700;backdrop-filter:blur(4px)}
+.support-signup-card{margin-top:16px;padding:15px;border-radius:18px;background:linear-gradient(145deg,#f2fbf5,#ffffff);border:1px solid #dcefe2;box-shadow:0 8px 22px #0a603015}.support-signup-head{display:flex;align-items:center;gap:10px;margin-bottom:12px;color:#155d38}.support-signup-head>span{display:grid;place-items:center;width:42px;height:42px;border-radius:13px;background:#dff5e7;font-size:22px}.support-signup-head b,.support-signup-head small{display:block}.support-signup-head small{font-size:12px;color:#718477;margin-top:3px}.support-signup-card input,.support-signup-card textarea{width:100%;padding:12px;border:1px solid #dce8df;border-radius:11px;font:inherit;background:#fff}.support-signup-card textarea{resize:vertical;min-height:78px}
 .hero-actions{display:flex;gap:8px;flex-wrap:wrap;position:relative;z-index:1}
 .hero-actions button{border:0;border-radius:11px;padding:10px 13px;font-family:inherit;font-weight:700;font-size:13px;cursor:pointer}
 .hero-primary{background:#fff;color:#087847}.hero-secondary{background:#ffffff20;color:#fff;border:1px solid #ffffff50!important}
@@ -230,9 +232,10 @@ main{padding-top:11px!important}
         <div class="hero-kicker">سوق واحد لكل احتياجاتك</div>
         <h1>أهلاً بيك في سوقنا</h1>
         <p>تسوّق • بيع • اشتري • اطلب خدمة من محلات وخدمات منطقتك بكل سهولة</p>
-        <div class="hero-actions">
-          <button class="hero-primary" onclick="showPage('used')">♻️ اكتشف المستعمل</button>
-          <button class="hero-secondary" onclick="showPage('cars')">🚗 بيع عربيتك</button>
+        <div class="hero-feature-list">
+          <span>♻️ سوق المستعمل</span>
+          <span>🚗 بيع وشراء السيارات</span>
+          <span>🏪 محلات وخدمات في مكان واحد</span>
         </div>
       </div>
       <div class="hero-visual" aria-hidden="true">
@@ -299,12 +302,24 @@ main{padding-top:11px!important}
       <div class="form" style="margin-top:10px">
         <input id="customerEmail" type="email" autocomplete="email" placeholder="البريد الإلكتروني">
         <input id="customerPassword" type="password" autocomplete="current-password" placeholder="كلمة المرور">
+        <button type="button" class="add" style="margin:0;background:transparent;color:#087847;text-align:right;padding:4px 2px" onclick="sendCustomerPasswordRecovery()">نسيت كلمة المرور؟ استعادة عبر البريد</button>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
           <button class="checkout" style="margin-top:0" onclick="customerSignUp()">إنشاء حساب جديد</button>
           <button class="checkout" style="margin-top:0;background:#555" onclick="customerSignIn()">تسجيل الدخول</button>
         </div>
       </div>
       <div id="customerAuthMsg" class="muted" style="margin-top:10px"></div>
+      <div class="support-signup-card">
+        <div class="support-signup-head"><span>💬</span><div><b>تحتاج مساعدة؟</b><small>فريق سوقنا جاهز لمساعدتك أثناء التسجيل</small></div></div>
+        <div class="form">
+          <input id="signupHelpName" maxlength="120" placeholder="اسمك بالكامل">
+          <input id="signupHelpEmail" type="email" maxlength="254" placeholder="بريدك الإلكتروني للتواصل">
+          <input id="signupHelpTopic" maxlength="120" value="مشكلة في التسجيل" placeholder="موضوع المشكلة">
+          <textarea id="signupHelpMessage" rows="3" maxlength="5000" placeholder="اشرح المشكلة التي تواجهك"></textarea>
+          <button class="checkout" type="button" onclick="submitSignupHelp()">إرسال طلب المساعدة</button>
+          <div id="signupHelpStatus" class="muted" aria-live="polite"></div>
+        </div>
+      </div>
     </div>
     <div id="customerLoggedCard" class="card hidden" style="margin-top:12px">
       <b>تم تسجيل الدخول إلى حساب سوقنا ✓</b>
@@ -1798,5 +1813,38 @@ setTimeout(souqnaInitUnifiedAccount,0);
 })();
 </script>
 
+
+<script>
+/* Customer password recovery and pre-registration support request. */
+async function sendCustomerPasswordRecovery(){
+ const email=(document.getElementById('customerEmail')?.value||'').trim();
+ if(!email||!email.includes('@')){setCustomerAuthMsg('اكتب بريدك الإلكتروني المسجل أولًا.');return;}
+ setCustomerAuthMsg('جاري إرسال رابط استعادة كلمة المرور...');
+ try{
+  const redirectTo='https://ahmedoppo0119-dev.github.io/souqna-website/reset-password.html';
+  const r=await fetch(SUPABASE_URL+'/auth/v1/recover?redirect_to='+encodeURIComponent(redirectTo),{method:'POST',headers:{apikey:SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({email})});
+  const raw=await r.text();if(!r.ok)throw new Error(raw||'تعذر إرسال رسالة الاستعادة.');
+  setCustomerAuthMsg('لو البريد مسجل، هتوصلك رسالة فيها رابط آمن لتعيين كلمة مرور جديدة. راجع الوارد والرسائل غير المرغوب فيها.',true);
+ }catch(e){setCustomerAuthMsg('تعذر إرسال رسالة الاستعادة: '+(e.message||'حاول مرة أخرى.'));}
+}
+async function submitSignupHelp(){
+ const name=(document.getElementById('signupHelpName')?.value||'').trim();
+ const email=(document.getElementById('signupHelpEmail')?.value||'').trim();
+ const topic=(document.getElementById('signupHelpTopic')?.value||'مشكلة في التسجيل').trim();
+ const message=(document.getElementById('signupHelpMessage')?.value||'').trim();
+ const status=document.getElementById('signupHelpStatus');
+ if(!name||name.length<2||!email||!email.includes('@')||message.length<5){status.textContent='اكتب الاسم والبريد ووصف المشكلة بشكل صحيح.';return;}
+ const btn=document.querySelector('.support-signup-card button');if(btn)btn.disabled=true;
+ status.textContent='جاري إرسال طلبك بأمان...';
+ try{
+  const u=souqnaUnifiedSession();
+  const response=await fetch(SUPABASE_URL+'/rest/v1/souqna_support_requests',{method:'POST',headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+(u?.access_token||SUPABASE_KEY),'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({user_id:u?.user_id||null,customer_name:name,customer_email:email,topic:topic||'مشكلة في التسجيل',message})});
+  const raw=await response.text();if(!response.ok)throw new Error(raw||'تعذر حفظ الطلب.');
+  status.textContent='وصل طلبك لإدارة سوقنا بنجاح. هنستخدم بريدك للتواصل معاك.';
+  ['signupHelpName','signupHelpEmail','signupHelpMessage'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+ }catch(e){status.textContent='لم يتم إرسال الطلب: '+(e.message||'حاول مرة أخرى.');}
+ finally{if(btn)btn.disabled=false;}
+}
+</script>
 </body>
 </html>
