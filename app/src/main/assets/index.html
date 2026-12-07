@@ -133,7 +133,7 @@ html[dir="ltr"] body{text-align:left}html[dir="ltr"] .category-tile,html[dir="lt
 <header class="souqna-header">
   <div class="topbar">
     <button class="top-icon" aria-label="البحث" onclick="document.getElementById('search').focus()">⌕</button>
-    <div class="brand-wrap"><div class="logo">سوقنا <span>🛍️</span></div><div class="tag">🇪🇬 كل احتياجاتك في مكان واحد</div></div>
+    <div class="brand-wrap"><div class="logo">سوقنا <span>🛍️</span></div><div class="tag">كل احتياجاتك في مكان واحد</div></div>
     <button class="top-icon" aria-label="الإعدادات" title="الإعدادات" onclick="showPage('settings')">⚙️</button>
   </div>
   <div class="location">
@@ -154,7 +154,7 @@ html[dir="ltr"] body{text-align:left}html[dir="ltr"] .category-tile,html[dir="lt
   <section id="homePage" class="page active">
     <div class="welcome-hero">
       <div class="hero-copy">
-        <div class="hero-kicker">🇪🇬 سوق واحد لكل احتياجاتك</div>
+        <div class="hero-kicker">سوق واحد لكل احتياجاتك</div>
         <h1>أهلاً بيك في سوقنا</h1>
         <p>تسوّق • بيع • اشتري • اطلب خدمة من محلات وخدمات منطقتك بكل سهولة</p>
         <div class="hero-actions">
@@ -195,7 +195,7 @@ html[dir="ltr"] body{text-align:left}html[dir="ltr"] .category-tile,html[dir="lt
     <div id="shops" class="grid"></div>
     <div class="section-title"><h2>📍 منتجات قريبة منك</h2></div>
     <div id="nearbyProducts" class="products"></div>
-    <div class="section-title"><h2 id="selectedShopTitle">🛍️ كل المنتجات في مصر</h2></div>
+    <div class="section-title"><h2 id="selectedShopTitle">🛍️ كل المنتجات</h2></div>
     <div id="products" class="products"></div>
   </section>
 
@@ -477,7 +477,7 @@ function applyLocationFilter(){
  const status=document.getElementById('status');
  if(selectedGovernorate){
   const place=selectedArea?`${selectedGovernorate} — ${selectedArea}`:selectedGovernorate;
-  status.textContent=`${place} — ترتيب المحلات القريبة أولًا • ${shops.length} محل و ${products.length} منتج متاحين في مصر`;
+  status.textContent=`${place} — ترتيب المحلات القريبة أولًا • ${shops.length} محل و ${products.length} منتج متاح`;
  } else {
   status.textContent=`متصل بقاعدة البيانات ✓ — ${shops.length} محل و ${products.length} منتج`;
  }
