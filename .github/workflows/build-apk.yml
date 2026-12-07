@@ -6,6 +6,7 @@ on:
     branches:
       - main
       - souqna-ad-role-and-language
+      - souqna-amazon-style-product-grid
   pull_request:
     branches:
       - main
