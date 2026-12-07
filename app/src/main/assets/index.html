@@ -152,6 +152,43 @@ html[dir="ltr"] body{text-align:left}html[dir="ltr"] .category-tile,html[dir="lt
 #settingsPage #profileEditForm label{width:100%}
 #settingsPage #profileEditForm button{width:100%}
 
+
+/* Refined compact home header, premium hero, and horizontal shop carousel */
+.souqna-header{padding:8px 12px 9px!important}
+.souqna-header .topbar{margin-bottom:0}
+.souqna-header .tag{margin:2px 0 7px;font-size:12px}
+.souqna-header .location{gap:6px;margin:0 auto 7px}
+.souqna-header .location select{min-height:38px!important;height:38px;padding:6px 10px!important;font-size:13px!important;border-radius:11px!important}
+.souqna-header .search{min-height:42px!important;height:42px;border-radius:14px}
+.souqna-header .search input{padding:8px 12px!important;font-size:14px!important}
+.souqna-header .search button{min-width:44px;padding:0 13px!important;font-size:22px}
+main{padding-top:11px!important}
+.welcome-hero{min-height:190px;padding:21px 19px 18px;margin:2px 0 18px;border-radius:23px;background:radial-gradient(circle at 12% 10%,#ffffff20 0 1px,transparent 2px),linear-gradient(130deg,#064b32 0%,#087b49 48%,#16a56a 100%);box-shadow:0 14px 30px #075b382b}
+.welcome-hero:before{content:'🛍️';font-size:88px;left:14px;bottom:-12px;opacity:.22;filter:drop-shadow(0 7px 8px #003c2a55)}
+.welcome-hero:after{width:210px;height:210px;left:-80px;top:-105px;border-color:#ffffff24;box-shadow:0 0 0 18px #ffffff0c,0 0 0 38px #ffffff08}
+.hero-kicker{background:#ffffff20;border:1px solid #ffffff45;backdrop-filter:blur(6px);padding:6px 12px;font-size:11px;letter-spacing:.2px}
+.welcome-hero h1{font-size:26px;line-height:1.45;text-shadow:0 2px 8px #003c2a30}
+.welcome-hero p{font-size:13px;line-height:1.9;color:#eafff2}
+.hero-actions{gap:9px}
+.hero-actions button{border-radius:13px;padding:10px 14px;box-shadow:0 4px 12px #003c2a22}
+.hero-primary{background:linear-gradient(135deg,#fff,#e9fff1);color:#075b38}
+.hero-secondary{background:#ffffff1c;color:#fff;border:1px solid #ffffff65!important;backdrop-filter:blur(5px)}
+#shops{display:flex!important;flex-wrap:nowrap!important;gap:12px!important;overflow-x:auto!important;overflow-y:hidden!important;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:2px 1px 12px}
+#shops::-webkit-scrollbar{display:none}
+#shops>.shop{flex:0 0 calc(50% - 6px);width:calc(50% - 6px);min-width:calc(50% - 6px);scroll-snap-align:start;min-height:168px;display:flex;flex-direction:column;justify-content:flex-start;border:1px solid #e1ece5;border-radius:19px;padding:14px;background:linear-gradient(155deg,#fff 0%,#f8fcf9 100%);box-shadow:0 5px 16px #17452b0c}
+#shops>.shop .icon{font-size:29px;margin-bottom:4px}
+#shops>.shop .name{font-size:15px;line-height:1.5;margin:5px 0}
+#shops>.shop .muted{font-size:12px;line-height:1.65;overflow-wrap:anywhere}
+@media(max-width:650px){
+ .souqna-header{padding:7px 10px 8px!important}
+ .souqna-header .location{grid-template-columns:1fr 1fr!important;gap:6px!important}
+ .souqna-header .location select{height:36px!important;min-height:36px!important;font-size:12px!important}
+ .souqna-header .search{height:40px!important;min-height:40px!important}
+ .welcome-hero{min-height:184px;padding:18px 16px 16px}
+ .welcome-hero h1{font-size:23px}
+ #shops>.shop{flex-basis:calc(50% - 6px);min-width:calc(50% - 6px);min-height:158px}
+}
+
 </style>
 </head>
 <body class="auth-locked">
