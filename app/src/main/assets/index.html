@@ -205,6 +205,34 @@ main{padding-top:11px!important}
 .souqna-header .search input{padding:6px 10px!important;font-size:13px!important}
 .souqna-header .search button{min-width:40px!important;padding:0 10px!important;font-size:20px!important}
 
+
+/* Souqna welcome banner refresh — limited to the green hero only */
+.welcome-hero{grid-template-columns:58% 42%;grid-template-rows:1fr auto;min-height:270px;padding:18px 15px 13px;border:2px solid #d8f4df;border-radius:25px;background:radial-gradient(circle at 13% 75%,#e3b83c42 0,transparent 28%),radial-gradient(circle at 85% 10%,#0e9c62 0,transparent 36%),linear-gradient(135deg,#003d2b 0%,#00643f 52%,#07834f 100%);box-shadow:0 14px 30px #003e2a35;gap:8px}
+.welcome-hero:before{content:"";left:0;bottom:0;width:55%;height:100%;background:linear-gradient(160deg,transparent 35%,#ffffff10 36%,transparent 37%),linear-gradient(0deg,#002c2055,transparent 70%);opacity:1}
+.welcome-hero:after{border:2px solid #e9c84b66;box-shadow:0 0 0 15px #ffffff08,0 0 0 30px #ffffff05}
+.hero-copy{grid-column:1;grid-row:1;position:relative;z-index:3;text-align:right;align-self:center}
+.hero-copy .hero-kicker{background:#ffffff18;border:1px solid #e7c84b88;color:#fff3b1;border-radius:30px;font-weight:800;font-size:10px;padding:6px 9px}
+.hero-copy h1{font-size:clamp(19px,5vw,27px);line-height:1.4;color:#fff;margin:4px 0 2px;max-width:none}
+.hero-copy h1 strong{color:#ffd94e;text-shadow:0 2px 8px #0005}
+.hero-slogan{display:inline-block;background:#087b4c;border:1px solid #e6c94c66;border-radius:20px;color:#fff;padding:5px 12px;font-weight:800;font-size:13px;margin:5px 0 7px}
+.hero-slogan i{color:#ffdb4b;font-style:normal;padding:0 3px}
+.hero-copy p{font-size:12px;line-height:1.8;color:#f0fff4;margin:3px 0 9px;max-width:none}
+.hero-feature-list{display:flex;flex-direction:column;gap:6px;max-width:100%}
+.hero-feature-list span{font-size:10px;padding:6px 8px;border-radius:10px;border:1px solid #f0d45a66;background:#ffffff14;color:#fff}
+.hero-visual{grid-column:2;grid-row:1;position:relative;min-height:185px;align-self:stretch;z-index:2}
+.hero-city{opacity:.45;bottom:12px;height:68px}
+.hero-city i{background:linear-gradient(90deg,#f2e2a4,#5eb58a)}
+.hero-city b{font-size:27px;bottom:48px;filter:drop-shadow(0 3px 5px #002b1d)}
+.hero-pyramids{position:absolute;left:0;bottom:62px;color:#f3d46b;font-size:24px;letter-spacing:-8px;opacity:.85;text-shadow:0 2px 8px #001c14}
+.hero-phone{left:8%;bottom:5px;width:82px;height:151px;border:5px solid #152a25;border-radius:19px;background:linear-gradient(#e9fff2 0 23%,#fff 23%);transform:rotate(-7deg);box-shadow:0 10px 18px #001d16a8}
+.phone-brand{font-size:11px;margin-top:2px}
+.phone-search{font-size:6px;color:#45665a;background:#f2f7f3;border-radius:10px;padding:4px 5px;margin:5px 3px 0;white-space:nowrap}
+.phone-shop{font-size:23px;margin-top:6px}
+.phone-cart{font-size:28px;margin-top:0}
+.hero-bags{font-size:33px;left:0;bottom:0}
+.hero-trust-row{grid-column:1/3;grid-row:2;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;position:relative;z-index:4}
+.hero-trust-row span{display:flex;align-items:center;justify-content:center;gap:3px;min-height:31px;padding:5px 3px;border:1px solid #e8cb55;border-radius:18px;background:#004b35;color:#fff7d5;font-size:9px;font-weight:800;white-space:nowrap;box-shadow:0 3px 9px #001f1766}
+@media(max-width:390px){.welcome-hero{grid-template-columns:56% 44%;min-height:255px;padding:13px 10px 11px;gap:5px}.hero-visual{min-height:175px}.hero-copy .hero-kicker{font-size:9px;padding:5px 7px}.hero-copy h1{font-size:19px}.hero-copy p{font-size:10px}.hero-feature-list span{font-size:9px;padding:5px 6px}.hero-phone{transform:scale(.9) rotate(-7deg);transform-origin:bottom left;left:2%}.hero-pyramids{font-size:20px}.hero-trust-row span{font-size:8px;gap:1px}}
 </style>
 </head>
 <body class="auth-locked">
@@ -229,19 +257,25 @@ main{padding-top:11px!important}
   <section id="homePage" class="page active">
     <div class="welcome-hero">
       <div class="hero-copy">
-        <div class="hero-kicker">سوق واحد لكل احتياجاتك</div>
-        <h1>أهلاً بيك في سوقنا</h1>
-        <p>تسوّق • بيع • اشتري • اطلب خدمة من محلات وخدمات منطقتك بكل سهولة</p>
+        <div class="hero-kicker">🛍️ سوقنا — سوق واحد لكل احتياجاتك</div>
+        <h1>أهلاً بيك في <strong>سوقنا</strong></h1>
+        <div class="hero-slogan">تسوّق <i>•</i> بيع <i>•</i> اشتري</div>
+        <p>اطلب خدمة من محلات وخدمات منطقتك بكل سهولة وأمان</p>
         <div class="hero-feature-list">
-          <span>♻️ سوق المستعمل</span>
-          <span>🚗 بيع وشراء السيارات</span>
           <span>🏪 محلات وخدمات في مكان واحد</span>
+          <span>🛒 تسوّق واشتري بسهولة</span>
         </div>
       </div>
       <div class="hero-visual" aria-hidden="true">
-        <div class="hero-city"><i></i><i></i><i></i><i></i><b>🏙️</b></div>
-        <div class="hero-phone"><div class="phone-speaker"></div><div class="phone-brand">سوقنا</div><div class="phone-shop">🏪</div><div class="phone-cart">🛒</div></div>
+        <div class="hero-city"><i></i><i></i><i></i><i></i><b>🕌</b></div>
+        <div class="hero-pyramids">△ △ △</div>
+        <div class="hero-phone"><div class="phone-speaker"></div><div class="phone-brand">سوقنا 🛍️</div><div class="phone-search">ابحث عن منتج أو خدمة…</div><div class="phone-shop">🏪</div><div class="phone-cart">🛒</div></div>
         <div class="hero-bags">🛍️</div>
+      </div>
+      <div class="hero-trust-row">
+        <span>🛡️ أمان في التعامل</span>
+        <span>🚚 خدمات سريعة</span>
+        <span>📍 في منطقتك</span>
       </div>
     </div>
     <div class="home-section-head"><h2>تصفّح الأقسام</h2><span class="section-hint">اختار اللي بتدور عليه</span></div>
