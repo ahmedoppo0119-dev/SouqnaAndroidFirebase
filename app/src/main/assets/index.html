@@ -127,6 +127,31 @@ html[dir="ltr"] body{text-align:left}html[dir="ltr"] .category-tile,html[dir="lt
 .products .product .product-add:active{transform:scale(.94)}
 @media(max-width:390px){.products{gap:8px}.products .product{padding:7px;border-radius:15px}.products .product .name{font-size:13px}.products .product .price{font-size:18px}}
 
+
+/* Requested compact location/search controls and plain stacked settings */
+.souqna-header .location{gap:7px;margin-bottom:8px}
+.souqna-header .location select{min-height:44px;padding:9px 10px;font-size:14px;border-radius:12px}
+.souqna-header .search{min-height:48px}
+.souqna-header .search input{padding:10px 13px;font-size:14px}
+.souqna-header .search button{min-width:48px;padding:0 15px;font-size:24px}
+#status{display:none!important}
+#settingsPage{display:none}
+#settingsPage.active{display:block}
+#settingsPage>.card,#settingsPage>.settings-group{margin:0!important;padding:15px 0!important;background:transparent!important;border:0!important;border-bottom:1px solid #dfe9e2!important;border-radius:0!important;box-shadow:none!important}
+#settingsPage h2{margin:0 0 14px}
+#settingsPage h3{font-size:18px;margin:0 0 12px}
+#settingsPage .notice{border-radius:9px}
+#settingsPage .settings-action{display:block;width:100%;margin:8px 0;text-align:right;border-radius:9px;padding:12px 10px}
+#settingsPage .settings-disclosure{display:block;border-bottom:1px solid #e3ebe6;padding:13px 4px;color:inherit}
+#settingsPage .settings-disclosure summary{cursor:pointer;font-weight:700;list-style:none}
+#settingsPage .settings-disclosure summary::-webkit-details-marker{display:none}
+#settingsPage .settings-disclosure summary:after{content:'＋';float:left;color:#087847}
+#settingsPage .settings-disclosure[open] summary:after{content:'−'}
+#settingsPage .settings-disclosure p{margin:10px 0 2px;color:#68796f;line-height:1.8;font-size:14px}
+#settingsPage #profileEditForm{gap:12px}
+#settingsPage #profileEditForm label{width:100%}
+#settingsPage #profileEditForm button{width:100%}
+
 </style>
 </head>
 <body class="auth-locked">
@@ -261,7 +286,7 @@ html[dir="ltr"] body{text-align:left}html[dir="ltr"] .category-tile,html[dir="lt
       <button class="checkout" style="margin-top:0;background:#555" onclick="enableNotifications()">تفعيل الإشعارات</button>
     </div>
     <div class="card" style="margin-top:12px"><h3>⚙️ تفضيلات التطبيق</h3><div class="form"><label>اللغة<select id="appLanguage"><option value="ar">العربية</option><option value="en">English</option></select></label><label>المظهر<select id="appTheme"><option value="light">فاتح</option><option value="dark">داكن</option><option value="system">حسب الجهاز</option></select></label><button class="add" onclick="saveAppPreferences()">حفظ التفضيلات</button></div></div><div class="card" style="margin-top:12px"><h3>⭐ المنتجات والإعلانات المروّجة</h3><p class="muted">تظهر الحملات المدفوعة النشطة فقط، وتختفي تلقائيًا عند انتهاء المدة.</p><div id="activePromotionsList" class="muted">جاري التحميل...</div></div>
-    <div class="card" style="margin-top:12px"><h3>المساعدة والدعم</h3><button class="add" onclick="openSouqnaHelp()">مركز المساعدة</button><button class="add" style="background:#555" onclick="showToast('عن سوقنا','سوقنا منصة للتسوق والبيع والخدمات المحلية.')">عن سوقنا</button><button class="add" style="background:#555" onclick="showToast('الخصوصية','بياناتك تستخدم لإدارة حسابك وطلباتك وإعلاناتك.')">الخصوصية</button></div>
+    <div class="settings-group"><h3>المساعدة والدعم</h3><button class="add settings-action" onclick="openSouqnaHelp()">مركز المساعدة</button><details class="settings-disclosure"><summary>عن سوقنا</summary><p>سوقنا منصة للتسوق والبيع والخدمات المحلية.</p></details><details class="settings-disclosure"><summary>الخصوصية</summary><p>بياناتك تستخدم لإدارة حسابك وطلباتك وإعلاناتك.</p></details></div>
     <div class="card" style="margin-top:12px">
       <h3>إدارة الحساب</h3>
       <button class="add" style="margin-top:8px;background:#555" onclick="customerSignOut()">تسجيل الخروج</button>
