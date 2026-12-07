@@ -7,6 +7,7 @@ on:
       - main
       - souqna-ad-role-and-language
       - souqna-amazon-style-product-grid
+      - souqna-final-stability
   pull_request:
     branches:
       - main
