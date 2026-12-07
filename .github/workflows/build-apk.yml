@@ -59,7 +59,10 @@ jobs:
             ['top settings button', 'onclick="showPage(\'settings\')"'],
             ['save preferences action', 'function saveAppPreferences()'],
             ['apply preferences action', 'function applyAppPreferences()'],
-            ['support center action', 'function openSouqnaHelp()']
+            ['support center action', 'function openSouqnaHelp()'],
+            ['password recovery action', 'async function sendCustomerPasswordRecovery()'],
+            ['pre-registration support form', 'async function submitSignupHelp()'],
+            ['professional hero feature list', 'class="hero-feature-list"']
           ];
           for (const [label, marker] of required) {
             if (!html.includes(marker)) throw new Error('Missing required feature: ' + label);
