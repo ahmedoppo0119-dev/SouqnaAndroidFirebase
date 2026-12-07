@@ -8,6 +8,7 @@ on:
       - souqna-ad-role-and-language
       - souqna-amazon-style-product-grid
       - souqna-final-stability
+      - souqna-global-marketplace
   pull_request:
     branches:
       - main
