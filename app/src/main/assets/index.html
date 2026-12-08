@@ -248,6 +248,22 @@ main{padding-top:11px!important}
 .hero-trust-row{grid-column:1/3;grid-row:2;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;position:relative;z-index:4}.hero-trust-row span{display:flex;align-items:center;justify-content:center;gap:3px;min-height:36px;padding:5px 3px;border:1px solid #e8cb55;border-radius:18px;background:#004b35;color:#fff7d5;font-size:9px;font-weight:800;white-space:nowrap;box-shadow:0 3px 9px #001f1766}
 @media(max-width:390px){.welcome-hero{grid-template-columns:55% 45%;min-height:285px;padding:13px 10px 11px;gap:5px}.hero-visual{min-height:190px}.hero-copy .hero-kicker{font-size:9px;padding:5px 7px}.hero-copy h1{font-size:19px}.hero-copy p{font-size:10px}.hero-feature-list span{font-size:9px;padding:5px 6px}.hero-phone{transform:scale(.9) rotate(-7deg);transform-origin:bottom left;left:1%}.hero-pyramids{font-size:20px}.hero-trust-row span{font-size:8px;gap:1px}}
 </style>
+
+<style id="managed-ads-styles">
+.managed-ad-slot{margin:14px 0 20px;padding:13px;background:#fff;border:1px solid #e5eee8;border-radius:18px;box-shadow:0 4px 16px #174b2b08}
+.managed-ad-heading{font-size:17px;font-weight:800;color:#087847;margin:0 2px 11px}
+.managed-ad-items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.managed-ad-card{min-width:0;overflow:hidden;border:1px solid #e8eee9;border-radius:14px;background:#fff}
+.managed-ad-media{display:flex;gap:7px;overflow-x:auto;scroll-snap-type:x mandatory;background:#f5f8f6}
+.managed-ad-image,.managed-ad-video{display:block;width:100%;min-width:100%;height:175px;object-fit:cover;scroll-snap-align:start;background:#edf2ee}
+.managed-ad-copy{padding:10px 11px;display:grid;gap:5px}
+.managed-ad-copy strong{font-size:15px;color:#20372b}
+.managed-ad-copy p{margin:0;color:#627166;font-size:13px;line-height:1.6;white-space:pre-wrap}
+.managed-ad-copy small{color:#87938b;font-size:11px}
+.managed-ad-label{justify-self:start;border-radius:20px;padding:3px 8px;background:#fff3d4;color:#8a6414;font-size:10px;font-weight:800}
+@media(max-width:430px){.managed-ad-items{grid-template-columns:1fr}.managed-ad-image,.managed-ad-video{height:190px}}
+</style>
+
 </head>
 <body class="auth-locked">
 <header class="souqna-header">
@@ -1894,6 +1910,78 @@ async function submitSignupHelp(){
  }catch(e){status.textContent='لم يتم إرسال الطلب: '+(e.message||'حاول مرة أخرى.');}
  finally{if(btn)btn.disabled=false;}
 }
+
+
+/* Managed advertisements controlled by Souqna Admin */
+function setupManagedAdSlots(){
+ const addSlot=(id,title,parent,before=null)=>{
+  if(document.getElementById(id))return;
+  const el=document.createElement('section');el.id=id;el.className='managed-ad-slot hidden';
+  el.innerHTML='<div class="managed-ad-heading">'+title+'</div><div class="managed-ad-items"></div>';
+  if(before&&before.parentNode)before.parentNode.insertBefore(el,before);else parent?.appendChild(el);
+ };
+ const home=document.getElementById('homePage');
+ if(home){
+  const hero=home.querySelector('.welcome-hero');
+  addSlot('managedAdsHomeBanner','إعلانات مميزة',hero?.parentNode,hero?.nextSibling||null);
+  const featured=document.getElementById('featuredProductsSection');
+  addSlot('managedAdsHomeFeatured','اختيارات سوقنا',featured?.parentNode,featured||null);
+  const products=document.getElementById('products');
+  addSlot('managedAdsSearchPinned','إعلانات مختارة',products?.parentNode,products||null);
+ }
+ const pages=[
+  ['usedPage','usedList'],['craftsPage','craftsList'],['couriersPage','couriersList'],
+  ['carsPage','carsList'],['materialsPage','materialsList'],['realestatePage','realestateList']
+ ];
+ pages.forEach(([pageId,listId])=>{
+  const page=document.getElementById(pageId),list=document.getElementById(listId);
+  if(page&&list)addSlot('managedAds_'+pageId,'إعلانات القسم',list.parentNode,list);
+ });
+}
+function managedAdSafeUrl(value){
+ const s=String(value||'').trim();
+ try{const u=new URL(s);return u.protocol==='https:'?u.href:'';}catch(_){return '';}
+}
+function managedAdMedia(ad){
+ const values=[...(Array.isArray(ad.media_urls)?ad.media_urls:[]),...(Array.isArray(ad.image_urls)?ad.image_urls:[])];
+ return [...new Set(values.map(managedAdSafeUrl).filter(Boolean))];
+}
+function managedAdCard(ad){
+ const media=managedAdMedia(ad);
+ const mediaHtml=media.map(url=>{
+  const path=url.split('?')[0].toLowerCase();
+  if(/\.(mp4|webm|mov|m4v)$/.test(path))return '<video class="managed-ad-video" controls playsinline preload="metadata" src="'+esc(url)+'"></video>';
+  return '<img class="managed-ad-image" loading="lazy" src="'+esc(url)+'" alt="'+esc(ad.title||'إعلان سوقنا')+'" onerror="this.remove()">';
+ }).join('');
+ const place=[ad.governorate,ad.area].filter(Boolean).map(esc).join(' • ');
+ return '<article class="managed-ad-card">'+(mediaHtml?'<div class="managed-ad-media">'+mediaHtml+'</div>':'')+
+  '<div class="managed-ad-copy"><span class="managed-ad-label">إعلان</span><strong>'+esc(ad.title||'إعلان مميز')+'</strong>'+
+  (ad.description?'<p>'+esc(ad.description)+'</p>':'')+(place?'<small>'+place+'</small>':'')+'</div></article>';
+}
+async function loadManagedAds(){
+ const slots={
+  homepage_banner:'managedAdsHomeBanner',
+  homepage_featured:'managedAdsHomeFeatured',
+  search_pinned:'managedAdsSearchPinned',
+  category_top:'managedAds_usedPage,managedAds_craftsPage,managedAds_couriersPage,managedAds_carsPage,managedAds_materialsPage,managedAds_realestatePage'
+ };
+ try{
+  const rows=await api('managed_ads_public','?select=id,title,description,category,governorate,area,image_urls,media_urls,placement,starts_at,ends_at,placement_order&order=placement_order.asc&limit=200');
+  Object.values(slots).forEach(ids=>ids.split(',').forEach(id=>{const el=document.getElementById(id);if(el){el.classList.add('hidden');const items=el.querySelector('.managed-ad-items');if(items)items.innerHTML='';}}));
+  rows.forEach(ad=>{
+   const ids=(slots[ad.placement]||'').split(',');
+   ids.forEach(id=>{
+    const el=document.getElementById(id);if(!el)return;
+    const items=el.querySelector('.managed-ad-items');if(!items)return;
+    items.insertAdjacentHTML('beforeend',managedAdCard(ad));el.classList.remove('hidden');
+   });
+  });
+ }catch(e){console.warn('تعذر تحميل إعلانات الإدارة من managed_ads_public',e);}
+}
+
+setupManagedAdSlots();
+loadManagedAds();
+setInterval(()=>{if(!document.hidden)loadManagedAds();},60000);
 </script>
 </body>
 </html>
