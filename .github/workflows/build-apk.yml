@@ -10,6 +10,7 @@ on:
       - souqna-final-stability
       - souqna-global-marketplace
       - build-100-souqna-banner-support
+      - souqna-101-managed-ads-update
   pull_request:
     branches:
       - main
