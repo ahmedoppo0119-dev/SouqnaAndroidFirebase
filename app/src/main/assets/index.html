@@ -594,7 +594,7 @@ function ensureKashierOverlay(){
 }
 function openKashierCheckout(url,order){
  if(typeof url!=='string'||!url.startsWith('https://payments.kashier.io/session/'))throw new Error('رابط جلسة الدفع غير صالح.');
- activeKashierOrder=order||activeKashierOrder;
+ activeKashierOrder=order||null;
  const overlay=ensureKashierOverlay();
  const frame=document.getElementById('kashierCheckoutFrame');
  document.getElementById('kashierCheckoutNote').textContent='أكمل الدفع في النافذة الآمنة. لن يتم اعتماد الدفع إلا بعد تأكيده من الخادم.';
