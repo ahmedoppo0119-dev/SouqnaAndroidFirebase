@@ -1230,5 +1230,6 @@ function openHomeShortcut(kind){
 function showPage(page){['home','shop','cart','orders','account','seller','used','crafts','couriers','cars','materials','realestate'].forEach(x=>{const el=document.getElementById(x+'Page');if(el)el.classList.toggle('active',x===page);const n=document.getElementById('nav'+x.charAt(0).toUpperCase()+x.slice(1));if(n)n.classList.toggle('active',x===page)});if(page==='cart')renderCart();if(page==='orders')renderOrders();if(page==='account'){loadAccount();renderCustomerAccount();}if(page==='home')applyLocationFilter();if(page==='shop')renderShopDetail();if(page==='seller'){renderSellerAccount();if(sellerUnlocked)loadSellerShop().then(()=>syncOrdersFromDB());else renderSeller();}if(page==='used')loadFeature('used');if(page==='crafts')loadFeature('crafts');if(page==='couriers')loadFeature('couriers');if(page==='cars')loadFeature('cars');if(page==='materials')loadFeature('materials');if(page==='realestate')loadFeature('realestate');}
 setupListingImagePreviews();setupLocations();load();loadActivePromotions();startPromotionRefresh();renderOrders();loadAccount();renderCustomerAccount();renderSeller();startDbSync();
 </script>
+<script src="managed-ad-request.js"></script>
 </body>
 </html>
