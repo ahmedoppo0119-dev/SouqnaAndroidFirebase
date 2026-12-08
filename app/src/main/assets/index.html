@@ -255,13 +255,13 @@ main{padding-top:11px!important}
 .managed-ad-items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
 .managed-ad-card{min-width:0;overflow:hidden;border:1px solid #e8eee9;border-radius:14px;background:#fff}
 .managed-ad-media{display:flex;gap:7px;overflow-x:auto;scroll-snap-type:x mandatory;background:#f5f8f6}
-.managed-ad-image,.managed-ad-video{display:block;width:100%;min-width:100%;height:175px;object-fit:cover;scroll-snap-align:start;background:#edf2ee}
+.managed-ad-image,.managed-ad-video{display:block;width:100%;min-width:100%;height:175px;object-fit:cover;scroll-snap-align:start;background:#edf2ee}.managed-ad-video-wrap{position:relative;flex:0 0 100%;min-width:100%;z-index:1}.managed-ad-video-wrap .managed-ad-video{width:100%;min-width:100%}.managed-ad-close{display:none;position:absolute;top:10px;left:10px;z-index:5;border:0;border-radius:22px;padding:10px 15px;background:#087847;color:#fff;font-size:14px;font-weight:800;box-shadow:0 3px 12px #0004}.managed-ad-video-wrap.is-ended .managed-ad-close{display:block}footer{z-index:9999!important;visibility:visible!important}
 .managed-ad-copy{padding:10px 11px;display:grid;gap:5px}
 .managed-ad-copy strong{font-size:15px;color:#20372b}
 .managed-ad-copy p{margin:0;color:#627166;font-size:13px;line-height:1.6;white-space:pre-wrap}
 .managed-ad-copy small{color:#87938b;font-size:11px}
 .managed-ad-label{justify-self:start;border-radius:20px;padding:3px 8px;background:#fff3d4;color:#8a6414;font-size:10px;font-weight:800}
-@media(max-width:430px){.managed-ad-items{grid-template-columns:1fr}.managed-ad-image,.managed-ad-video{height:190px}}
+@media(max-width:430px){.managed-ad-items{grid-template-columns:1fr}.managed-ad-image,.managed-ad-video{height:190px}.managed-ad-video-wrap .managed-ad-video{height:190px}}
 </style>
 
 </head>
@@ -1950,7 +1950,7 @@ function managedAdCard(ad){
  const media=managedAdMedia(ad);
  const mediaHtml=media.map(url=>{
   const path=url.split('?')[0].toLowerCase();
-  if(/\.(mp4|webm|mov|m4v)$/.test(path))return '<video class="managed-ad-video" controls playsinline preload="metadata" src="'+esc(url)+'"></video>';
+  if(/\.(mp4|webm|mov|m4v)$/.test(path))return '<div class="managed-ad-video-wrap"><video class="managed-ad-video" controls playsinline webkit-playsinline controlsList="nofullscreen noremoteplayback" disablePictureInPicture preload="metadata" onended="this.parentElement.classList.add(\'is-ended\')" src="'+esc(url)+'"></video><button type="button" class="managed-ad-close" onclick="this.closest(\'.managed-ad-card\')?.remove()">إغلاق الإعلان ✕</button></div>';
   return '<img class="managed-ad-image" loading="lazy" src="'+esc(url)+'" alt="'+esc(ad.title||'إعلان سوقنا')+'" onerror="this.remove()">';
  }).join('');
  const place=[ad.governorate,ad.area].filter(Boolean).map(esc).join(' • ');
