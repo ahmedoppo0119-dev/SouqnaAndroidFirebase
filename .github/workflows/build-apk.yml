@@ -9,6 +9,7 @@ on:
       - souqna-amazon-style-product-grid
       - souqna-final-stability
       - souqna-global-marketplace
+      - build-100-souqna-banner-support
   pull_request:
     branches:
       - main
