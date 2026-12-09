@@ -2109,6 +2109,7 @@ async function souqnaArchiveOrder(id,role){
   dbCustomerOrders=dbCustomerOrders.filter(o=>String(o.db_id||o.id)!==String(id));
   orders=orders.filter(o=>String(o.db_id||o.id)!==String(id));localStorage.setItem('souqna_orders',JSON.stringify(orders));
  }else dbOrders=dbOrders.filter(o=>String(o.db_id||o.id)!==String(id));
+ souqnaSaveOrderCaches(u.id);
  renderOrders();renderSellerOrders();showToast('الطلبات','تم حذف الطلب من قائمتك فقط. سيظل ظاهرًا للطرف الآخر.');
 }
 renderOrders=function(){
