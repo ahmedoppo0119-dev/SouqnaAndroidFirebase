@@ -8,11 +8,18 @@
 *{box-sizing:border-box}body{margin:0;font-family:Arial,Tahoma,sans-serif;background:#f7faf8;color:#17221d;padding-bottom:75px}
 header{background:#fff;padding:16px 14px 14px;border-bottom:1px solid #e6eee9;position:sticky;top:0;z-index:20}.logo{font-size:30px;font-weight:800;color:#078447;text-align:center}.tag{text-align:center;color:#666;margin:5px 0 14px;font-size:14px}.search{display:flex;max-width:720px;margin:auto;background:#fff;border:1px solid #ddd;border-radius:30px;overflow:hidden}.location{display:grid;grid-template-columns:1fr 1fr;gap:9px;max-width:720px;margin:0 auto 10px}.location select{width:100%;padding:12px 13px;border:1px solid #ddd;border-radius:12px;background:#fff;font-size:15px;color:#17221d;outline:none}.location select:disabled{background:#f2f4f3;color:#999}.search input{flex:1;border:0;padding:13px 16px;font-size:16px;outline:0}.search button{border:0;background:#078447;color:#fff;padding:0 20px;font-size:16px}
 main{max-width:1050px;margin:auto;padding:18px 14px 30px}.status{padding:10px 12px;border-radius:12px;background:#fff3cd;color:#765b00;margin-bottom:16px;font-size:14px}.section-title{display:flex;align-items:center;justify-content:space-between;margin:20px 0 12px}h2{margin:0;font-size:21px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.card{background:#fff;border:1px solid #e6eee9;border-radius:17px;padding:15px;box-shadow:0 2px 10px #00000008}.shop{cursor:pointer;transition:.15s}.shop:active{transform:scale(.98)}.shop .icon{font-size:32px}.name{font-weight:700;font-size:17px;margin:7px 0}.muted{color:#777;font-size:13px}.products{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.product{display:flex;justify-content:space-between;gap:10px;align-items:center}.price{font-weight:800;color:#d22f2f;font-size:18px;white-space:nowrap}.add{border:0;background:#078447;color:#fff;border-radius:10px;padding:8px 11px;cursor:pointer;margin-top:8px}.empty{text-align:center;padding:35px;color:#777;background:#fff;border-radius:17px;grid-column:1/-1}.hidden{display:none!important}.steps{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}.step{font-size:11px;color:#999;background:#f1f1f1;border-radius:10px;padding:5px 7px}.step.done{color:#08753f;background:#e8f7ef}.add:disabled{opacity:.55;cursor:not-allowed}
-footer{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #ddd;display:flex;justify-content:space-around;padding:8px 4px calc(8px + env(safe-area-inset-bottom));z-index:30}footer button{border:0;background:none;color:#555;font-size:11px;cursor:pointer;min-width:58px}footer .ico{display:block;font-size:21px;margin-bottom:2px}footer button.active{color:#078447;font-weight:700}.badge{position:absolute;background:#d22f2f;color:#fff;border-radius:99px;font-size:10px;padding:2px 5px;margin:-3px 0 0 -8px}.page{display:none}.page.active{display:block}.back{border:0;background:#e8f7ef;color:#08753f;border-radius:10px;padding:9px 13px;margin-bottom:12px;cursor:pointer}.cart-row{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #eee;padding:12px 0}.qty button{border:0;border-radius:8px;background:#eee;padding:5px 10px;margin:0 3px}.total{font-size:20px;font-weight:800;margin-top:15px}.checkout{width:100%;border:0;background:#078447;color:#fff;padding:13px;border-radius:12px;font-size:17px;margin-top:12px}.form{display:grid;gap:10px}.form input{padding:13px;border:1px solid #ddd;border-radius:10px;font-size:15px}.listing-images{display:flex;gap:7px;overflow-x:auto;margin:8px 0}.listing-images img{width:120px;height:90px;object-fit:cover;border-radius:10px;border:1px solid #eee}.image-preview{display:flex;gap:7px;overflow-x:auto;margin:8px 0}.image-preview img{width:85px;height:70px;object-fit:cover;border-radius:8px}.order{border:1px solid #e5eae7;border-radius:13px;padding:12px;margin-bottom:10px;background:#fff}.pill{display:inline-block;background:#e8f7ef;color:#08753f;border-radius:20px;padding:4px 9px;font-size:12px}.notice{padding:12px;background:#f0f4f2;border-radius:12px;color:#555}.toast-wrap{position:fixed;top:14px;left:12px;right:12px;z-index:1000;display:grid;gap:8px;pointer-events:none}.toast{pointer-events:auto;background:#17221d;color:#fff;border-radius:14px;padding:13px 15px;box-shadow:0 8px 30px #0003;font-size:14px}.toast b{display:block;margin-bottom:4px}.toast .close{float:left;border:0;background:transparent;color:#fff;font-size:18px;cursor:pointer}
+footer{position:fixed!important;inset-inline:0;bottom:0!important;left:0;right:0;width:100%;background:rgba(255,255,255,.98);border-top:1px solid #dce8df;display:flex;justify-content:space-around;align-items:center;padding:9px 4px calc(9px + env(safe-area-inset-bottom));z-index:9999;transform:none!important;contain:layout paint;box-shadow:0 -5px 18px #173d2b0c}footer button{border:0;background:none;color:#555;font-size:11px;cursor:pointer;min-width:58px}footer .ico{display:block;font-size:21px;margin-bottom:2px}footer button.active{color:#078447;font-weight:700}.badge{position:absolute;background:#d22f2f;color:#fff;border-radius:99px;font-size:10px;padding:2px 5px;margin:-3px 0 0 -8px}.page{display:none}.page.active{display:block}.back{border:0;background:#e8f7ef;color:#08753f;border-radius:10px;padding:9px 13px;margin-bottom:12px;cursor:pointer}.cart-row{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #eee;padding:12px 0}.qty button{border:0;border-radius:8px;background:#eee;padding:5px 10px;margin:0 3px}.total{font-size:20px;font-weight:800;margin-top:15px}.checkout{width:100%;border:0;background:#078447;color:#fff;padding:13px;border-radius:12px;font-size:17px;margin-top:12px}.form{display:grid;gap:10px}.form input{padding:13px;border:1px solid #ddd;border-radius:10px;font-size:15px}.listing-images{display:flex;gap:7px;overflow-x:auto;margin:8px 0}.listing-images img{width:120px;height:90px;object-fit:cover;border-radius:10px;border:1px solid #eee}.image-preview{display:flex;gap:7px;overflow-x:auto;margin:8px 0}.image-preview img{width:85px;height:70px;object-fit:cover;border-radius:8px}.order{border:1px solid #e5eae7;border-radius:13px;padding:12px;margin-bottom:10px;background:#fff}.pill{display:inline-block;background:#e8f7ef;color:#08753f;border-radius:20px;padding:4px 9px;font-size:12px}.notice{padding:12px;background:#f0f4f2;border-radius:12px;color:#555}.toast-wrap{position:fixed;top:14px;left:12px;right:12px;z-index:1000;display:grid;gap:8px;pointer-events:none}.toast{pointer-events:auto;background:#17221d;color:#fff;border-radius:14px;padding:13px 15px;box-shadow:0 8px 30px #0003;font-size:14px}.toast b{display:block;margin-bottom:4px}.toast .close{float:left;border:0;background:transparent;color:#fff;font-size:18px;cursor:pointer}
 @media(max-width:650px){.location{grid-template-columns:1fr}.grid{grid-template-columns:repeat(2,1fr)}.products{grid-template-columns:1fr}.logo{font-size:28px}.card{padding:13px}}
 
+/* Seller orders: responsive full-width cards, no narrow vertical columns */
+.seller-order-list{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;width:100%;min-width:0;}
+.seller-order-list .order{width:100%;min-width:0;max-width:100%;overflow-wrap:anywhere;word-break:normal;padding:14px;border-radius:16px;box-shadow:0 3px 14px #123b2409;}
+.seller-order-list .steps{display:flex;flex-wrap:wrap;gap:6px;}
+.seller-order-list .step{font-size:12px;padding:7px 9px;}
+.seller-order-list button{min-height:42px;white-space:normal;}
+@media(min-width:760px){.seller-order-list{grid-template-columns:repeat(2,minmax(0,1fr));}}
 /* Souqna modern home redesign */
-body{background:#f4f8f5;color:#172b22}
+body{background:#f4f8f5;color:#172b22;padding-bottom:calc(92px + env(safe-area-inset-bottom))}
 header{background:rgba(255,255,255,.97);padding:13px 14px 15px;border-bottom:1px solid #e2ece5;box-shadow:0 5px 20px #173d2b0a}
 .logo{font-size:29px;letter-spacing:-.7px;color:#087847;display:flex;align-items:center;justify-content:center;gap:7px}
 .logo:before{content:'🛍️';font-size:25px}
@@ -428,7 +435,7 @@ main{padding-top:11px!important}
   <section id="sellerOrdersPage" class="page">
     <h2>📥 أوردرات المحل <span id="sellerOrdersCount" class="pill">0 طلب جديد</span></h2>
     <div class="notice" style="margin:10px 0">هنا بتظهر طلبات العملاء على منتجات محلاتك. حدّث حالة كل طلب من نفس القسم.</div>
-    <div id="sellerOrdersList"><div class="empty">جاري تحميل أوردرات محلاتك...</div></div>
+    <div id="sellerOrdersList" class="seller-order-list"><div class="empty">جاري تحميل أوردرات محلاتك...</div></div>
   </section>
   <section id="sellerPage" class="page">
     <button class="back" onclick="showPage('home')">← الرئيسية</button>
@@ -938,7 +945,7 @@ function statusSteps(status){const steps=['جديد','جاري التجهيز','
 function renderOrders(){
  const el=document.getElementById('orders');if(!el)return;
  const merged=[
-  ...dbOrders.map(d=>{
+  ...dbCustomerOrders.map(d=>{
    const local=orders.find(o=>String(o.db_id||o.id)===String(d.db_id||d.id));
    return local?{...local,...d,session_url:local.session_url||d.session_url||'',payment_reference:d.payment_reference||local.payment_reference||''}:d;
   }),
@@ -1036,6 +1043,7 @@ let sellerUnlocked=!!(sellerSession?.access_token);
 // Never infer a merchant's shop from the first public shop row.
 let currentSellerShop=null;
 let dbOrders=[];
+let dbCustomerOrders=[];
 let notificationPrimed=false;
 let notificationSnapshot=new Map();
 let notificationReady=false;
@@ -1229,7 +1237,8 @@ function renderSellerOrders(){
  const preview=document.getElementById('sellerOrdersPreview');
  if(preview)preview.innerHTML=list.length?'<div class="notice">لديك '+list.length+' أوردر. الطلبات الجديدة: '+fresh+'</div>':'<div class="empty">لا توجد طلبات حتى الآن</div>';
  if(!el)return;
- if(!list.length){el.innerHTML='<div class="empty">لا توجد طلبات حتى الآن</div>';return;}
+ el.classList.add('seller-order-list');
+ if(!list.length){el.innerHTML='<div class="empty">لا توجد طلبات واردة للمحل حتى الآن</div>';return;}
  el.innerHTML=list.map(o=>{
   const c=o.customer||{name:o.customer_name,phone:o.customer_phone,address:o.customer_address};
   const current=o.status||'جديد';
@@ -1344,9 +1353,10 @@ async function syncOrdersFromDB(){
      }
      const by={};items.forEach(i=>{const product=i.products&&typeof i.products==='object'?i.products:{};(by[i.order_id]??=[]).push({...i,product_name:product.name||i.product_name||'منتج',name:product.name||i.name||i.product_name||'منتج',image_url:product.image_url||i.image_url||null,quantity:i.quantity??i.qty??1});});
      const mapOrder=o=>({...o,db_id:o.id,display_id:o.display_id||('SQ'+String(o.id).padStart(6,'0')+'#'),date:o.created_at?new Date(o.created_at).toLocaleString('ar-EG'):'' ,customer:{name:o.customer_name,phone:o.customer_phone,address:o.customer_address},items:by[o.id]||[]});
-     dbOrders=sellerUnlocked?sellerRows.map(mapOrder):rows.map(mapOrder);
-     // Customers only receive orders tied to their authenticated user ID; merchants only receive orders for their own shop.
-   }else dbOrders=[];
+     dbCustomerOrders=rows.map(mapOrder);
+     dbOrders=sellerRows.map(mapOrder);
+     // Keep customer purchases and merchant incoming orders in separate collections and screens.
+   }else {dbCustomerOrders=[];dbOrders=[];}
    if(sellerUnlocked) processOrderNotifications(sellerRows,'seller');
    else if(customerSession?.access_token) processOrderNotifications(rows,'customer');
    renderOrders();renderSeller();renderSellerOrders();
