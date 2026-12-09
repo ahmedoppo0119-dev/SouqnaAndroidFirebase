@@ -114,7 +114,7 @@ main{padding:13px 14px 30px;}
 @media(max-width:390px){.welcome-hero{grid-template-columns:39% 61%;padding:13px 10px;min-height:205px;}.hero-phone{transform:scale(.88) rotate(-7deg);transform-origin:bottom left;left:5%;}.hero-copy h1{font-size:20px;}.hero-copy p{font-size:11px;}.hero-actions button{font-size:10px;padding:8px 7px;}.category-tile{min-height:120px;}.category-icon{width:51px;height:51px;font-size:30px;}.featured-card{min-height:112px;}}
 @media(min-width:600px){.featured-grid{grid-template-columns:repeat(4,minmax(0,1fr));}.category-tile{min-height:150px;}}
  .search-results-list{display:grid;gap:18px;margin-top:14px}.search-result-group h3{font-size:17px;margin:0 0 10px;color:#087847}.search-result-group .grid{grid-template-columns:repeat(2,minmax(0,1fr))}@media(max-width:390px){.search-result-group .grid{grid-template-columns:1fr}}
-body.auth-locked{padding-bottom:88px}body.auth-locked .souqna-header .location,body.auth-locked .souqna-header .search,body.auth-locked .topbar .top-icon{display:none!important}body.auth-locked footer{display:flex!important;visibility:visible!important;opacity:1!important;position:fixed!important;left:0!important;right:0!important;bottom:0!important;z-index:99999!important;background:#fff!important}body.auth-locked main{padding-top:22px;padding-bottom:100px}.settingsPage h3{margin:0 0 8px}.form label{display:grid;gap:6px;color:#40594b;font-size:14px;font-weight:700}.form label input,.form label select,.form label textarea{width:100%;border:1px solid #dce8e0;border-radius:11px;padding:12px;font:inherit;color:#17221d;background:#fff}
+body.auth-locked{padding-bottom:0}body.auth-locked .souqna-header .location,body.auth-locked .souqna-header .search,body.auth-locked .topbar .top-icon{display:none!important}body.auth-locked footer{display:none!important;visibility:hidden!important;opacity:0!important}body.auth-locked main{padding-top:22px;padding-bottom:24px}.settingsPage h3{margin:0 0 8px}.form label{display:grid;gap:6px;color:#40594b;font-size:14px;font-weight:700}.form label input,.form label select,.form label textarea{width:100%;border:1px solid #dce8e0;border-radius:11px;padding:12px;font:inherit;color:#17221d;background:#fff}
 body.souqna-dark{background:#101a15;color:#e6eee9}body.souqna-dark header,body.souqna-dark .card,body.souqna-dark .order{background:#1a2921;color:#e6eee9;border-color:#30463a}body.souqna-dark input,body.souqna-dark select,body.souqna-dark textarea{background:#203229;color:#f3f7f4;border-color:#40594b}body.souqna-dark .muted{color:#b7c8bd}
 #adRoleChooser{margin-bottom:14px}
 #addAdPage.customer-publishing #adRoleChooser{border:1px solid #cce8d6}
@@ -2083,7 +2083,7 @@ renderOrders=function(){
  const u=souqnaCurrentIdentity(),hidden=new Set(JSON.parse(localStorage.getItem('souqna_archived_customer_orders_'+(u?.id||'[]'))||'[]'));
  const merged=[
   ...dbCustomerOrders.map(d=>{const local=orders.find(o=>String(o.db_id||o.id)===String(d.db_id||d.id));return local?{...local,...d,session_url:local.session_url||d.session_url||'',payment_reference:d.payment_reference||local.payment_reference||''}:d;}),
-  ...orders.filter(o=>!dbCustomerOrders.some(d=>String(d.db_id||d.id)===String(o.db_id||o.id)))
+  ...orders.filter(o=>!dbCustomerOrders.some(d=>String(d.db_id||d.id)===String(o.db_id||o.id))&&!dbOrders.some(d=>String(d.db_id||d.id)===String(o.db_id||o.id)))
  ].filter(o=>!hidden.has(String(o.db_id||o.id)));
  const list=souqnaSortNewest(merged);
  if(!list.length){el.innerHTML='<div class="empty" style="margin-top:12px">لا توجد طلبات حتى الآن</div>';return;}
@@ -2098,10 +2098,10 @@ renderSellerOrders=function(){
  dbOrders=souqnaSortNewest(dbOrders);
  souqnaBaseRenderSellerOrders();
  const el=document.getElementById('sellerOrdersList');if(!el)return;
- const cards=Array.from(el.children).filter(node=>node.classList?.contains('order'));
+ const cards=Array.from(el.querySelectorAll('.order'));
  cards.forEach((card,index)=>{
   const order=dbOrders[index];if(!order)return;
-  card.querySelectorAll('[data-souqna-delete-order="merchant"]').forEach(node=>node.remove());
+  card.querySelectorAll('[data-souqna-delete-order]').forEach(node=>node.remove());
   const btn=document.createElement('button');btn.className='add';btn.dataset.souqnaDeleteOrder='merchant';
   btn.style.cssText='background:#b3261e;width:100%;margin-top:9px';
   btn.textContent='حذف من أوردرات المحل';
@@ -2242,6 +2242,24 @@ document.addEventListener('DOMContentLoaded',()=>{
   input.addEventListener('change',()=>{const file=input.files?.[0];if(!file)return;if(id==='standaloneProductImage'){const p=document.getElementById(target);if(p)p.textContent='تم اختيار: '+file.name;}else if(id==='sellerProductImage'){const p=document.getElementById(target);if(p)p.textContent='تم اختيار الصورة: '+file.name;}});
  });
 });
+</script>
+<script>/* Unified logout and strict customer/merchant order separation */
+async function souqnaUnifiedSignOut(){
+ const customer=customerSession,merchant=sellerSession;
+ try{if(customer?.access_token)await registerNativePushDevice('unregister','customer',customer);}catch(e){console.warn('Customer push unregister failed',e);}
+ try{if(merchant?.access_token&&merchant.access_token!==customer?.access_token)await registerNativePushDevice('unregister','merchant',merchant);}catch(e){console.warn('Merchant push unregister failed',e);}
+ customerSession=null;sellerSession=null;sellerUnlocked=false;currentSellerShop=null;souqnaOwnedShops=[];
+ dbCustomerOrders=[];dbOrders=[];orders=[];account={name:'',phone:'',address:'',area:'',governorate:'',account_number:''};
+ localStorage.removeItem('souqna_customer_session');localStorage.removeItem('souqna_seller_session');localStorage.removeItem('souqna_account');localStorage.removeItem('souqna_orders');
+ if(dbSyncTimer){clearInterval(dbSyncTimer);dbSyncTimer=null;}
+ document.body.classList.add('auth-locked');
+ document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='accountPage'));
+ const footer=document.querySelector('footer');if(footer){footer.style.display='none';footer.style.visibility='hidden';}
+ renderCustomerAccount();renderSellerAccount();renderSeller();setCustomerAuthMsg('تم تسجيل الخروج.');setSellerAuthMsg('تم تسجيل الخروج.');
+}
+customerSignOut=souqnaUnifiedSignOut;
+sellerSignOut=souqnaUnifiedSignOut;
+
 </script>
 </body>
 </html>
