@@ -382,6 +382,7 @@ main{padding-top:11px!important}
           <textarea id="signupHelpMessage" rows="3" maxlength="5000" placeholder="اشرح المشكلة التي تواجهك"></textarea>
           <button class="checkout" type="button" onclick="submitSignupHelp()">إرسال طلب المساعدة</button>
           <div id="signupHelpStatus" class="muted" aria-live="polite"></div>
+          <a href="https://www.sooqnaapp.com/" target="_blank" rel="noopener noreferrer" style="display:block;text-align:center;margin-top:12px;color:#087847;font-weight:700;text-decoration:underline">موقع سوقنا الرسمي</a>
         </div>
       </div>
     </div>
@@ -944,23 +945,31 @@ function renderOrders(){
  }).join('');
 }
 async function loadAccount(){
+ const session=customerSession;
+ const userId=session?.user_id||'';
  const setLocal=()=>{document.getElementById('customerName').value=account.name||'';document.getElementById('customerPhone').value=account.phone||'';document.getElementById('customerAddress').value=account.address||'';document.getElementById('profileArea').value=account.area||'';};
- setLocal();
- if(account.phone||account.name||account.address||account.area||account.governorate)updateProfileSummary();else toggleProfileEdit(true);
- const gov=document.getElementById('profileGovernorate');if(gov){gov.innerHTML='<option value="">اختر المحافظة</option>'+Object.keys(governorates).map(x=>'<option value="'+esc(x)+'">'+esc(x)+'</option>').join('');}
- if(!customerSession?.access_token||!customerSession?.user_id)return;
+ // Start from a clean profile for this signed-in user; never reuse another user's cached values.
+ account={name:'',phone:'',address:'',area:'',governorate:'',account_number:''};
+ localStorage.setItem('souqna_account',JSON.stringify(account));
+ setLocal();toggleProfileEdit(true);updateProfileSummary();
+ const gov=document.getElementById('profileGovernorate');if(gov){gov.innerHTML='<option value="">اختر المحافظة</option>'+Object.keys(governorates).map(x=>'<option value="'+esc(x)+'">'+esc(x)+'</option>').join('');gov.value='';}
+ const email=document.getElementById('settingsAccountEmail');if(email)email.textContent=session?.email?'البريد الإلكتروني: '+session.email:'';
+ const number=document.getElementById('settingsAccountNumber');if(number)number.textContent='';
+ if(!session?.access_token||!userId)return;
  try{
-  if(jwtNeedsRefresh(customerSession.access_token))await refreshSouqnaSession(customerSession,'souqna_customer_session');
-  const r=await fetch(SUPABASE_URL+'/rest/v1/souqna_profiles?select=user_id,phone,account_type,governorate,area,full_name,address,account_number&user_id=eq.'+encodeURIComponent(customerSession.user_id)+'&limit=1',{headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+customerSession.access_token,Accept:'application/json'}});
+  if(jwtNeedsRefresh(session.access_token))await refreshSouqnaSession(session,'souqna_customer_session');
+  const activeSession=customerSession;
+  if(!activeSession?.user_id||activeSession.user_id!==userId)return;
+  const r=await fetch(SUPABASE_URL+'/rest/v1/souqna_profiles?select=user_id,phone,account_type,governorate,area,full_name,address,account_number&user_id=eq.'+encodeURIComponent(userId)+'&limit=1',{headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+activeSession.access_token,Accept:'application/json'}});
   const raw=await r.text();if(!r.ok)throw new Error(raw);const rows=raw?JSON.parse(raw):[];
-  if(rows[0]){
-   const p=rows[0];account={...account,name:p.full_name||account.name||'',phone:p.phone||account.phone||'',address:p.address||account.address||'',area:p.area||account.area||'',governorate:p.governorate||account.governorate||'',account_number:p.account_number||''};
-   localStorage.setItem('souqna_account',JSON.stringify(account));
-   setLocal();if(gov)gov.value=account.governorate||'';
-   const email=document.getElementById('settingsAccountEmail');if(email)email.textContent='البريد الإلكتروني: '+(customerSession.email||'');
-   const number=document.getElementById('settingsAccountNumber');if(number)number.textContent=account.account_number?'رقم حساب سوقنا: '+account.account_number:'';
-   if(account.governorate){selectedGovernorate=account.governorate;selectedArea=account.area||'';localStorage.setItem('souqna_governorate',selectedGovernorate);localStorage.setItem('souqna_area',selectedArea);const mainGov=document.getElementById('governorate');if(mainGov){mainGov.value=selectedGovernorate;fillAreas(selectedGovernorate,selectedArea);}}
-  }else{if(gov)gov.value=account.governorate||'';}
+  if(!customerSession?.user_id||customerSession.user_id!==userId)return;
+  const p=rows[0]||{};
+  account={name:p.full_name||'',phone:p.phone||'',address:p.address||'',area:p.area||'',governorate:p.governorate||'',account_number:p.account_number||''};
+  localStorage.setItem('souqna_account',JSON.stringify(account));
+  setLocal();if(gov)gov.value=account.governorate||'';
+  if(account.name||account.phone||account.address||account.area||account.governorate)updateProfileSummary();else toggleProfileEdit(true);
+  if(number)number.textContent=account.account_number?'رقم حساب سوقنا: '+account.account_number:'';
+  if(account.governorate){selectedGovernorate=account.governorate;selectedArea=account.area||'';localStorage.setItem('souqna_governorate',selectedGovernorate);localStorage.setItem('souqna_area',selectedArea);const mainGov=document.getElementById('governorate');if(mainGov){mainGov.value=selectedGovernorate;fillAreas(selectedGovernorate,selectedArea);}}
  }catch(e){console.warn('تعذر تحميل ملف الحساب',e);}
 }
 function profileGovernorateChanged(){const v=document.getElementById('profileGovernorate').value;if(v&&!governorates[v])return;}
@@ -999,7 +1008,19 @@ async function customerSignIn(){
   customerSession={access_token:data.access_token,refresh_token:data.refresh_token,email:data.user?.email||email,user_id:data.user?.id||'',account_type:'customer'};localStorage.setItem('souqna_customer_session',JSON.stringify(customerSession));setCustomerAuthMsg('تم تسجيل الدخول ✓',true);renderCustomerAccount();await loadAccount();applyAuthGate();showPage('home');
  }catch(e){setCustomerAuthMsg(e.message||'تعذر تسجيل الدخول.');}
 }
-async function customerSignOut(){if(customerSession?.access_token)await registerNativePushDevice('unregister','customer',customerSession);customerSession=null;localStorage.removeItem('souqna_customer_session');setCustomerAuthMsg('تم تسجيل الخروج.');renderCustomerAccount();applyAuthGate();showPage('account');}
+async function customerSignOut(){
+ const oldSession=customerSession;
+ try{if(oldSession?.access_token)await registerNativePushDevice('unregister','customer',oldSession);}catch(e){console.warn('تعذر إلغاء تسجيل الإشعارات',e);}
+ customerSession=null;
+ localStorage.removeItem('souqna_customer_session');
+ account={name:'',phone:'',address:'',area:'',governorate:'',account_number:''};
+ localStorage.removeItem('souqna_account');
+ ['customerName','customerPhone','customerAddress','profileArea'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+ const email=document.getElementById('settingsAccountEmail');if(email)email.textContent='';
+ const number=document.getElementById('settingsAccountNumber');if(number)number.textContent='';
+ updateProfileSummary();toggleProfileEdit(true);
+ setCustomerAuthMsg('تم تسجيل الخروج.');renderCustomerAccount();applyAuthGate();showPage('account');
+}
 let sellerSession=JSON.parse(localStorage.getItem('souqna_seller_session')||'null');
 let sellerUnlocked=!!(sellerSession?.access_token);
 // Never infer a merchant's shop from the first public shop row.
