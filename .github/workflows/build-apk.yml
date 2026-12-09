@@ -8,6 +8,7 @@ on:
       - souqna-v114-account-fix-release
       - souqna-v117-order-items-fix
       - souqna-v133-order-separation-nav
+      - souqna-fix-account-switch-order-identity
   pull_request:
     branches:
       - main
