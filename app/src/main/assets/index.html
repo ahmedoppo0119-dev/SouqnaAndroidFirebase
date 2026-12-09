@@ -1705,7 +1705,7 @@ async function updateCurrentShopImage(input){
   showToast('صورة المحل','جاري رفع الصورة الجديدة...');
   const image_url=await uploadShopImage(file);
   const shopId=currentSellerShop.id;
-  const r=await fetch(SUPABASE_URL+'/rest/v1/shops?id=eq.'+encodeURIComponent(shopId)+'&owner_id=eq.'+encodeURIComponent(souqnaUnifiedSession().user_id),{method:'PATCH',headers:sellerAuthHeaders({'Content-Type':'application/json',Prefer:'return=representation'}),body:JSON.stringify({image_url})});
+  const r=await fetch(SUPABASE_URL+'/rest/v1/shops?id=eq.'+encodeURIComponent(shopId)+'&owner_id=eq.'+encodeURIComponent(souqnaUnifiedSession().user_id),{method:'PATCH',headers:souqnaAuthHeaders({'Content-Type':'application/json',Prefer:'return=representation'}),body:JSON.stringify({image_url})});
   const raw=await r.text();if(!r.ok)throw new Error(raw);
   const rows=raw?JSON.parse(raw):[];if(!Array.isArray(rows)||!rows.length)throw new Error('لم تسمح قاعدة البيانات بتحديث صورة المحل. تحقق من صلاحية تعديل المحل لهذا الحساب.');
   Object.assign(currentSellerShop,rows[0]);souqnaOwnedShops=souqnaOwnedShops.map(s=>String(s.id)===String(shopId)?{...s,...rows[0]}:s);
