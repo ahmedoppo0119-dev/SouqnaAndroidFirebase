@@ -1,10 +1,11 @@
-name: Build Souqna APK
+name: Build Souqna Signed Release APK
 
 on:
   workflow_dispatch:
   push:
     branches:
       - main
+      - souqna-v114-account-fix-release
   pull_request:
     branches:
       - main
@@ -43,7 +44,7 @@ jobs:
           node <<'NODE'
           const fs = require('fs');
           const html = fs.readFileSync('app/src/main/assets/index.html', 'utf8');
-          const scripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)];
+          const scripts = [...html.matchAll(/<script\\b[^>]*>([\\s\\S]*?)<\\/script>/gi)];
           if (!scripts.length) throw new Error('No inline JavaScript found in index.html');
           for (const [index, match] of scripts.entries()) {
             if (match[1].trim()) new Function(match[1]);
@@ -51,13 +52,42 @@ jobs:
           console.log('Validated ' + scripts.length + ' script block(s).');
           NODE
 
-      - name: Build customer APK
-        run: gradle :app:assembleDebug --no-daemon
+      - name: Restore original Android signing keystore
+        shell: bash
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          test -n "$ANDROID_KEYSTORE_BASE64" || (echo "Missing ANDROID_KEYSTORE_BASE64 secret" && exit 1)
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/souqna-release.jks"
+          test -s "$RUNNER_TEMP/souqna-release.jks"
+          echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/souqna-release.jks" >> "$GITHUB_ENV"
 
-      - name: Upload customer APK
+      - name: Build signed customer Release APK
+        env:
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          ANDROID_STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
+        run: |
+          test -n "$ANDROID_KEY_ALIAS"
+          test -n "$ANDROID_KEY_PASSWORD"
+          test -n "$ANDROID_STORE_PASSWORD"
+          gradle :app:assembleRelease --no-daemon
+
+      - name: Verify APK signature and record certificate
+        shell: bash
+        run: |
+          APK=$(find app/build/outputs/apk/release -name "*.apk" -type f | head -n 1)
+          test -n "$APK"
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$APK"
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs "$APK" > souqna-release-certificate.txt
+          cat souqna-release-certificate.txt
+
+      - name: Upload signed customer APK and certificate report
         uses: actions/upload-artifact@v4
         with:
-          name: Souqna-Customer-APK
-          path: app/build/outputs/apk/debug/*.apk
+          name: Souqna-Customer-Release-APK
+          path: |
+            app/build/outputs/apk/release/*.apk
+            souqna-release-certificate.txt
           if-no-files-found: error
           retention-days: 14
