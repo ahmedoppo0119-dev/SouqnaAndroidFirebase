@@ -1387,7 +1387,11 @@ function startDbSync(){
  if(dbSyncTimer)clearInterval(dbSyncTimer);
  dbSyncTimer=setInterval(()=>{
    if(document.hidden)return;
-   if(sellerUnlocked || customerSession?.access_token || account.phone) syncOrdersFromDB();
+   if(sellerUnlocked && !souqnaOwnedShops.length){
+     loadSellerShop().then(()=>syncOrdersFromDB()).catch(e=>console.error('تعذر تحميل محلات الحساب قبل تحديث الأوردرات',e));
+   }else if(sellerUnlocked || customerSession?.access_token || account.phone){
+     syncOrdersFromDB();
+   }
  },5000);
 }
 
@@ -2324,6 +2328,8 @@ customerSignIn=async function(){
   souqnaSyncBottomNavigation();
   const active=document.querySelector('main .page.active');
   if(!active||active.id==='accountPage')showPage('home');
+  // Load the account's owned shops first; legacy shop orders are indexed by shop_id.
+  await loadSellerShop();
   await syncOrdersFromDB();
   startDbSync();
  }
