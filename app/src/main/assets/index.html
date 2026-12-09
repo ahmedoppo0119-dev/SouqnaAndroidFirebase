@@ -727,7 +727,7 @@ function renderShopDetail(){
  renderProducts(shopProducts,'shopProducts');
 }
 function clearShop(){selectedShop=null;applyLocationFilter()}
-async function addToCart(id){const p=products.find(x=>String(x.id)===String(id));if(!p)return;const differentShop=cart.length&&cart.some(x=>String(x.shop_id)!==String(p.shop_id));if(differentShop){if(!confirm('السلة تحتوي منتجات من محل آخر. هل تريد تفريغها وإضافة هذا المنتج؟'))return;cart=[];}const old=cart.find(x=>String(x.id)===String(id));if(old){old.qty++;if(!old.image_url&&p.image_url)old.image_url=p.image_url;}else cart.push({id:p.id,name:p.name,price:Number(p.price)||0,image_url:p.image_url||'',shop_id:p.shop_id,qty:1});saveCart();showPage('cart');}
+async function addToCart(id){const p=products.find(x=>String(x.id)===String(id));if(!p)return;const sellerKey=p.shop_id?'shop:'+p.shop_id:'owner:'+(p.owner_id||'');if(!p.shop_id&&!p.owner_id){alert('هذا الإعلان لا يحتوي على بيانات صاحب الإعلان اللازمة لاستقبال الطلب.');return;}const differentSeller=cart.length&&cart.some(x=>(x.shop_id?'shop:'+x.shop_id:'owner:'+(x.owner_id||''))!==sellerKey);if(differentSeller){if(!confirm('السلة تحتوي منتجات من بائع آخر. هل تريد تفريغها وإضافة هذا المنتج؟'))return;cart=[];}const old=cart.find(x=>String(x.id)===String(id));if(old){old.qty++;if(!old.image_url&&p.image_url)old.image_url=p.image_url;}else cart.push({id:p.id,name:p.name,price:Number(p.price)||0,image_url:p.image_url||'',shop_id:p.shop_id||null,owner_id:p.owner_id||null,phone:p.phone||'',qty:1});saveCart();showPage('cart');}
 function saveCart(){localStorage.setItem('souqna_cart',JSON.stringify(cart));updateCart();}
 function updateCart(){const n=cart.reduce((a,x)=>a+x.qty,0);const b=document.getElementById('cartBadge');b.textContent=n;b.classList.toggle('hidden',n===0);renderCart();}
 function renderCart(){
@@ -904,9 +904,11 @@ async function placeOrder(){
   alert('اكتب اسم العميل ورقم الهاتف والعنوان بالتفصيل قبل تأكيد الطلب.');return;
  }
  localStorage.setItem('souqna_account',JSON.stringify(account));
- const shopId=Number(cart[0].shop_id);
- if(!Number.isSafeInteger(shopId)||shopId<=0)return alert('تعذر تحديد المحل. أعد اختيار المنتجات من صفحة المحل.');
- if(cart.some(x=>Number(x.shop_id)!==shopId))return alert('لا يمكن إرسال منتجات من أكثر من محل في طلب واحد.');
+ const shopId=cart[0].shop_id?Number(cart[0].shop_id):null;
+ const directOwner=shopId===null?String(cart[0].owner_id||''):null;
+ if(shopId!==null&&(!Number.isSafeInteger(shopId)||shopId<=0))return alert('تعذر تحديد المحل. أعد اختيار المنتجات من صفحة المحل.');
+ if(shopId!==null&&cart.some(x=>Number(x.shop_id)!==shopId))return alert('لا يمكن إرسال منتجات من أكثر من محل في طلب واحد.');
+ if(shopId===null&&(!directOwner||cart.some(x=>x.shop_id||String(x.owner_id||'')!==directOwner)))return alert('يمكن تأكيد طلب إعلانات الأفراد من بائع واحد فقط في كل مرة.');
  let token=SUPABASE_KEY;
  try{
   if(selectedPayment!=='cash_on_delivery')token=await customerPaymentToken();
@@ -1327,9 +1329,10 @@ async function deleteSellerProduct(id){
 async function setOrderStatusById(id,status){
  const local=dbOrders.find(x=>String(x.db_id||x.id)===String(id));
  const targetShopId=local?.shop_id||currentSellerShop?.id;
- if(!targetShopId){alert('لا يوجد محل مرتبط بهذا الطلب.');return;}
+ const sellerFilter=local?.seller_user_id&&sellerSession?.user_id===local.seller_user_id?'seller_user_id=eq.'+encodeURIComponent(local.seller_user_id):'shop_id=eq.'+encodeURIComponent(targetShopId||'');
+ if(!targetShopId&&!local?.seller_user_id){alert('لا يوجد محل أو صاحب إعلان مرتبط بهذا الطلب.');return;}
  try{
-   const r=await fetch(`${SUPABASE_URL}/rest/v1/orderc?id=eq.${encodeURIComponent(id)}&shop_id=eq.${encodeURIComponent(targetShopId)}`,{method:'PATCH',headers:sellerAuthHeaders({'Content-Type':'application/json',Prefer:'return=minimal'}),body:JSON.stringify({status})});
+   const r=await fetch(`${SUPABASE_URL}/rest/v1/orderc?id=eq.${encodeURIComponent(id)}&${sellerFilter}`,{method:'PATCH',headers:sellerAuthHeaders({'Content-Type':'application/json',Prefer:'return=minimal'}),body:JSON.stringify({status})});
    if(!r.ok)throw new Error(await r.text());
    if(local)local.status=status;
    localStorage.setItem('souqna_orders',JSON.stringify(orders));
@@ -1349,7 +1352,15 @@ async function syncOrdersFromDB(){
      const r=await sessionFetch(`${SUPABASE_URL}/rest/v1/orderc?select=*&customer_user_id=eq.${encodeURIComponent(customerSession.user_id)}&customer_archived_at=is.null&order=created_at.desc`,{cache:'no-store',headers:{Accept:'application/json'}});
      const b=await r.text();if(!r.ok)throw new Error(b);rows=b?JSON.parse(b):[];
    }
-   const sellerRows=(sellerUnlocked&&shopIds.length)?await fetch(`${SUPABASE_URL}/rest/v1/orderc?select=*&shop_id=in.(${shopIds.map(encodeURIComponent).join(',')})&merchant_archived_at=is.null&order=created_at.desc`,{cache:'no-store',headers:sellerAuthHeaders({Accept:'application/json'})}).then(async r=>{const b=await r.text();if(!r.ok)throw new Error(b);return b?JSON.parse(b):[]}):[];
+   let sellerRows=[];
+   if(sellerUnlocked&&sellerSession?.access_token&&sellerSession?.user_id){
+     const headers=sellerAuthHeaders({Accept:'application/json'});
+     const requests=[];
+     if(shopIds.length)requests.push(fetch(`${SUPABASE_URL}/rest/v1/orderc?select=*&shop_id=in.(${shopIds.map(encodeURIComponent).join(',')})&merchant_archived_at=is.null&order=created_at.desc`,{cache:'no-store',headers}));
+     requests.push(fetch(`${SUPABASE_URL}/rest/v1/orderc?select=*&seller_user_id=eq.${encodeURIComponent(sellerSession.user_id)}&merchant_archived_at=is.null&order=created_at.desc`,{cache:'no-store',headers}));
+     const batches=await Promise.all(requests.map(async r=>{const b=await r.text();if(!r.ok)throw new Error(b);return b?JSON.parse(b):[];}));
+     const unique=new Map();batches.flat().forEach(o=>unique.set(String(o.id),o));sellerRows=[...unique.values()].sort((a,b)=>Date.parse(b.created_at||0)-Date.parse(a.created_at||0));
+   }
    const ids=[...new Set([...rows,...sellerRows].map(x=>x.id))];
    if(ids.length){
      let items=[];
@@ -1376,7 +1387,7 @@ function startDbSync(){
  if(dbSyncTimer)clearInterval(dbSyncTimer);
  dbSyncTimer=setInterval(()=>{
    if(document.hidden)return;
-   if(sellerUnlocked || account.phone) { if(sellerUnlocked && !souqnaOwnedShops.length) loadSellerShop().then(()=>syncOrdersFromDB()); else syncOrdersFromDB(); }
+   if(sellerUnlocked || customerSession?.access_token || account.phone) syncOrdersFromDB();
  },5000);
 }
 
@@ -2313,6 +2324,8 @@ customerSignIn=async function(){
   souqnaSyncBottomNavigation();
   const active=document.querySelector('main .page.active');
   if(!active||active.id==='accountPage')showPage('home');
+  await syncOrdersFromDB();
+  startDbSync();
  }
 };
 const souqnaCustomerSignUpBeforeNavFix=customerSignUp;
