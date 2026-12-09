@@ -2098,14 +2098,21 @@ renderSellerOrders=function(){
  dbOrders=souqnaSortNewest(dbOrders);
  souqnaBaseRenderSellerOrders();
  const el=document.getElementById('sellerOrdersList');if(!el)return;
- const cards=Array.from(el.querySelectorAll('.order'));
+ // Only the direct order cards belong to this list. Nested .order elements
+ // are inner layout containers and must never receive another delete button.
+ const cards=Array.from(el.children).filter(card=>card.classList?.contains('order'));
  cards.forEach((card,index)=>{
   const order=dbOrders[index];if(!order)return;
-  card.querySelectorAll('[data-souqna-delete-order]').forEach(node=>node.remove());
+  card.querySelectorAll(':scope > [data-souqna-delete-order]').forEach(node=>node.remove());
   const btn=document.createElement('button');btn.className='add';btn.dataset.souqnaDeleteOrder='merchant';
   btn.style.cssText='background:#b3261e;width:100%;margin-top:9px';
   btn.textContent='حذف من أوردرات المحل';
-  btn.addEventListener('click',()=>{if(confirm('هل تريد حذف هذا الطلب من قائمة أوردرات المحل فقط؟ سيظل ظاهرًا للعميل.'))souqnaArchiveOrder(order.db_id||order.id,'merchant').catch(e=>showToast('تعذر الحذف',e.message));});
+  btn.addEventListener('click',()=>{
+   if(confirm('هل تريد حذف هذا الطلب من أوردرات المحل فقط؟ سيظل ظاهرًا للعميل.')){
+    btn.disabled=true;
+    souqnaArchiveOrder(order.db_id||order.id,'merchant').catch(e=>{btn.disabled=false;showToast('تعذر الحذف',e.message);});
+   }
+  });
   card.appendChild(btn);
  });
 };
