@@ -14,9 +14,8 @@ import android.webkit.JavascriptInterface;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebChromeClient;
-import android.webkit.ValueCallback;
-import android.webkit.WebView;
 import android.webkit.WebChromeClient.FileChooserParams;
+import android.webkit.ValueCallback;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.app.ActivityCompat;
