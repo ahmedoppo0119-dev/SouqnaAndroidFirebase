@@ -350,8 +350,8 @@ main{padding-top:11px!important}
 
   <section id="addAdPage" class="page">
 <button class="back" onclick="showPage('home')">← الرئيسية</button><h2>➕ أضف إعلانك</h2><p class="muted">اختار القسم المناسب، وهيظهر لك نموذج البيانات الخاص بيه.</p><div class="grid" style="margin-top:14px">
-<button class="category-tile" onclick="chooseAdCategory('used')"><span class="category-icon">♻️</span><b>مستعمل ومنتجات متنوعة</b></button><button class="category-tile" onclick="chooseAdCategory('cars')"><span class="category-icon">🚗</span><b>سيارات</b></button><button class="category-tile" onclick="chooseAdCategory('realestate')"><span class="category-icon">🏠</span><b>عقارات</b></button><button class="category-tile" onclick="chooseAdCategory('materials')"><span class="category-icon">🧱</span><b>خامات ومواد بناء</b></button><button class="category-tile" onclick="chooseAdCategory('crafts')"><span class="category-icon">🧰</span><b>صنايعي وخدمات</b></button><button class="category-tile" onclick="chooseAdCategory('couriers')"><span class="category-icon">🛵</span><b>مندوب توصيل</b></button><button class="category-tile" onclick="chooseAdCategory('electronics')"><span class="category-icon">📱</span><b>إلكترونيات</b></button><button class="category-tile" onclick="chooseAdCategory('pharmacy')"><span class="category-icon">💊</span><b>صيدلية</b></button><button class="category-tile" onclick="chooseAdCategory('supermarket')"><span class="category-icon">🧺</span><b>سوبر ماركت</b></button><button class="category-tile" onclick="chooseAdCategory('produce')"><span class="category-icon">🥬</span><b>خضار وفاكهة</b></button><button class="category-tile" onclick="chooseAdCategory('shops')"><span class="category-icon">🏪</span><b>محل / نشاط تجاري</b></button></div>
-<div class="card" style="margin-top:14px"><label style="display:flex;gap:9px;align-items:center"><input id="adPromotionOptional" type="checkbox"> أريد معرفة خيارات ترويج الإعلان المدفوع (اختياري)</label><p class="muted">النشر العادي لا يتطلب الترويج، ولن يتم خصم أي مبلغ بدون موافقتك.</p></div>
+<button class="category-tile" onclick="chooseAdCategory('used')"><span class="category-icon">♻️</span><b>مستعمل ومنتجات متنوعة</b></button><button class="category-tile" onclick="chooseAdCategory('cars')"><span class="category-icon">🚗</span><b>سيارات</b></button><button class="category-tile" onclick="chooseAdCategory('realestate')"><span class="category-icon">🏠</span><b>عقارات</b></button><button class="category-tile" onclick="chooseAdCategory('materials')"><span class="category-icon">🧱</span><b>خامات ومواد بناء</b></button><button class="category-tile" onclick="chooseAdCategory('crafts')"><span class="category-icon">🧰</span><b>صنايعي وخدمات</b></button><button class="category-tile" onclick="chooseAdCategory('couriers')"><span class="category-icon">🛵</span><b>مندوب توصيل</b></button><button class="category-tile" onclick="chooseAdCategory('electronics')"><span class="category-icon">📱</span><b>إلكترونيات</b></button><button class="category-tile" onclick="chooseAdCategory('pharmacy')"><span class="category-icon">💊</span><b>صيدلية</b></button><button class="category-tile" onclick="chooseAdCategory('clothing')"><span class="category-icon">👕</span><b>ملابس</b></button><button class="category-tile" onclick="chooseAdCategory('cosmetics')"><span class="category-icon">💄</span><b>مستحضرات تجميل</b></button><button class="category-tile" onclick="chooseAdCategory('supermarket')"><span class="category-icon">🧺</span><b>سوبر ماركت</b></button><button class="category-tile" onclick="chooseAdCategory('produce')"><span class="category-icon">🥬</span><b>خضار وفاكهة</b></button><button class="category-tile" onclick="chooseAdCategory('shops')"><span class="category-icon">🏪</span><b>محل / نشاط تجاري</b></button></div>
+<div id="standaloneProductCard" class="card" style="margin-top:14px"><h3>📦 نشر منتج بدون محل</h3><p class="muted">تقدر تنشر منتج باسم حسابك مباشرة، من غير ما تنشئ محل.</p><input id="standaloneProductCategory" type="hidden" value="عام"><div class="form"><input id="standaloneProductName" placeholder="اسم المنتج"><input id="standaloneProductPrice" type="number" min="0" step="0.01" placeholder="السعر بالجنيه"><input id="standaloneProductPhone" placeholder="رقم التواصل"><textarea id="standaloneProductDescription" rows="3" placeholder="وصف المنتج والمقاس واللون والتفاصيل"></textarea><label for="standaloneProductImage">📷 صورة المنتج</label><input id="standaloneProductImage" type="file" accept="image/*" style="display:block;width:100%;padding:10px;border:1px solid #dce8e0;border-radius:10px;background:#fff"><div id="standaloneProductImagePreview" class="muted">لم يتم اختيار صورة بعد</div><button class="checkout" onclick="publishStandaloneProduct()">نشر المنتج</button><div id="standaloneProductMsg" class="muted"></div></div></div><div class="card" style="margin-top:14px"><label style="display:flex;gap:9px;align-items:center"><input id="adPromotionOptional" type="checkbox"> أريد معرفة خيارات ترويج الإعلان المدفوع (اختياري)</label><p class="muted">النشر العادي لا يتطلب الترويج، ولن يتم خصم أي مبلغ بدون موافقتك.</p></div>
 <div class="card" style="margin-top:12px"><h3>إعلاناتي</h3><button class="add" onclick="loadMyAds()">تحديث إعلاناتي</button><div id="myAdsList" style="margin-top:10px"><div class="muted">اضغط تحديث إعلاناتي لعرض إعلاناتك المنشورة.</div></div></div></section>
   <section id="shopPage" class="page">
     <button class="back" onclick="showPage('home')">← رجوع للمحلات</button>
@@ -456,8 +456,7 @@ main{padding-top:11px!important}
       <div class="card" style="margin-bottom:12px">
         <div id="sellerShopIdentity"></div>
         <button class="add" onclick="editCurrentShop()">تعديل بيانات المحل</button>
-        <input id="shopImageEditInput" type="file" accept="image/*" onchange="updateCurrentShopImage(this)" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none">
-        <label class="add" for="shopImageEditInput" style="display:inline-flex;align-items:center;justify-content:center;background:#555;cursor:pointer">📷 تغيير صورة المحل</label>
+        <label for="shopImageEditInput">📷 اختر صورة جديدة للمحل</label><input id="shopImageEditInput" type="file" accept="image/*" capture="environment" onchange="updateCurrentShopImage(this)" style="display:block;width:100%;padding:10px;border:1px solid #dce8e0;border-radius:10px;background:#fff">
         <button class="add" style="background:#087847" onclick="registerNativePushDevice('register','merchant')">تفعيل إشعارات طلبات المحل</button>
         <button class="add" style="background:#555" onclick="openShopSetup()">إضافة محل آخر</button>
       </div>
@@ -468,7 +467,7 @@ main{padding-top:11px!important}
           <input id="sellerProductPrice" type="number" min="0" step="0.01" placeholder="السعر بالجنيه">
           <input id="sellerProductCategory" placeholder="التصنيف الفرعي أو الماركة">
           <div id="sellerProductAttributes" class="form"></div>
-          <label>صورة المنتج<input id="sellerProductImage" type="file" accept="image/*"></label>
+          <label for="sellerProductImage">📷 صورة المنتج</label><input id="sellerProductImage" type="file" accept="image/*" capture="environment" style="display:block;width:100%;padding:10px;border:1px solid #dce8e0;border-radius:10px;background:#fff">
           <textarea id="sellerProductDetails" rows="3" placeholder="التفاصيل والمواصفات والمقاس واللون أو الوحدة"></textarea>
           <button class="checkout" onclick="addSellerProduct()">إضافة المنتج</button>
         </div>
@@ -484,7 +483,7 @@ main{padding-top:11px!important}
         <label>نوع النشاط التجاري<select id="newShopType" onchange="renderShopTypeFields()"></select></label>
         <div id="newShopTypeHint" class="notice"></div>
         <label>اسم المحل<input id="newShopName" placeholder="مثال: موبايلات النور"></label>
-        <label>صورة أو شعار المحل<input id="newShopImage" type="file" accept="image/*"></label>
+        <label for="newShopImage">📷 صورة أو شعار المحل</label><input id="newShopImage" type="file" accept="image/*" style="display:block;width:100%;padding:10px;border:1px solid #dce8e0;border-radius:10px;background:#fff">
         <div id="newShopImagePreview" class="muted">اختار صورة للمحل (اختياري)</div>
         <label>رقم الهاتف<input id="newShopPhone" placeholder="رقم التواصل"></label>
         <label>الدولة<select id="newShopCountry" onchange="souqnaShopCountryChanged()"><option value="">اختر الدولة</option></select></label>
@@ -663,7 +662,7 @@ async function load(){
  try{
   let shopError=null, productError=null;
   try{ shops=await api('shops','?select=*'); }catch(e){ shopError=e; shops=[]; }
-  try{ products=await api('products','?select=id,name,price,shop_id,category,description,image_url'); }catch(e){ productError=e; products=[]; }
+  try{ products=await api('products','?select=id,name,price,shop_id,category,description,image_url,owner_id,phone,created_at'); }catch(e){ productError=e; products=[]; }
   applyLocationFilter();updateCart();
   if(shopError){
    status.textContent='تعذر تحميل المحلات من قاعدة البيانات. '+shopError.message;
@@ -1260,7 +1259,7 @@ function renderSellerOrders(){
 
 function renderSellerProducts(){const el=document.getElementById('sellerProducts');if(!el)return;const shop=currentSellerShop;const list=shop?products.filter(p=>String(p.shop_id)===String(shop.id)):[];if(!shop){el.innerHTML='<div class="empty">لا يوجد محل مربوط بحساب التاجر.</div>';return;}if(!list.length){el.innerHTML='<div class="empty">لا توجد منتجات لهذا المحل. أضف أول منتج من الأعلى.</div>';return;}el.innerHTML=list.map(p=>'<div class="card product"><div><div class="name">'+esc(p.name)+'</div><div class="price">'+money(p.price)+'</div></div><div style="display:flex;gap:7px;align-items:center;flex-wrap:wrap"><button class="add" onclick="editSellerProduct(\''+esc(p.id)+'\')">تعديل</button><button class="add" style="background:#b3261e" onclick="deleteSellerProduct(\''+esc(p.id)+'\')">حذف</button><button class="add" style="background:#555" onclick="requestAdPromotion(\'product\',\''+esc(p.id)+'\')">ترويج</button></div></div>').join('');}async function syncSellerProducts(){
  try{
-  products=await api('products','?select=id,name,price,shop_id,category,description,image_url');
+  products=await api('products','?select=id,name,price,shop_id,category,description,image_url,owner_id,phone,created_at');
   renderSellerProducts(); applyLocationFilter();
  }catch(e){
   const m=document.getElementById('sellerProductMsg'); if(m)m.textContent='تعذر تحميل المنتجات: '+e.message;
