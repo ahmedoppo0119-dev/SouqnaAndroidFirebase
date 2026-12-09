@@ -1349,6 +1349,8 @@ async function setOrderStatusById(id,status){
  }
 }
 async function syncOrdersFromDB(){
+ // Do not query either order list with a stale token left by the previously signed-in account.
+ if(customerSession?.access_token){try{await ensureActiveSession();}catch(e){console.error('Active account verification failed; order sync stopped',e);return false;}}
  const previousCustomer=dbCustomerOrders.slice();
  const previousSeller=dbOrders.slice();
  let customerRows=null,sellerRows=null;
