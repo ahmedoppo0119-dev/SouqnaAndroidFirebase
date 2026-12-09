@@ -1858,7 +1858,7 @@ async function addSellerProduct(){
 }
 function sellerLogin(){if(!souqnaUnifiedSession()?.access_token){showPage('account');showToast('تسجيل الدخول','سجّل الدخول بحساب سوقنا الموحد.');return;}loadSellerShop();}
 activeUser=function(){const u=souqnaUnifiedSession();return u?.access_token?{id:u.user_id,email:u.email,token:u.access_token}:null;};
-ensureActiveSession=async function(){const u=souqnaUnifiedSession();if(!u?.access_token)throw new Error('سجّل الدخول بحساب سوقنا أولًا.');if(jwtNeedsRefresh(u.access_token))await refreshSouqnaSession(u,'souqna_customer_session');sellerSession=customerSession;return activeUser();};
+ensureActiveSession=async function(){let u=souqnaUnifiedSession();if(!u?.access_token)throw new Error('سجّل الدخول بحساب سوقنا أولًا.');if(jwtNeedsRefresh(u.access_token))await refreshSouqnaSession(u,'souqna_customer_session');sellerSession=customerSession;u=souqnaUnifiedSession();if(!u?.access_token)throw new Error('تعذر استعادة جلسة الحساب. سجّل الدخول مرة أخرى.');return {session:u,key:'souqna_customer_session'};};
 userHeaders=function(extra={}){const u=activeUser();return {apikey:SUPABASE_KEY,Authorization:'Bearer '+(u?.token||SUPABASE_KEY),...extra};};
 sessionFetch=async function(url,options={}){const u=activeUser();if(!u?.token)throw new Error('سجّل الدخول أولًا.');if(jwtNeedsRefresh(souqnaUnifiedSession().access_token))await refreshSouqnaSession(souqnaUnifiedSession(),'souqna_customer_session');return fetch(url,{...options,headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+souqnaUnifiedSession().access_token,...(options.headers||{})}});};
 const souqnaOriginalShowPage=showPage;
