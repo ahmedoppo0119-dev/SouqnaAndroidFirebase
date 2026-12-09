@@ -1422,9 +1422,23 @@ async function refreshSouqnaSession(session, storageKey){
 function jwtNeedsRefresh(token){try{const part=token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/');const payload=JSON.parse(decodeURIComponent(escape(atob(part))));return !payload.exp||payload.exp*1000<Date.now()+60000;}catch{return true;}}
 async function ensureActiveSession(){
  let session=(typeof souqnaUnifiedSession==='function'?souqnaUnifiedSession():null)||(customerSession?.access_token?customerSession:null);
- if(!session)throw new Error('سجّل الدخول إلى حساب سوقنا العادي أولًا.');
+ if(!session?.access_token)throw new Error('سجّل الدخول إلى حساب سوقنا أولًا.');
  const key='souqna_customer_session';
  if(jwtNeedsRefresh(session.access_token))session=await refreshSouqnaSession(session,key);
+ // Verify that the JWT still belongs to the account currently shown in the app.
+ let response=await fetch(SUPABASE_URL+'/auth/v1/user',{cache:'no-store',headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+session.access_token,Accept:'application/json'}});
+ if(response.status===401){
+  session=await refreshSouqnaSession(session,key);
+  response=await fetch(SUPABASE_URL+'/auth/v1/user',{cache:'no-store',headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+session.access_token,Accept:'application/json'}});
+ }
+ const raw=await response.text();
+ if(!response.ok)throw new Error('تعذر التحقق من الحساب الحالي لدى الخادم. سجّل الخروج ثم ادخل للحساب مرة أخرى.');
+ const authUser=raw?JSON.parse(raw):{};
+ if(!authUser.id)throw new Error('لم يتم تأكيد هوية حساب العميل.');
+ if(session.user_id&&session.user_id!==authUser.id)throw new Error('جلسة الحساب لا تطابق الحساب المسجل حاليًا. سجّل الخروج ثم ادخل من جديد.');
+ session={...session,user_id:authUser.id,email:authUser.email||session.email,account_type:'unified'};
+ if(typeof souqnaSetUnifiedSession==='function')souqnaSetUnifiedSession(session);
+ else {customerSession=session;sellerSession=session;}
  return {session,key};
 }
 async function sessionFetch(url,options={}){
