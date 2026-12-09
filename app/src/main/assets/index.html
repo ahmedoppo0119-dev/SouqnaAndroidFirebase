@@ -2243,7 +2243,7 @@ document.addEventListener('DOMContentLoaded',()=>{
  });
 });
 </script>
-<script>\n/* Unified logout and strict customer/merchant order separation */
+<script>/* Unified logout and strict customer/merchant order separation */
 async function souqnaUnifiedSignOut(){
  const customer=customerSession,merchant=sellerSession;
  try{if(customer?.access_token)await registerNativePushDevice('unregister','customer',customer);}catch(e){console.warn('Customer push unregister failed',e);}
