@@ -1590,7 +1590,7 @@ customerSignOut=async function(){
  customerSession=null;sellerSession=null;sellerUnlocked=false;currentSellerShop=null;
  ['souqna_customer_session','souqna_seller_session'].forEach(k=>localStorage.removeItem(k));
  setCustomerAuthMsg('تم تسجيل الخروج.');renderCustomerAccount();renderSeller();applyAuthGate();showPage('account');
- if(u?.access_token){registerNativePushDevice('unregister','customer',u).catch(()=>{});}
+ if(u?.access_token){registerNativePushDevice('unregister','customer',u).catch(()=>{});registerNativePushDevice('unregister','merchant',u).catch(()=>{});}
 };
 sellerSignUp=async function(){showToast('حساب موحد','أنشئ حسابك مرة واحدة من صفحة حسابي، ثم ارجع إلى إدارة المحل.');showPage('account');};
 sellerSignIn=async function(){showToast('حساب موحد','استخدم نفس البريد وكلمة المرور من صفحة حسابي.');showPage('account');};
