@@ -1364,15 +1364,37 @@ async function syncOrdersFromDB(){
  }
  // Fetch shop orders and standalone-ad orders independently from customer purchases.
  if(sellerUnlocked&&sellerSession?.access_token&&sellerSession?.user_id){
-  try{
-   const headers=sellerAuthHeaders({Accept:'application/json'});
-   const requests=[];
-   if(shopIds.length)requests.push(fetch(`${SUPABASE_URL}/rest/v1/orderc?select=*&shop_id=in.(${shopIds.map(encodeURIComponent).join(',')})&merchant_archived_at=is.null&order=created_at.desc`,{cache:'no-store',headers}));
-   requests.push(fetch(`${SUPABASE_URL}/rest/v1/orderc?select=*&seller_user_id=eq.${encodeURIComponent(sellerSession.user_id)}&merchant_archived_at=is.null&order=created_at.desc`,{cache:'no-store',headers}));
-   const batches=await Promise.all(requests.map(async r=>{const b=await r.text();if(!r.ok)throw new Error(b);return b?JSON.parse(b):[];}));
-   const unique=new Map();batches.flat().forEach(o=>unique.set(String(o.id),o));
+  // Fetch each seller-owned order source independently. A failure in the shop_id
+  // query must not discard valid rows returned by seller_user_id (or vice versa).
+  const headers=sellerAuthHeaders({Accept:'application/json'});
+  const batches=[];
+  const readSellerOrders=async(label,url)=>{
+   try{
+    const r=await fetch(url,{cache:'no-store',headers});
+    const b=await r.text();
+    if(!r.ok)throw new Error('HTTP '+r.status+' '+b);
+    const rows=b?JSON.parse(b):[];
+    if(!Array.isArray(rows))throw new Error('Unexpected orders response');
+    batches.push(...rows);
+    console.info('Merchant orders source loaded',label,rows.length);
+    return true;
+   }catch(e){
+    console.error('Merchant orders source failed',label,e);
+    return false;
+   }
+  };
+  const results=[];
+  if(shopIds.length)results.push(await readSellerOrders('owned shops',
+   `${SUPABASE_URL}/rest/v1/orderc?select=*&shop_id=in.(${shopIds.map(encodeURIComponent).join(',')})&merchant_archived_at=is.null&order=created_at.desc`));
+  results.push(await readSellerOrders('seller user',
+   `${SUPABASE_URL}/rest/v1/orderc?select=*&seller_user_id=eq.${encodeURIComponent(sellerSession.user_id)}&merchant_archived_at=is.null&order=created_at.desc`));
+  if(results.some(Boolean)){
+   const unique=new Map();batches.forEach(o=>unique.set(String(o.id),o));
    sellerRows=[...unique.values()].sort((a,b)=>Date.parse(b.created_at||0)-Date.parse(a.created_at||0));
-  }catch(e){console.error('Merchant orders sync failed',e);sellerRows=null;}
+  }else{
+   sellerRows=null;
+   console.error('All merchant order sources failed; preserving the last visible seller orders.');
+  }
  }
  const rowsForItems=[...(customerRows||previousCustomer),...(sellerRows||previousSeller)];
  const ids=[...new Set(rowsForItems.map(x=>x.db_id||x.id).filter(Boolean))];
