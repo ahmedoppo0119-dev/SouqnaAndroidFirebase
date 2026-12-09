@@ -2441,17 +2441,26 @@ souqnaSyncBottomNavigation();
 <script>
 function souqnaPayoutMethodChanged(prefix){
  const bank=document.getElementById(prefix+'Method')?.value==='bank_account';
- const wrap=document.getElementById(prefix+'ProviderWrap'),label=document.getElementById(prefix+'NumberLabel');
- if(wrap)wrap.classList.toggle('hidden',bank);
- if(label&&label.firstChild)label.firstChild.textContent=bank?'رقم الحساب البنكي أو IBAN':'رقم المحفظة';
- const number=document.getElementById(prefix+'Number');if(number)number.placeholder=bank?'رقم الحساب أو IBAN':'رقم المحفظة';
+ const wrap=document.getElementById(prefix+'ProviderWrap'),label=document.getElementById(prefix+'NumberLabel'),select=document.getElementById(prefix+'Provider'),number=document.getElementById(prefix+'Number');
+ if(wrap)wrap.classList.remove('hidden');
+ if(select){
+  const current=select.value;
+  select.innerHTML=bank
+   ?'<option value="">اختر البنك</option><option value="البنك الأهلي المصري">البنك الأهلي المصري</option><option value="بنك مصر">بنك مصر</option><option value="بنك القاهرة">بنك القاهرة</option><option value="CIB">CIB</option><option value="QNB الأهلي">QNB الأهلي</option><option value="بنك الإسكندرية">بنك الإسكندرية</option><option value="بنك فيصل الإسلامي">بنك فيصل الإسلامي</option><option value="مصرف أبوظبي الإسلامي">مصرف أبوظبي الإسلامي</option><option value="بنك آخر">بنك آخر</option>'
+   :'<option value="">اختر المحفظة</option><option value="Vodafone Cash">فودافون كاش</option><option value="Orange Cash">أورنج كاش</option><option value="Etisalat Cash">اتصالات كاش</option><option value="WE Pay">WE Pay</option><option value="محفظة أخرى">محفظة أخرى</option>';
+  if([...select.options].some(o=>o.value===current))select.value=current;
+ }
+ const providerLabel=document.getElementById(prefix+'ProviderLabel');
+ if(providerLabel)providerLabel.textContent=bank?'اختر البنك':'نوع المحفظة';
+ if(label)label.textContent=bank?'رقم الحساب البنكي أو IBAN':'رقم المحفظة';
+ if(number){number.placeholder=bank?'أدخل رقم الحساب أو IBAN':'أدخل رقم المحفظة';number.inputMode='text';}
 }
 function souqnaMaskPayoutNumber(value){const v=String(value||'');return v.length>4?'••••••'+v.slice(-4):v;}
 function souqnaShowPayoutSaved(prefix,row){
  const form=document.getElementById(prefix+'Form'),summary=document.getElementById(prefix+'Saved'),msg=document.getElementById(prefix+'Msg');
  if(!form||!summary)return;
  const method=row.payout_method==='bank_account'?'حساب بنكي':'محفظة موبايل';
- const provider=row.payout_method==='bank_account'?'':'<div class="muted">نوع المحفظة: '+esc(row.wallet_provider||'')+'</div>';
+ const provider='<div class="muted">'+(row.payout_method==='bank_account'?'البنك: ':'المحفظة: ')+esc(row.wallet_provider||'')+'</div>';
  const updated=row.updated_at?new Date(row.updated_at).toLocaleString('ar-EG'):'';
  summary.innerHTML='<div class="notice" style="border:1px solid #bfe6cd;background:#effaf3"><b style="color:#087847">✓ وسيلة الاستلام محفوظة</b><div style="margin-top:8px">طريقة الاستلام: '+method+'</div><div>اسم صاحب الوسيلة: '+esc(row.account_holder_name||'')+'</div>'+provider+'<div>رقم الاستلام: <b dir="ltr">'+esc(souqnaMaskPayoutNumber(row.account_number))+'</b></div>'+(updated?'<div class="muted">آخر تحديث: '+esc(updated)+'</div>':'')+'<button class="add" type="button" onclick="souqnaEditPayoutAccount(\''+prefix+'\')">✏️ تعديل وسيلة الاستلام</button></div>';
  summary.classList.remove('hidden');form.classList.add('hidden');if(msg)msg.textContent='';
@@ -2469,8 +2478,8 @@ async function souqnaLoadPayoutAccount(prefix){
 }
 async function souqnaSavePayoutAccount(prefix){
  const u=souqnaCurrentIdentity(),msg=document.getElementById(prefix+'Msg');if(!u){if(msg)msg.textContent='سجّل الدخول أولًا.';return false;}
- const payout_method=document.getElementById(prefix+'Method')?.value||'mobile_wallet',account_holder_name=document.getElementById(prefix+'Holder')?.value.trim()||'',wallet_provider=payout_method==='mobile_wallet'?(document.getElementById(prefix+'Provider')?.value||'Vodafone Cash'):null,account_number=document.getElementById(prefix+'Number')?.value.trim()||'';
- if(account_holder_name.length<2||account_number.length<5||(payout_method==='mobile_wallet'&&!wallet_provider)){if(msg)msg.textContent='أكمل اسم صاحب الوسيلة ورقم المحفظة أو الحساب بشكل صحيح.';return false;}
+ const payout_method=document.getElementById(prefix+'Method')?.value||'mobile_wallet',account_holder_name=document.getElementById(prefix+'Holder')?.value.trim()||'',wallet_provider=document.getElementById(prefix+'Provider')?.value||'',account_number=document.getElementById(prefix+'Number')?.value.trim()||'';
+ if(account_holder_name.length<2||account_number.length<5||!wallet_provider){if(msg)msg.textContent='أكمل اسم صاحب الوسيلة ورقم المحفظة أو الحساب بشكل صحيح.';return false;}
  try{if(msg)msg.textContent='جاري حفظ بيانات الاستلام...';const r=await fetch(SUPABASE_URL+'/rest/v1/souqna_payout_accounts?on_conflict=user_id',{method:'POST',headers:souqnaAuthHeaders({'Content-Type':'application/json',Prefer:'resolution=merge-duplicates,return=representation'}),body:JSON.stringify({user_id:u.id,payout_method,account_holder_name,wallet_provider,account_number,updated_at:new Date().toISOString()})});const raw=await r.text();if(!r.ok)throw new Error(raw||'تعذر الحفظ');
  const saved=JSON.parse(raw)[0]||{payout_method,account_holder_name,wallet_provider,account_number,updated_at:new Date().toISOString()};souqnaShowPayoutSaved(prefix,saved);if(msg)msg.textContent='تم تحديث وسيلة الاستلام وحفظها بنجاح ✓';return true;
  }catch(e){if(msg)msg.textContent='فشل حفظ البيانات: '+e.message;return false;}
@@ -2494,7 +2503,7 @@ function souqnaRenderFinance(period='7'){
 async function souqnaOpenPaymentsCenter(){
  const box=document.getElementById('souqnaPayoutSettings');
  if(box&&!box.dataset.ready){
-  box.innerHTML='<div id="centerPayoutCard" class="card" style="margin-top:12px"><h3>💰 وسيلة استلام الأرباح</h3><p class="muted">بيانات الاستلام اختيارية ويمكن تعديلها في أي وقت. حفظها يحدّث بياناتك المسجلة، أما التحويل الفعلي فيتطلب تفعيل بوابة صرف معتمدة.</p><div id="centerPayoutSaved" class="hidden"></div><div id="centerPayoutForm"><label>طريقة الاستلام<select id="centerPayoutMethod" onchange="souqnaPayoutMethodChanged(\'centerPayout\')"><option value="mobile_wallet">محفظة موبايل</option><option value="bank_account">حساب بنكي</option></select></label><label>اسم صاحب الوسيلة<input id="centerPayoutHolder" autocomplete="name"></label><label id="centerPayoutProviderWrap">نوع المحفظة<select id="centerPayoutProvider"><option value="Vodafone Cash">فودافون كاش</option><option value="Orange Cash">أورنج كاش</option><option value="Etisalat Cash">اتصالات كاش</option><option value="WE Pay">WE Pay</option><option value="Other">محفظة أخرى</option></select></label><label id="centerPayoutNumberLabel">رقم المحفظة<input id="centerPayoutNumber" inputmode="numeric"></label><button id="centerPayoutSaveButton" class="checkout" onclick="souqnaSavePayoutAccount(\'centerPayout\')">حفظ بيانات الاستلام</button><div id="centerPayoutMsg" class="muted"></div></div></div>'
+  box.innerHTML='<div id="centerPayoutCard" class="card" style="margin-top:12px"><h3>💰 وسيلة استلام الأرباح</h3><p class="muted">بيانات الاستلام اختيارية ويمكن تعديلها في أي وقت. حفظها يحدّث بياناتك المسجلة، أما التحويل الفعلي فيتطلب تفعيل بوابة صرف معتمدة.</p><div id="centerPayoutSaved" class="hidden"></div><div id="centerPayoutForm"><label>طريقة الاستلام<select id="centerPayoutMethod" onchange="souqnaPayoutMethodChanged(\'centerPayout\')"><option value="mobile_wallet">محفظة موبايل</option><option value="bank_account">حساب بنكي</option></select></label><label>اسم صاحب الوسيلة<input id="centerPayoutHolder" autocomplete="name"></label><label id="centerPayoutProviderWrap"><span id="centerPayoutProviderLabel">نوع المحفظة</span><select id="centerPayoutProvider"><option value="">اختر المحفظة</option><option value="Vodafone Cash">فودافون كاش</option><option value="Orange Cash">أورنج كاش</option><option value="Etisalat Cash">اتصالات كاش</option><option value="WE Pay">WE Pay</option><option value="محفظة أخرى">محفظة أخرى</option></select></label><label id="centerPayoutNumberLabel">رقم المحفظة</label><input id="centerPayoutNumber" inputmode="numeric" placeholder="أدخل رقم المحفظة"><button id="centerPayoutSaveButton" class="checkout" onclick="souqnaSavePayoutAccount(\'centerPayout\')">حفظ بيانات الاستلام</button><div id="centerPayoutMsg" class="muted"></div></div></div>'
   box.dataset.ready='1';
  }
  const u=souqnaUnifiedSession();
