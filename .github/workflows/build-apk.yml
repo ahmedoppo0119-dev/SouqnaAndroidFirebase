@@ -103,3 +103,5 @@ jobs:
             souqna-release-certificate.txt
           if-no-files-found: error
           retention-days: 14
+
+# Rebuild after bottom navigation visibility fix.
