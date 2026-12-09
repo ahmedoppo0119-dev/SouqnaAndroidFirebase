@@ -2260,6 +2260,49 @@ async function souqnaUnifiedSignOut(){
 customerSignOut=souqnaUnifiedSignOut;
 sellerSignOut=souqnaUnifiedSignOut;
 
+
+/* Restore the bottom navigation after a successful unified-account login. */
+function souqnaSyncBottomNavigation(){
+ const signedIn=!!souqnaUnifiedSession()?.access_token;
+ const footer=document.querySelector('footer');
+ if(signedIn){
+  document.body.classList.remove('auth-locked');
+  if(footer){
+   footer.style.removeProperty('display');
+   footer.style.removeProperty('visibility');
+   footer.style.removeProperty('opacity');
+  }
+  document.body.style.removeProperty('padding-bottom');
+  return true;
+ }
+ document.body.classList.add('auth-locked');
+ if(footer){
+  footer.style.setProperty('display','none','important');
+  footer.style.setProperty('visibility','hidden','important');
+ }
+ return false;
+}
+const souqnaApplyAuthGateBeforeNavFix=applyAuthGate;
+applyAuthGate=function(){
+ const allowed=souqnaApplyAuthGateBeforeNavFix();
+ souqnaSyncBottomNavigation();
+ return allowed;
+};
+const souqnaCustomerSignInBeforeNavFix=customerSignIn;
+customerSignIn=async function(){
+ await souqnaCustomerSignInBeforeNavFix();
+ if(souqnaUnifiedSession()?.access_token){
+  souqnaSyncBottomNavigation();
+  const active=document.querySelector('main .page.active');
+  if(!active||active.id==='accountPage')showPage('home');
+ }
+};
+const souqnaCustomerSignUpBeforeNavFix=customerSignUp;
+customerSignUp=async function(){
+ await souqnaCustomerSignUpBeforeNavFix();
+ if(souqnaUnifiedSession()?.access_token)souqnaSyncBottomNavigation();
+};
+
 </script>
 </body>
 </html>
