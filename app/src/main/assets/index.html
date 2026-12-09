@@ -144,6 +144,10 @@ html[dir="ltr"] body{text-align:left}html[dir="ltr"] .category-tile,html[dir="lt
 .souqna-header .search input{padding:10px 13px;font-size:14px}
 .souqna-header .search button{min-width:48px;padding:0 15px;font-size:24px}
 #status{display:none!important}
+#centerPayoutForm{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;width:100%;text-align:right}
+#centerPayoutForm label{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;width:100%;min-width:0;box-sizing:border-box;text-align:right;align-items:stretch}
+#centerPayoutForm input,#centerPayoutForm select{display:block;width:100%;min-width:0;max-width:100%;box-sizing:border-box;margin:0;padding:12px;border:1px solid #dce8e0;border-radius:10px;background:#fff;font:inherit;text-align:right}
+footer button{flex:1 1 0;min-width:0;padding:0 2px}
 #settingsPage{display:none}
 #settingsPage.active{display:block}
 #settingsPage>.card,#settingsPage>.settings-group{margin:0!important;padding:15px 0!important;background:transparent!important;border:0!important;border-bottom:1px solid #dfe9e2!important;border-radius:0!important;box-shadow:none!important}
@@ -285,7 +289,7 @@ main{padding-top:11px!important}
   <div class="topbar">
     <button class="top-icon" aria-label="البحث" onclick="document.getElementById('search').focus()">⌕</button>
     <div class="brand-wrap"><div class="logo">سوقنا <span>🛍️</span></div><div class="tag">كل احتياجاتك في مكان واحد</div></div>
-    <button class="top-icon" aria-label="الإعدادات" title="الإعدادات" onclick="showPage('settings')">⚙️</button>
+
   </div>
   <div class="location">
     <select id="countrySelect" onchange="souqnaCountryChanged()"><option value="">اختر الدولة</option></select>
@@ -561,6 +565,7 @@ main{padding-top:11px!important}
  <button id="navOrders" onclick="showPage('orders')"><span class="ico">📦</span>طلباتي</button>
  <button id="navSeller" onclick="showPage('seller')"><span class="ico">🏪</span>إدارة المحل</button>
  <button id="navSellerOrders" onclick="showPage('sellerOrders')"><span class="ico">📥<span id="sellerOrdersBadge" class="badge hidden">0</span></span>أوردرات</button>
+ <button id="navSettings" onclick="showPage('settings')"><span class="ico">⚙️</span>الإعدادات</button>
 </footer>
 
 <script>
@@ -2503,7 +2508,7 @@ function souqnaRenderFinance(period='7'){
 async function souqnaOpenPaymentsCenter(){
  const box=document.getElementById('souqnaPayoutSettings');
  if(box&&!box.dataset.ready){
-  box.innerHTML='<div id="centerPayoutCard" class="card" style="margin-top:12px"><h3>💰 وسيلة استلام الأرباح</h3><p class="muted">بيانات الاستلام اختيارية ويمكن تعديلها في أي وقت. حفظها يحدّث بياناتك المسجلة، أما التحويل الفعلي فيتطلب تفعيل بوابة صرف معتمدة.</p><div id="centerPayoutSaved" class="hidden"></div><div id="centerPayoutForm"><label>طريقة الاستلام<select id="centerPayoutMethod" onchange="souqnaPayoutMethodChanged(\'centerPayout\')"><option value="mobile_wallet">محفظة موبايل</option><option value="bank_account">حساب بنكي</option></select></label><label>اسم صاحب الوسيلة<input id="centerPayoutHolder" autocomplete="name"></label><label id="centerPayoutProviderWrap"><span id="centerPayoutProviderLabel">نوع المحفظة</span><select id="centerPayoutProvider"><option value="">اختر المحفظة</option><option value="Vodafone Cash">فودافون كاش</option><option value="Orange Cash">أورنج كاش</option><option value="Etisalat Cash">اتصالات كاش</option><option value="WE Pay">WE Pay</option><option value="محفظة أخرى">محفظة أخرى</option></select></label><label id="centerPayoutNumberLabel">رقم المحفظة</label><input id="centerPayoutNumber" inputmode="numeric" placeholder="أدخل رقم المحفظة"><button id="centerPayoutSaveButton" class="checkout" onclick="souqnaSavePayoutAccount(\'centerPayout\')">حفظ بيانات الاستلام</button><div id="centerPayoutMsg" class="muted"></div></div></div>'
+  box.innerHTML='<div id="centerPayoutCard" class="card" style="margin-top:12px"><h3>💰 وسيلة استلام الأرباح</h3><p class="muted">بيانات الاستلام اختيارية ويمكن تعديلها في أي وقت. حفظها يحدّث بياناتك المسجلة، أما التحويل الفعلي فيتطلب تفعيل بوابة صرف معتمدة.</p><div id="centerPayoutSaved" class="hidden"></div><div id="centerPayoutForm"><label>طريقة الاستلام<select id="centerPayoutMethod" onchange="souqnaPayoutMethodChanged(\'centerPayout\')"><option value="mobile_wallet">محفظة موبايل</option><option value="bank_account">حساب بنكي</option></select></label><label>اسم صاحب الوسيلة<input id="centerPayoutHolder" autocomplete="name"></label><label id="centerPayoutProviderWrap"><span id="centerPayoutProviderLabel">نوع المحفظة</span><select id="centerPayoutProvider"><option value="">اختر المحفظة</option><option value="Vodafone Cash">فودافون كاش</option><option value="Orange Cash">أورنج كاش</option><option value="Etisalat Cash">اتصالات كاش</option><option value="WE Pay">WE Pay</option><option value="محفظة أخرى">محفظة أخرى</option></select></label><label id="centerPayoutNumberLabel">رقم المحفظة<input id="centerPayoutNumber" inputmode="numeric" placeholder="أدخل رقم المحفظة"></label><button id="centerPayoutSaveButton" class="checkout" onclick="souqnaSavePayoutAccount(\'centerPayout\')">حفظ بيانات الاستلام</button><div id="centerPayoutMsg" class="muted"></div></div></div>'
   box.dataset.ready='1';
  }
  const u=souqnaUnifiedSession();
