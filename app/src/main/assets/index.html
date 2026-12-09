@@ -2349,17 +2349,23 @@ function souqnaSyncBottomNavigation(){
  if(signedIn){
   document.body.classList.remove('auth-locked');
   if(footer){
-   footer.style.removeProperty('display');
-   footer.style.removeProperty('visibility');
-   footer.style.removeProperty('opacity');
+   footer.style.setProperty('display','flex','important');
+   footer.style.setProperty('visibility','visible','important');
+   footer.style.setProperty('opacity','1','important');
+   footer.style.setProperty('position','fixed','important');
+   footer.style.setProperty('left','0','important');
+   footer.style.setProperty('right','0','important');
+   footer.style.setProperty('bottom','0','important');
+   footer.style.setProperty('z-index','99999','important');
   }
-  document.body.style.removeProperty('padding-bottom');
+  document.body.style.setProperty('padding-bottom','calc(92px + env(safe-area-inset-bottom))','important');
   return true;
  }
  document.body.classList.add('auth-locked');
  if(footer){
   footer.style.setProperty('display','none','important');
   footer.style.setProperty('visibility','hidden','important');
+  footer.style.setProperty('opacity','0','important');
  }
  return false;
 }
@@ -2388,6 +2394,9 @@ customerSignUp=async function(){
  await souqnaCustomerSignUpBeforeNavFix();
  if(souqnaUnifiedSession()?.access_token)souqnaSyncBottomNavigation();
 };
+
+/* Restore navigation visibility after the saved session is loaded at startup. */
+souqnaSyncBottomNavigation();
 
 </script>
 </body>
