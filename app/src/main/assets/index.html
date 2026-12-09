@@ -899,9 +899,12 @@ async function placeOrder(){
  const shopId=Number(cart[0].shop_id);
  if(!Number.isSafeInteger(shopId)||shopId<=0)return alert('تعذر تحديد المحل. أعد اختيار المنتجات من صفحة المحل.');
  if(cart.some(x=>Number(x.shop_id)!==shopId))return alert('لا يمكن إرسال منتجات من أكثر من محل في طلب واحد.');
- let token=SUPABASE_KEY;
+ let token='';
  try{
-  if(selectedPayment!=='cash_on_delivery')token=await customerPaymentToken();
+  if(!customerSession?.access_token||!customerSession?.user_id)throw new Error('لتأكيد الطلب وإمكانية إلغائه قبل تجهيز المحل، سجّل الدخول إلى حسابك أولًا.');
+  if(jwtNeedsRefresh(customerSession.access_token))await refreshSouqnaSession(customerSession,'souqna_customer_session');
+  token=customerSession.access_token;
+  if(selectedPayment!=='cash_on_delivery'&&!customerSession?.email)throw new Error('حساب العميل لا يحتوي على بريد إلكتروني. سجّل الدخول بالبريد ثم أعد المحاولة.');
  }catch(e){
   showPage('account');alert(e.message);return;
  }
@@ -1341,7 +1344,7 @@ async function syncOrdersFromDB(){
      const r=await sessionFetch(`${SUPABASE_URL}/rest/v1/orderc?select=*&customer_user_id=eq.${encodeURIComponent(customerSession.user_id)}&customer_archived_at=is.null&order=created_at.desc`,{cache:'no-store',headers:{Accept:'application/json'}});
      const b=await r.text();if(!r.ok)throw new Error(b);rows=b?JSON.parse(b):[];
    }
-   const sellerRows=(sellerUnlocked&&shopIds.length)?await fetch(`${SUPABASE_URL}/rest/v1/orderc?select=*&shop_id=in.(${shopIds.map(encodeURIComponent).join(',')})&merchant_archived_at=is.null&order=created_at.desc`,{cache:'no-store',headers:sellerAuthHeaders({Accept:'application/json'})}).then(async r=>{const b=await r.text();if(!r.ok)throw new Error(b);return b?JSON.parse(b):[]}):[];
+   const sellerRows=(sellerUnlocked&&shopIds.length)?await fetch(`${SUPABASE_URL}/rest/v1/orderc?select=*&shop_id=in.(${shopIds.map(encodeURIComponent).join(',')})&merchant_archived_at=is.null&status=neq.%D9%85%D9%84%D8%BA%D9%8A&order=created_at.desc`,{cache:'no-store',headers:sellerAuthHeaders({Accept:'application/json'})}).then(async r=>{const b=await r.text();if(!r.ok)throw new Error(b);return b?JSON.parse(b):[]}):[];
    const ids=[...new Set([...rows,...sellerRows].map(x=>x.id))];
    if(ids.length){
      let items=[];
@@ -2091,23 +2094,35 @@ renderOrders=function(){
   const id=String(o.db_id||o.id||''),paymentLine=o.payment_method?'<div class="muted" style="margin-top:8px">وسيلة الدفع: '+esc(o.payment_method==='cash_on_delivery'?'الدفع عند الاستلام':o.payment_method==='wallet'?'محفظة إلكترونية':'بطاقة بنكية')+' — '+esc(paymentStatusText(o.payment_status))+'</div>':'';
   let actions='';
   if(o.payment_reference&&o.payment_status==='pending')actions='<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:9px"><button class="add" onclick="checkSouqnaPayment(\''+esc(o.payment_reference)+'\')">تحقق من حالة الدفع</button>'+(o.session_url?'<button class="add" style="background:#555" onclick="resumeSouqnaPayment(\''+esc(o.payment_reference)+'\')">استكمال الدفع</button>':'')+'</div>';
-  return '<div class="order"><div><b>طلب #'+esc(o.display_id||id)+'</b> <span class="pill">'+esc(o.status||'جديد')+'</span></div><div class="muted">'+esc(o.date||o.created_at||'')+'</div>'+statusSteps(o.status||'جديد')+paymentLine+'<div style="margin-top:7px">'+renderOrderItems(o.items)+'<div class="price" style="margin-top:7px">'+money(o.total_amount??o.total)+'</div>'+actions+'</div><button class="add" style="background:#b3261e;width:100%;margin-top:9px" onclick="if(confirm(\'هل تريد حذف هذا الطلب من قائمة طلباتي فقط؟\'))souqnaArchiveOrder(\''+esc(id)+'\',\'customer\').catch(e=>showToast(\'تعذر الحذف\',e.message))">حذف من طلباتي</button></div>';
+  return '<div class="order"><div><b>طلب #'+esc(o.display_id||id)+'</b> <span class="pill">'+esc(o.status||'جديد')+'</span></div><div class="muted">'+esc(o.date||o.created_at||'')+'</div>'+statusSteps(o.status||'جديد')+paymentLine+'<div style="margin-top:7px">'+renderOrderItems(o.items)+'<div class="price" style="margin-top:7px">'+money(o.total_amount??o.total)+'</div>'+actions+'</div>'+(o.status==='جديد'?'<button class="add" style="background:#b3261e;width:100%;margin-top:9px" onclick="if(confirm(&quot;هل تريد إلغاء هذا الطلب قبل أن يبدأ المحل في تجهيزه؟&quot;))souqnaArchiveOrder(&quot;'+esc(id)+'&quot;,&quot;customer&quot;).catch(e=>showToast(&quot;تعذر إلغاء الطلب&quot;,e.message))">إلغاء الطلب</button>':'<div class="muted" style="margin-top:9px;text-align:center">لا يمكن إلغاء الطلب بعد بدء المحل في تجهيزه.</div>')+'</div>';
  }).join('');
 };
 renderSellerOrders=function(){
  dbOrders=souqnaSortNewest(dbOrders);
- souqnaBaseRenderSellerOrders();
- const el=document.getElementById('sellerOrdersList');if(!el)return;
- const cards=Array.from(el.querySelectorAll('.order'));
- cards.forEach((card,index)=>{
-  const order=dbOrders[index];if(!order)return;
-  card.querySelectorAll('[data-souqna-delete-order]').forEach(node=>node.remove());
-  const btn=document.createElement('button');btn.className='add';btn.dataset.souqnaDeleteOrder='merchant';
-  btn.style.cssText='background:#b3261e;width:100%;margin-top:9px';
-  btn.textContent='حذف من أوردرات المحل';
-  btn.addEventListener('click',()=>{if(confirm('هل تريد حذف هذا الطلب من قائمة أوردرات المحل فقط؟ سيظل ظاهرًا للعميل.'))souqnaArchiveOrder(order.db_id||order.id,'merchant').catch(e=>showToast('تعذر الحذف',e.message));});
-  card.appendChild(btn);
- });
+ const el=document.getElementById('sellerOrdersList');
+ const list=dbOrders;
+ const badge=document.getElementById('sellerOrdersBadge'),count=document.getElementById('sellerOrdersCount');
+ const fresh=list.filter(o=>(o.status||'جديد')==='جديد').length;
+ if(badge){badge.textContent=fresh>99?'99+':String(fresh);badge.classList.toggle('hidden',fresh===0);}
+ if(count)count.textContent=fresh+' طلب جديد';
+ const preview=document.getElementById('sellerOrdersPreview');
+ if(preview)preview.innerHTML=list.length?'<div class="notice">لديك '+list.length+' أوردر. الطلبات الجديدة: '+fresh+'</div>':'<div class="empty">لا توجد طلبات حتى الآن</div>';
+ if(!el)return;
+ el.classList.add('seller-order-list');
+ if(!list.length){el.innerHTML='<div class="empty">لا توجد طلبات واردة للمحل حتى الآن</div>';return;}
+ el.innerHTML=list.map(o=>{
+  const c=o.customer||{name:o.customer_name,phone:o.customer_phone,address:o.customer_address};
+  const current=o.status||'جديد',oid=String(o.db_id||o.id||'');
+  const method=o.payment_method||'cash_on_delivery';
+  const methodLabel=method==='cash_on_delivery'?'الدفع عند الاستلام':method==='wallet'?'المحفظة الإلكترونية':'البطاقة البنكية';
+  const payment=o.payment_status||'unpaid';
+  const paymentLabel=payment==='paid'?'مدفوع ✓':payment==='pending'?'بانتظار تأكيد الدفع':payment==='failed'?'فشل الدفع':'غير مدفوع';
+  const paymentBlocked=method!=='cash_on_delivery'&&payment!=='paid',blocked=paymentBlocked||payment==='failed';
+  const warning=paymentBlocked?'<div class="notice" style="margin-top:8px">لا تسلّم الطلب قبل تأكيد الدفع من Kashier</div>':'';
+  const itemList=renderOrderItems(o.items),amount=money(o.total_amount??o.total);
+  const deleteButton='<button class="add" data-souqna-delete-order="merchant" style="width:100%;margin-top:9px;background:#b3261e" onclick="if(confirm(&quot;هل تريد حذف هذا الطلب من أوردرات المحل فقط؟ سيظل ظاهرًا للعميل.&quot;))souqnaArchiveOrder(&quot;'+esc(oid)+'&quot;,&quot;merchant&quot;).catch(e=>showToast(&quot;تعذر الحذف&quot;,e.message))">حذف من أوردرات المحل</button>';
+  return '<div class="order" data-order-id="'+esc(oid)+'"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b>طلب #'+esc(o.display_id||o.id)+'</b><span class="pill">'+esc(current)+'</span></div><div class="muted">'+esc(o.date||o.created_at||'')+'</div><div class="muted" style="margin-top:5px">💳 الدفع: '+esc(methodLabel)+' — الحالة: '+esc(paymentLabel)+'</div>'+warning+statusSteps(current)+'<div style="margin-top:8px">👤 '+esc(c.name||'العميل')+'<br>📞 '+esc(c.phone||'')+'<br>📍 '+esc(c.address||'')+'</div><div style="margin-top:8px">'+itemList+'<div class="price" style="margin-top:8px">'+amount+'</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:9px"><button class="add" '+(blocked||current==='جاري التجهيز'?'disabled':'')+' onclick="setOrderStatusById(&quot;'+esc(oid)+'&quot;,&quot;جاري التجهيز&quot;)">قبول الطلب</button><button class="add" style="background:#777" '+(blocked||current==='خرج للتوصيل'?'disabled':'')+' onclick="setOrderStatusById(&quot;'+esc(oid)+'&quot;,&quot;خرج للتوصيل&quot;)">خرج للتوصيل</button></div><button class="add" style="width:100%;margin-top:7px;background:#555" '+(blocked||current==='تم التسليم'?'disabled':'')+' onclick="setOrderStatusById(&quot;'+esc(oid)+'&quot;,&quot;تم التسليم&quot;)">تم التسليم</button>'+deleteButton+'</div></div>';
+ }).join('');
 };
 chooseAdCategory=function(kind){
  if(kind==='clothing'||kind==='cosmetics'){
