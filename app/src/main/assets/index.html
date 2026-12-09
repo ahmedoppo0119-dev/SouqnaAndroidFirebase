@@ -441,7 +441,9 @@ main{padding-top:11px!important}
       <div id="sellerShopSwitcher" class="card" style="margin-bottom:12px"></div>
       <div class="card" style="margin-bottom:12px">
         <div id="sellerShopIdentity"></div>
-        <button class="add" onclick="editCurrentShop()">تعديل بيانات وصورة المحل</button>
+        <button class="add" onclick="editCurrentShop()">تعديل بيانات المحل</button>
+        <input id="shopImageEditInput" type="file" accept="image/*" hidden onchange="updateCurrentShopImage(this)">
+        <button class="add" style="background:#555" onclick="document.getElementById('shopImageEditInput').click()">تغيير صورة المحل</button>
         <button class="add" style="background:#555" onclick="openShopSetup()">إضافة محل آخر</button>
       </div>
       <div class="card" style="margin-bottom:12px">
@@ -1653,14 +1655,27 @@ function renderShopTypeFields(){
  const box=document.getElementById('sellerProductAttributes');
  if(box)box.innerHTML=(specs[type]||specs.other).map((x,i)=>'<label>'+x[0]+'<input data-shop-spec="'+i+'" placeholder="'+x[1]+'"></label>').join('');
 }
-async function uploadShopImage(){
- const file=document.getElementById('newShopImage')?.files?.[0];if(!file)return null;
+async function uploadShopImage(fileOverride=null){
+ const file=fileOverride||document.getElementById('newShopImage')?.files?.[0];if(!file)return null;
  const u=souqnaUnifiedSession();if(!u?.access_token)throw new Error('سجّل الدخول أولًا.');
  if(!file.type.startsWith('image/')||file.size>5*1024*1024)throw new Error('اختار صورة أقل من 5 ميجابايت.');
  const path=u.user_id+'/shops/'+Date.now()+'_'+file.name.replace(/[^a-zA-Z0-9._-]/g,'_');
  const r=await fetch(SUPABASE_URL+'/storage/v1/object/souqna-listing-images/'+path,{method:'POST',headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+u.access_token,'Content-Type':file.type,'x-upsert':'true'},body:file});
  if(!r.ok)throw new Error('تعذر رفع صورة المحل: '+await r.text());
  return SUPABASE_URL+'/storage/v1/object/public/souqna-listing-images/'+path;
+}
+async function updateCurrentShopImage(input){
+ const file=input?.files?.[0];if(!file)return;
+ if(!currentSellerShop?.id){showToast('صورة المحل','اختار المحل أولًا.');input.value='';return;}
+ try{
+  showToast('صورة المحل','جاري رفع الصورة الجديدة...');
+  const image_url=await uploadShopImage(file);
+  const r=await fetch(SUPABASE_URL+'/rest/v1/shops?id=eq.'+encodeURIComponent(currentSellerShop.id),{method:'PATCH',headers:sellerAuthHeaders({'Content-Type':'application/json',Prefer:'return=representation'}),body:JSON.stringify({image_url})});
+  const raw=await r.text();if(!r.ok)throw new Error(raw);
+  const rows=raw?JSON.parse(raw):[];if(Array.isArray(rows)&&rows[0])Object.assign(currentSellerShop,rows[0]);else currentSellerShop.image_url=image_url;
+  renderSeller();showToast('صورة المحل','تم تحديث صورة المحل بنجاح ✓');
+ }catch(e){showToast('صورة المحل','تعذر تحديث الصورة: '+(e.message||'خطأ غير معروف'));}
+ finally{input.value='';}
 }
 async function loadSellerShop(){
  const u=souqnaUnifiedSession(),preferredShopId=currentSellerShop?.id||null;
