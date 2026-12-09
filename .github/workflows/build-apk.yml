@@ -44,12 +44,23 @@ jobs:
           node <<'NODE'
           const fs = require('fs');
           const html = fs.readFileSync('app/src/main/assets/index.html', 'utf8');
-          const scripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)];
-          if (!scripts.length) throw new Error('No inline JavaScript found in index.html');
-          for (const [index, match] of scripts.entries()) {
-            if (match[1].trim()) new Function(match[1]);
+          const lower = html.toLowerCase();
+          let cursor = 0;
+          let count = 0;
+          while (true) {
+            const start = lower.indexOf('<script', cursor);
+            if (start < 0) break;
+            const openEnd = lower.indexOf('>', start);
+            if (openEnd < 0) throw new Error('Unclosed script tag');
+            const close = lower.indexOf('</script>', openEnd + 1);
+            if (close < 0) throw new Error('Missing closing script tag');
+            const code = html.slice(openEnd + 1, close).trim();
+            if (code) new Function(code);
+            count++;
+            cursor = close + 9;
           }
-          console.log('Validated ' + scripts.length + ' script block(s).');
+          if (!count) throw new Error('No script tags found in index.html');
+          console.log('Validated ' + count + ' script block(s).');
           NODE
 
       - name: Restore original Android signing keystore
