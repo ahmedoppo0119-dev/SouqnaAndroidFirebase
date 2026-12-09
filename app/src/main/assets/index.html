@@ -1338,10 +1338,10 @@ async function syncOrdersFromDB(){
    const shopId=currentSellerShop?.id;
    let rows=[];
    if(customerSession?.access_token&&customerSession?.user_id){
-     const r=await sessionFetch(`${SUPABASE_URL}/rest/v1/orderc?select=*&customer_user_id=eq.${encodeURIComponent(customerSession.user_id)}&order=created_at.desc`,{cache:'no-store',headers:{Accept:'application/json'}});
+     const r=await sessionFetch(`${SUPABASE_URL}/rest/v1/orderc?select=*&customer_user_id=eq.${encodeURIComponent(customerSession.user_id)}&customer_archived_at=is.null&order=created_at.desc`,{cache:'no-store',headers:{Accept:'application/json'}});
      const b=await r.text();if(!r.ok)throw new Error(b);rows=b?JSON.parse(b):[];
    }
-   const sellerRows=(sellerUnlocked&&shopIds.length)?await fetch(`${SUPABASE_URL}/rest/v1/orderc?select=*&shop_id=in.(${shopIds.map(encodeURIComponent).join(',')})&order=created_at.desc`,{cache:'no-store',headers:sellerAuthHeaders({Accept:'application/json'})}).then(async r=>{const b=await r.text();if(!r.ok)throw new Error(b);return b?JSON.parse(b):[]}):[];
+   const sellerRows=(sellerUnlocked&&shopIds.length)?await fetch(`${SUPABASE_URL}/rest/v1/orderc?select=*&shop_id=in.(${shopIds.map(encodeURIComponent).join(',')})&merchant_archived_at=is.null&order=created_at.desc`,{cache:'no-store',headers:sellerAuthHeaders({Accept:'application/json'})}).then(async r=>{const b=await r.text();if(!r.ok)throw new Error(b);return b?JSON.parse(b):[]}):[];
    const ids=[...new Set([...rows,...sellerRows].map(x=>x.id))];
    if(ids.length){
      let items=[];
@@ -2122,6 +2122,20 @@ async function souqnaUploadProductImage(file,folder='products'){
  const r=await fetch(SUPABASE_URL+'/storage/v1/object/souqna-listing-images/'+path,{method:'POST',headers:souqnaAuthHeaders({'Content-Type':file.type,'x-upsert':'true'}),body:file});
  if(!r.ok)throw new Error('تعذر رفع الصورة: '+await r.text());
  return SUPABASE_URL+'/storage/v1/object/public/souqna-listing-images/'+path;
+}
+async function updateCurrentShopImage(input){
+ const file=input?.files?.[0],u=souqnaCurrentIdentity();if(!file)return;
+ if(!u||!currentSellerShop?.id){showToast('صورة المحل','سجّل الدخول واختار المحل أولًا.');input.value='';return;}
+ try{
+  showToast('صورة المحل','جاري رفع الصورة...');
+  const image_url=await souqnaUploadProductImage(file,'shops');
+  const r=await fetch(SUPABASE_URL+'/rest/v1/shops?id=eq.'+encodeURIComponent(currentSellerShop.id)+'&owner_id=eq.'+encodeURIComponent(u.id),{method:'PATCH',headers:souqnaAuthHeaders({'Content-Type':'application/json',Prefer:'return=representation'}),body:JSON.stringify({image_url})});
+  const raw=await r.text();if(!r.ok)throw new Error(raw);
+  const rows=raw?JSON.parse(raw):[];if(!rows.length)throw new Error('لم يتم تحديث صورة المحل. تحقق من صلاحية المحل.');
+  Object.assign(currentSellerShop,rows[0]);souqnaOwnedShops=souqnaOwnedShops.map(x=>String(x.id)===String(currentSellerShop.id)?{...x,...rows[0]}:x);
+  renderSeller();showToast('صورة المحل','تم تحديث صورة المحل بنجاح ✓');
+ }catch(e){showToast('تعذر تحديث الصورة',e.message||'حاول مرة أخرى.');}
+ finally{input.value='';}
 }
 async function publishStandaloneProduct(){
  const msg=document.getElementById('standaloneProductMsg'),u=souqnaCurrentIdentity();
