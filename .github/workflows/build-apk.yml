@@ -6,6 +6,7 @@ on:
     branches:
       - main
       - souqna-v114-account-fix-release
+      - souqna-v117-order-items-fix
   pull_request:
     branches:
       - main
