@@ -1385,6 +1385,8 @@ async function syncOrdersFromDB(){
  else dbCustomerOrders=previousCustomer;
  if(sellerRows!==null)dbOrders=sellerRows.map(mapOrder);
  else dbOrders=previousSeller;
+ const activeIdentity=typeof souqnaUnifiedSession==='function'?souqnaUnifiedSession():null;
+ if(activeIdentity?.user_id){if(customerRows!==null)localStorage.setItem(souqnaOrderCacheKey(activeIdentity.user_id,'customer'),JSON.stringify(dbCustomerOrders));if(sellerRows!==null)localStorage.setItem(souqnaOrderCacheKey(activeIdentity.user_id,'merchant'),JSON.stringify(dbOrders));}
  if(sellerRows!==null&&sellerUnlocked)processOrderNotifications(sellerRows,'seller');
  else if(customerRows!==null&&customerSession?.access_token)processOrderNotifications(customerRows,'customer');
  renderOrders();renderSeller();renderSellerOrders();
@@ -1408,12 +1410,13 @@ async function refreshSouqnaSession(session, storageKey){
  const raw=await r.text();let data={};try{data=raw?JSON.parse(raw):{}}catch{}
  if(!r.ok||!data.access_token) throw new Error('انتهت جلسة الدخول ولا يمكن تجديدها. سجّل الدخول مرة أخرى.');
  const next={...session,access_token:data.access_token,refresh_token:data.refresh_token||session.refresh_token,email:data.user?.email||session.email,user_id:data.user?.id||session.user_id};
- if(storageKey==='souqna_customer_session')customerSession=next;else sellerSession=next;
+ if(typeof souqnaSetUnifiedSession==='function'&&(customerSession?.account_type==='unified'||sellerSession?.account_type==='unified'||customerSession?.access_token===sellerSession?.access_token))souqnaSetUnifiedSession(next);
+ else if(storageKey==='souqna_customer_session')customerSession=next;else sellerSession=next;
  localStorage.setItem(storageKey,JSON.stringify(next));return next;
 }
 function jwtNeedsRefresh(token){try{const part=token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/');const payload=JSON.parse(decodeURIComponent(escape(atob(part))));return !payload.exp||payload.exp*1000<Date.now()+60000;}catch{return true;}}
 async function ensureActiveSession(){
- let session=customerSession?.access_token?customerSession:null;
+ let session=(typeof souqnaUnifiedSession==='function'?souqnaUnifiedSession():null)||(customerSession?.access_token?customerSession:null);
  if(!session)throw new Error('سجّل الدخول إلى حساب سوقنا العادي أولًا.');
  const key='souqna_customer_session';
  if(jwtNeedsRefresh(session.access_token))session=await refreshSouqnaSession(session,key);
@@ -1748,7 +1751,7 @@ async function loadSellerShop(){
  currentSellerShop=null;souqnaOwnedShops=[];
  if(!u?.access_token){sellerUnlocked=false;renderSeller();return null;}
  try{
-  const r=await fetch(SUPABASE_URL+'/rest/v1/shops?select=*&owner_id=eq.'+encodeURIComponent(u.user_id)+'&order=id.asc',{cache:'no-store',headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+u.access_token,Accept:'application/json'}});
+  const r=await sessionFetch(SUPABASE_URL+'/rest/v1/shops?select=*&owner_id=eq.'+encodeURIComponent(u.user_id)+'&order=id.asc',{cache:'no-store',headers:{Accept:'application/json'}});
   const raw=await r.text();if(!r.ok)throw new Error(raw);
   souqnaOwnedShops=raw?JSON.parse(raw):[];
   currentSellerShop=souqnaOwnedShops.find(x=>String(x.id)===String(preferredShopId))||souqnaOwnedShops[0]||null;sellerUnlocked=true;
@@ -2281,8 +2284,12 @@ document.addEventListener('DOMContentLoaded',()=>{
 });
 </script>
 <script>/* Unified logout and strict customer/merchant order separation */
+function souqnaOrderCacheKey(userId,role){return 'souqna_order_cache_v2_'+String(userId||'')+'_'+role;}
+function souqnaSaveOrderCaches(userId){if(!userId)return;try{localStorage.setItem(souqnaOrderCacheKey(userId,'customer'),JSON.stringify(dbCustomerOrders||[]));localStorage.setItem(souqnaOrderCacheKey(userId,'merchant'),JSON.stringify(dbOrders||[]));}catch(e){console.warn('Could not persist account order cache',e);}}
+function souqnaRestoreOrderCaches(userId){if(!userId)return;try{const c=JSON.parse(localStorage.getItem(souqnaOrderCacheKey(userId,'customer'))||'[]'),m=JSON.parse(localStorage.getItem(souqnaOrderCacheKey(userId,'merchant'))||'[]');if(Array.isArray(c))dbCustomerOrders=c;if(Array.isArray(m))dbOrders=m;renderOrders();renderSellerOrders();}catch(e){console.warn('Could not restore account order cache',e);}}
 async function souqnaUnifiedSignOut(){
  const customer=customerSession,merchant=sellerSession;
+ souqnaSaveOrderCaches(customer?.user_id||merchant?.user_id);
  try{if(customer?.access_token)await registerNativePushDevice('unregister','customer',customer);}catch(e){console.warn('Customer push unregister failed',e);}
  try{if(merchant?.access_token&&merchant.access_token!==customer?.access_token)await registerNativePushDevice('unregister','merchant',merchant);}catch(e){console.warn('Merchant push unregister failed',e);}
  customerSession=null;sellerSession=null;sellerUnlocked=false;currentSellerShop=null;souqnaOwnedShops=[];
@@ -2335,7 +2342,8 @@ customerSignIn=async function(){
   souqnaSyncBottomNavigation();
   const active=document.querySelector('main .page.active');
   if(!active||active.id==='accountPage')showPage('home');
-  // Load the account's owned shops first; legacy shop orders are indexed by shop_id.
+  const identity=souqnaUnifiedSession();
+  souqnaRestoreOrderCaches(identity?.user_id);
   await loadSellerShop();
   await syncOrdersFromDB();
   startDbSync();
