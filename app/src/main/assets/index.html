@@ -1344,44 +1344,51 @@ async function setOrderStatusById(id,status){
  }
 }
 async function syncOrdersFromDB(){
- try{
-   const shopIds=(souqnaOwnedShops||[]).map(s=>s.id).filter(Boolean);
-   const shopId=currentSellerShop?.id;
-   let rows=[];
-   if(customerSession?.access_token&&customerSession?.user_id){
-     const r=await sessionFetch(`${SUPABASE_URL}/rest/v1/orderc?select=*&customer_user_id=eq.${encodeURIComponent(customerSession.user_id)}&customer_archived_at=is.null&order=created_at.desc`,{cache:'no-store',headers:{Accept:'application/json'}});
-     const b=await r.text();if(!r.ok)throw new Error(b);rows=b?JSON.parse(b):[];
-   }
-   let sellerRows=[];
-   if(sellerUnlocked&&sellerSession?.access_token&&sellerSession?.user_id){
-     const headers=sellerAuthHeaders({Accept:'application/json'});
-     const requests=[];
-     if(shopIds.length)requests.push(fetch(`${SUPABASE_URL}/rest/v1/orderc?select=*&shop_id=in.(${shopIds.map(encodeURIComponent).join(',')})&merchant_archived_at=is.null&order=created_at.desc`,{cache:'no-store',headers}));
-     requests.push(fetch(`${SUPABASE_URL}/rest/v1/orderc?select=*&seller_user_id=eq.${encodeURIComponent(sellerSession.user_id)}&merchant_archived_at=is.null&order=created_at.desc`,{cache:'no-store',headers}));
-     const batches=await Promise.all(requests.map(async r=>{const b=await r.text();if(!r.ok)throw new Error(b);return b?JSON.parse(b):[];}));
-     const unique=new Map();batches.flat().forEach(o=>unique.set(String(o.id),o));sellerRows=[...unique.values()].sort((a,b)=>Date.parse(b.created_at||0)-Date.parse(a.created_at||0));
-   }
-   const ids=[...new Set([...rows,...sellerRows].map(x=>x.id))];
-   if(ids.length){
-     let items=[];
-     if(sellerUnlocked){
-       const r=await fetch(`${SUPABASE_URL}/rest/v1/order_items?select=*,products(name,image_url)&order_id=in.(${ids.join(',')})`,{cache:'no-store',headers:sellerAuthHeaders({Accept:'application/json'})});
-       const b=await r.text();if(!r.ok)throw new Error(b);items=b?JSON.parse(b):[];
-     }else if(customerSession?.access_token){
-       const r=await sessionFetch(`${SUPABASE_URL}/rest/v1/order_items?select=*,products(name,image_url)&order_id=in.(${ids.join(',')})`,{cache:'no-store',headers:{Accept:'application/json'}});
-       const b=await r.text();if(!r.ok)throw new Error(b);items=b?JSON.parse(b):[];
-     }
-     const by={};items.forEach(i=>{const product=i.products&&typeof i.products==='object'?i.products:{};(by[i.order_id]??=[]).push({...i,product_name:product.name||i.product_name||'منتج',name:product.name||i.name||i.product_name||'منتج',image_url:product.image_url||i.image_url||null,quantity:i.quantity??i.qty??1});});
-     const mapOrder=o=>({...o,db_id:o.id,display_id:o.display_id||('SQ'+String(o.id).padStart(6,'0')+'#'),date:o.created_at?new Date(o.created_at).toLocaleString('ar-EG'):'' ,customer:{name:o.customer_name,phone:o.customer_phone,address:o.customer_address},items:by[o.id]||[]});
-     dbCustomerOrders=rows.map(mapOrder);
-     dbOrders=sellerRows.map(mapOrder);
-     // Keep customer purchases and merchant incoming orders in separate collections and screens.
-   }else {dbCustomerOrders=[];dbOrders=[];}
-   if(sellerUnlocked) processOrderNotifications(sellerRows,'seller');
-   else if(customerSession?.access_token) processOrderNotifications(rows,'customer');
-   renderOrders();renderSeller();renderSellerOrders();
-   return true;
- }catch(e){console.error('DB sync failed',e);return false;}
+ const previousCustomer=dbCustomerOrders.slice();
+ const previousSeller=dbOrders.slice();
+ let customerRows=null,sellerRows=null;
+ const shopIds=(souqnaOwnedShops||[]).map(s=>s.id).filter(Boolean);
+ // Fetch customer purchases independently: a merchant-side failure must not hide them.
+ if(customerSession?.access_token&&customerSession?.user_id){
+  try{
+   const r=await sessionFetch(`${SUPABASE_URL}/rest/v1/orderc?select=*&customer_user_id=eq.${encodeURIComponent(customerSession.user_id)}&customer_archived_at=is.null&order=created_at.desc`,{cache:'no-store',headers:{Accept:'application/json'}});
+   const b=await r.text();if(!r.ok)throw new Error(b);customerRows=b?JSON.parse(b):[];
+  }catch(e){console.error('Customer orders sync failed',e);customerRows=null;}
+ }
+ // Fetch shop orders and standalone-ad orders independently from customer purchases.
+ if(sellerUnlocked&&sellerSession?.access_token&&sellerSession?.user_id){
+  try{
+   const headers=sellerAuthHeaders({Accept:'application/json'});
+   const requests=[];
+   if(shopIds.length)requests.push(fetch(`${SUPABASE_URL}/rest/v1/orderc?select=*&shop_id=in.(${shopIds.map(encodeURIComponent).join(',')})&merchant_archived_at=is.null&order=created_at.desc`,{cache:'no-store',headers}));
+   requests.push(fetch(`${SUPABASE_URL}/rest/v1/orderc?select=*&seller_user_id=eq.${encodeURIComponent(sellerSession.user_id)}&merchant_archived_at=is.null&order=created_at.desc`,{cache:'no-store',headers}));
+   const batches=await Promise.all(requests.map(async r=>{const b=await r.text();if(!r.ok)throw new Error(b);return b?JSON.parse(b):[];}));
+   const unique=new Map();batches.flat().forEach(o=>unique.set(String(o.id),o));
+   sellerRows=[...unique.values()].sort((a,b)=>Date.parse(b.created_at||0)-Date.parse(a.created_at||0));
+  }catch(e){console.error('Merchant orders sync failed',e);sellerRows=null;}
+ }
+ const rowsForItems=[...(customerRows||previousCustomer),...(sellerRows||previousSeller)];
+ const ids=[...new Set(rowsForItems.map(x=>x.db_id||x.id).filter(Boolean))];
+ let by={};
+ if(ids.length){
+  try{
+   const r=customerSession?.access_token
+    ?await sessionFetch(`${SUPABASE_URL}/rest/v1/order_items?select=*,products(name,image_url)&order_id=in.(${ids.join(',')})`,{cache:'no-store',headers:{Accept:'application/json'}})
+    :await fetch(`${SUPABASE_URL}/rest/v1/order_items?select=*,products(name,image_url)&order_id=in.(${ids.join(',')})`,{cache:'no-store',headers:sellerAuthHeaders({Accept:'application/json'})});
+   const b=await r.text();if(!r.ok)throw new Error(b);
+   const items=b?JSON.parse(b):[];
+   items.forEach(i=>{const product=i.products&&typeof i.products==='object'?i.products:{};(by[i.order_id]??=[]).push({...i,product_name:product.name||i.product_name||'منتج',name:product.name||i.name||i.product_name||'منتج',image_url:product.image_url||i.image_url||null,quantity:i.quantity??i.qty??1});});
+  }catch(e){console.error('Order items sync failed; preserving order rows',e);}
+ }
+ const mapOrder=o=>({...o,db_id:o.db_id||o.id,display_id:o.display_id||('SQ'+String(o.db_id||o.id).padStart(6,'0')+'#'),date:o.created_at?new Date(o.created_at).toLocaleString('ar-EG'):(o.date||''),customer:o.customer||{name:o.customer_name,phone:o.customer_phone,address:o.customer_address},items:by[o.db_id||o.id]||o.items||[]});
+ if(customerRows!==null)dbCustomerOrders=customerRows.map(mapOrder);
+ else dbCustomerOrders=previousCustomer;
+ if(sellerRows!==null)dbOrders=sellerRows.map(mapOrder);
+ else dbOrders=previousSeller;
+ if(sellerRows!==null&&sellerUnlocked)processOrderNotifications(sellerRows,'seller');
+ else if(customerRows!==null&&customerSession?.access_token)processOrderNotifications(customerRows,'customer');
+ renderOrders();renderSeller();renderSellerOrders();
+ return customerRows!==null||sellerRows!==null;
 }
 function startDbSync(){
  if(dbSyncTimer)clearInterval(dbSyncTimer);
