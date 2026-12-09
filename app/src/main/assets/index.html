@@ -436,12 +436,29 @@ main{padding-top:11px!important}
     <div class="card" style="margin-top:12px"><h3>⚙️ تفضيلات التطبيق</h3><div class="form"><label>اللغة<select id="appLanguage"><option value="ar">العربية</option><option value="en">English</option></select></label><label>المظهر<select id="appTheme"><option value="light">فاتح</option><option value="dark">داكن</option><option value="system">حسب الجهاز</option></select></label><button class="add" onclick="saveAppPreferences()">حفظ التفضيلات</button></div></div><div class="card" style="margin-top:12px"><h3>⭐ المنتجات والإعلانات المروّجة</h3><p class="muted">تظهر الحملات المدفوعة النشطة فقط، وتختفي تلقائيًا عند انتهاء المدة.</p><div id="activePromotionsList" class="muted">جاري التحميل...</div></div>
     <div class="settings-group"><h3>المساعدة والدعم</h3><button class="add settings-action" onclick="openSouqnaHelp()">مركز المساعدة</button><details class="settings-disclosure"><summary>عن سوقنا</summary><p>سوقنا منصة للتسوق والبيع والخدمات المحلية.</p></details><details class="settings-disclosure"><summary>الخصوصية</summary><p>بياناتك تستخدم لإدارة حسابك وطلباتك وإعلاناتك.</p></details></div>
     <div class="settings-group"><h3>📧 التواصل مع سوقنا</h3><a class="settings-disclosure" href="mailto:info@sooqnaapp.com" style="display:block;color:#087847;text-decoration:none;font-weight:800;direction:ltr;text-align:right">info@sooqnaapp.com</a><button class="settings-action add" type="button" onclick="navigator.clipboard?.writeText('info@sooqnaapp.com').then(()=>showToast('تم نسخ البريد الإلكتروني')).catch(()=>showToast('info@sooqnaapp.com'))">نسخ البريد الإلكتروني</button></div>
+    <div class="card" style="margin-top:12px;border:1px solid #cfe8d8"><h3>💳 الدفع والأرباح</h3><p class="muted">إدارة وسائل الدفع واستلام الأرباح ومتابعة حسابات الطلبات.</p><button class="checkout" onclick="showPage('payments')">فتح مركز الدفع والأرباح</button></div>
     <div class="card" style="margin-top:12px">
       <h3>إدارة الحساب</h3>
       <button class="add" style="margin-top:8px;background:#555" onclick="customerSignOut()">تسجيل الخروج</button>
     </div>
   </section>
 
+  <section id="paymentsPage" class="page">
+    <button class="back" onclick="showPage('settings')">← الإعدادات</button>
+    <h2>💳 الدفع والأرباح</h2>
+    <div class="notice">كل ما يخص الدفع ووسائل استلام الأرباح وحركة الطلبات في مكان واحد. الأرقام تعرض قيمة الطلبات وحالة دفعها، وليست إثباتًا بتحويل الأموال.</div>
+    <div class="card" style="margin-top:12px"><h3>📊 ملخص المبيعات</h3>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">
+       <button class="add" onclick="souqnaRenderFinance('7')">آخر 7 أيام</button>
+       <button class="add" onclick="souqnaRenderFinance('30')">آخر 30 يومًا</button>
+       <button class="add" onclick="souqnaRenderFinance('all')">كل الفترة</button>
+      </div>
+      <div id="souqnaFinanceSummary" class="muted">جاري تحميل بيانات الطلبات...</div>
+    </div>
+    <div class="card" style="margin-top:12px"><h3>🧾 تفاصيل الطلبات والمبالغ</h3><div id="souqnaFinanceOrders" class="muted">جاري التحميل...</div></div>
+    <div id="souqnaPayoutSettings"></div>
+    <div class="card" style="margin-top:12px"><h3>📚 سجل المدفوعات</h3><p class="muted">سيظهر هنا سجل التحصيل والتحويلات والإيصالات بعد تفعيل بوابة الدفع والتسويات المالية. حاليًا نعرض حالة الدفع المسجلة لكل طلب بالأعلى.</p></div>
+  </section>
   <section id="sellerOrdersPage" class="page">
     <h2>📥 أوردرات المحل <span id="sellerOrdersCount" class="pill">0 طلب جديد</span></h2>
     <div class="notice" style="margin:10px 0">هنا بتظهر طلبات العملاء على منتجات محلاتك. حدّث حالة كل طلب من نفس القسم.</div>
@@ -1546,7 +1563,7 @@ async function loadSouqnaSupportTickets(){const box=document.getElementById('sup
 function showAuthGate(){document.body.classList.add('auth-locked');document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='accountPage'));renderCustomerAccount();}
 function applyAuthGate(){if(customerSession?.access_token){document.body.classList.remove('auth-locked');return true;}showAuthGate();return false;}
 async function bootCustomerSession(){if(!customerSession?.access_token){applyAuthGate();return;}try{if(jwtNeedsRefresh(customerSession.access_token))await refreshSouqnaSession(customerSession,'souqna_customer_session');const r=await fetch(SUPABASE_URL+'/auth/v1/user',{cache:'no-store',headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+customerSession.access_token}});if(!r.ok)throw new Error('انتهت الجلسة');applyAuthGate();await loadAccount();showPage('home');}catch(e){customerSession=null;localStorage.removeItem('souqna_customer_session');applyAuthGate();}}
-function showPage(page){if(!customerSession?.access_token&&page!=='account'){showAuthGate();return;}['home','shop','cart','orders','account','settings','seller','sellerOrders','used','crafts','couriers','cars','materials','realestate','electronics','pharmacy','searchResults','addAd'].forEach(x=>{const el=document.getElementById(x+'Page');if(el)el.classList.toggle('active',x===page);const n=document.getElementById('nav'+x.charAt(0).toUpperCase()+x.slice(1));if(n)n.classList.toggle('active',x===page)});if(page==='cart')renderCart();if(page==='orders')renderOrders();if(page==='sellerOrders'){if(!souqnaUnifiedSession()?.access_token){showAuthGate();return;}loadSellerShop().then(()=>syncOrdersFromDB()).then(()=>renderSellerOrders());}if(page==='account'){renderCustomerAccount();}if(page==='settings'){loadAccount();renderCustomerAccount();applyAppPreferences();loadPromotions();}if(page==='addAd'){loadMyAds();}if(page==='home')applyLocationFilter();if(page==='shop')renderShopDetail();if(page==='seller'){renderSellerAccount();if(sellerUnlocked)loadSellerShop().then(()=>syncOrdersFromDB());else renderSeller();}if(page==='used')loadFeature('used');if(page==='crafts')loadFeature('crafts');if(page==='couriers')loadFeature('couriers');if(page==='cars')loadFeature('cars');if(page==='materials')loadFeature('materials');if(page==='realestate')loadFeature('realestate');}
+function showPage(page){if(!customerSession?.access_token&&page!=='account'){showAuthGate();return;}['home','shop','cart','orders','account','settings','payments','seller','sellerOrders','used','crafts','couriers','cars','materials','realestate','electronics','pharmacy','searchResults','addAd'].forEach(x=>{const el=document.getElementById(x+'Page');if(el)el.classList.toggle('active',x===page);const n=document.getElementById('nav'+x.charAt(0).toUpperCase()+x.slice(1));if(n)n.classList.toggle('active',x===page)});if(page==='cart')renderCart();if(page==='orders')renderOrders();if(page==='sellerOrders'){if(!souqnaUnifiedSession()?.access_token){showAuthGate();return;}loadSellerShop().then(()=>syncOrdersFromDB()).then(()=>renderSellerOrders());}if(page==='account'){renderCustomerAccount();}if(page==='settings'){loadAccount();renderCustomerAccount();applyAppPreferences();loadPromotions();}if(page==='payments'){souqnaOpenPaymentsCenter();}if(page==='addAd'){loadMyAds();}if(page==='home')applyLocationFilter();if(page==='shop')renderShopDetail();if(page==='seller'){renderSellerAccount();if(sellerUnlocked)loadSellerShop().then(()=>syncOrdersFromDB());else renderSeller();}if(page==='used')loadFeature('used');if(page==='crafts')loadFeature('crafts');if(page==='couriers')loadFeature('couriers');if(page==='cars')loadFeature('cars');if(page==='materials')loadFeature('materials');if(page==='realestate')loadFeature('realestate');}
 setupListingImagePreviews();setupLocations();applyAppPreferences();load();renderOrders();renderCustomerAccount();renderSeller();bootCustomerSession();startDbSync();
 </script>
 
@@ -2444,6 +2461,26 @@ const souqnaOpenShopBeforePayout=openShopSetup;openShopSetup=function(){souqnaOp
 const souqnaCreateShopBeforePayout=createSellerShop;createSellerShop=async function(){if(!await souqnaSavePayoutAccount('shopPayout'))return;return souqnaCreateShopBeforePayout();};
 const souqnaSubmitListingBeforePayout=submitListing;submitListing=async function(type){if(!await souqnaSavePayoutAccount('adPayout'))return;return souqnaSubmitListingBeforePayout(type);};
 const souqnaStandaloneProductBeforePayout=publishStandaloneProduct;publishStandaloneProduct=async function(){if(!await souqnaSavePayoutAccount('adPayout'))return;return souqnaStandaloneProductBeforePayout();};
+</script>
+<script>
+/* Central Souqna payment and earnings center */
+function souqnaRenderFinance(period='7'){
+ const summary=document.getElementById('souqnaFinanceSummary'),list=document.getElementById('souqnaFinanceOrders');
+ if(!summary||!list)return;
+ const now=Date.now(),cutoff=period==='all'?0:now-Number(period)*86400000;
+ const rows=(dbOrders||[]).filter(o=>{const t=Date.parse(o.created_at||o.date||'')||0;return t>=cutoff;}).sort((a,b)=>(Date.parse(b.created_at||0)||0)-(Date.parse(a.created_at||0)||0));
+ const sum=rows.reduce((n,o)=>n+Number(o.total_amount??o.total??0),0);
+ const paid=rows.filter(o=>o.payment_status==='paid').reduce((n,o)=>n+Number(o.total_amount??o.total??0),0);
+ const cod=rows.filter(o=>(o.payment_method||'cash_on_delivery')==='cash_on_delivery'&&o.status==='تم التسليم').reduce((n,o)=>n+Number(o.total_amount??o.total??0),0);
+ const unpaid=rows.filter(o=>o.payment_status!=='paid'&&(o.payment_method||'cash_on_delivery')!=='cash_on_delivery').reduce((n,o)=>n+Number(o.total_amount??o.total??0),0);
+ summary.innerHTML='<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:8px"><div class="notice"><b>قيمة الطلبات</b><div class="price">'+money(sum)+'</div><small>'+rows.length+' طلب</small></div><div class="notice"><b>مدفوع إلكترونيًا</b><div class="price">'+money(paid)+'</div></div><div class="notice"><b>عند الاستلام وتم التسليم</b><div class="price">'+money(cod)+'</div></div><div class="notice"><b>دفع إلكتروني معلّق/غير مكتمل</b><div class="price">'+money(unpaid)+'</div></div></div><p class="muted">ملاحظة: الدفع عند الاستلام لا يُعد مبلغًا مستلمًا مؤكدًا من النظام؛ تم عرضه منفصلًا عند اكتمال حالة التسليم.</p>';
+ if(!rows.length){list.innerHTML='<div class="empty">لا توجد طلبات في الفترة المحددة.</div>';return;}
+ list.innerHTML=rows.map(o=>{const method=o.payment_method==='cash_on_delivery'?'الدفع عند الاستلام':o.payment_method==='wallet'?'محفظة إلكترونية':'بطاقة بنكية';const state=o.payment_status==='paid'?'مدفوع إلكترونيًا':o.payment_status==='pending'?'بانتظار الدفع':o.payment_status==='failed'?'فشل الدفع':'الدفع عند الاستلام / غير مؤكد';return '<div class="order"><b>طلب #'+esc(o.display_id||o.id)+'</b><div class="muted">'+esc(o.date||o.created_at||'')+'</div><div>'+esc(method)+' — '+esc(state)+'</div><div class="price">'+money(o.total_amount??o.total)+'</div><div class="muted">حالة الطلب: '+esc(o.status||'جديد')+'</div></div>';}).join('');
+}
+async function souqnaOpenPaymentsCenter(){
+ const box=document.getElementById('souqnaPayoutSettings');if(box&&!box.dataset.ready){box.innerHTML='<div class="card" style="margin-top:12px"><h3>💰 وسيلة استلام الأرباح</h3><p class="muted">يمكنك تغيير المحفظة أو الحساب البنكي في أي وقت. لا توجد تحويلات تلقائية قبل ربط بوابة الدفع.</p>'+document.getElementById('shopPayoutMethod')?.closest('.card')?.outerHTML?.replaceAll('shopPayout','centerPayout')?.replace('بيانات استلام أرباح المحل','بيانات استلام الأرباح')?.replace('إنشاء لوحة المحل','حفظ بيانات الاستلام')+'</div>';box.dataset.ready='1';}
+ await loadSellerShop();await syncOrdersFromDB();souqnaLoadPayoutAccount('centerPayout');souqnaRenderFinance('7');
+}
 </script>
 </body>
 </html>
