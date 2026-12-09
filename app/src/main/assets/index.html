@@ -899,9 +899,12 @@ async function placeOrder(){
  const shopId=Number(cart[0].shop_id);
  if(!Number.isSafeInteger(shopId)||shopId<=0)return alert('تعذر تحديد المحل. أعد اختيار المنتجات من صفحة المحل.');
  if(cart.some(x=>Number(x.shop_id)!==shopId))return alert('لا يمكن إرسال منتجات من أكثر من محل في طلب واحد.');
- let token=SUPABASE_KEY;
+ let token='';
  try{
-  if(selectedPayment!=='cash_on_delivery')token=await customerPaymentToken();
+  if(!customerSession?.access_token||!customerSession?.user_id)throw new Error('لتأكيد الطلب وإمكانية إلغائه قبل تجهيز المحل، سجّل الدخول إلى حسابك أولًا.');
+  if(jwtNeedsRefresh(customerSession.access_token))await refreshSouqnaSession(customerSession,'souqna_customer_session');
+  token=customerSession.access_token;
+  if(selectedPayment!=='cash_on_delivery'&&!customerSession?.email)throw new Error('حساب العميل لا يحتوي على بريد إلكتروني. سجّل الدخول بالبريد ثم أعد المحاولة.');
  }catch(e){
   showPage('account');alert(e.message);return;
  }
@@ -1341,7 +1344,7 @@ async function syncOrdersFromDB(){
      const r=await sessionFetch(`${SUPABASE_URL}/rest/v1/orderc?select=*&customer_user_id=eq.${encodeURIComponent(customerSession.user_id)}&customer_archived_at=is.null&order=created_at.desc`,{cache:'no-store',headers:{Accept:'application/json'}});
      const b=await r.text();if(!r.ok)throw new Error(b);rows=b?JSON.parse(b):[];
    }
-   const sellerRows=(sellerUnlocked&&shopIds.length)?await fetch(`${SUPABASE_URL}/rest/v1/orderc?select=*&shop_id=in.(${shopIds.map(encodeURIComponent).join(',')})&merchant_archived_at=is.null&order=created_at.desc`,{cache:'no-store',headers:sellerAuthHeaders({Accept:'application/json'})}).then(async r=>{const b=await r.text();if(!r.ok)throw new Error(b);return b?JSON.parse(b):[]}):[];
+   const sellerRows=(sellerUnlocked&&shopIds.length)?await fetch(`${SUPABASE_URL}/rest/v1/orderc?select=*&shop_id=in.(${shopIds.map(encodeURIComponent).join(',')})&merchant_archived_at=is.null&status=neq.%D9%85%D9%84%D8%BA%D9%8A&order=created_at.desc`,{cache:'no-store',headers:sellerAuthHeaders({Accept:'application/json'})}).then(async r=>{const b=await r.text();if(!r.ok)throw new Error(b);return b?JSON.parse(b):[]}):[];
    const ids=[...new Set([...rows,...sellerRows].map(x=>x.id))];
    if(ids.length){
      let items=[];
@@ -2091,7 +2094,7 @@ renderOrders=function(){
   const id=String(o.db_id||o.id||''),paymentLine=o.payment_method?'<div class="muted" style="margin-top:8px">وسيلة الدفع: '+esc(o.payment_method==='cash_on_delivery'?'الدفع عند الاستلام':o.payment_method==='wallet'?'محفظة إلكترونية':'بطاقة بنكية')+' — '+esc(paymentStatusText(o.payment_status))+'</div>':'';
   let actions='';
   if(o.payment_reference&&o.payment_status==='pending')actions='<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:9px"><button class="add" onclick="checkSouqnaPayment(\''+esc(o.payment_reference)+'\')">تحقق من حالة الدفع</button>'+(o.session_url?'<button class="add" style="background:#555" onclick="resumeSouqnaPayment(\''+esc(o.payment_reference)+'\')">استكمال الدفع</button>':'')+'</div>';
-  return '<div class="order"><div><b>طلب #'+esc(o.display_id||id)+'</b> <span class="pill">'+esc(o.status||'جديد')+'</span></div><div class="muted">'+esc(o.date||o.created_at||'')+'</div>'+statusSteps(o.status||'جديد')+paymentLine+'<div style="margin-top:7px">'+renderOrderItems(o.items)+'<div class="price" style="margin-top:7px">'+money(o.total_amount??o.total)+'</div>'+actions+'</div><button class="add" style="background:#b3261e;width:100%;margin-top:9px" onclick="if(confirm(\'هل تريد حذف هذا الطلب من قائمة طلباتي فقط؟\'))souqnaArchiveOrder(\''+esc(id)+'\',\'customer\').catch(e=>showToast(\'تعذر الحذف\',e.message))">حذف من طلباتي</button></div>';
+  return '<div class="order"><div><b>طلب #'+esc(o.display_id||id)+'</b> <span class="pill">'+esc(o.status||'جديد')+'</span></div><div class="muted">'+esc(o.date||o.created_at||'')+'</div>'+statusSteps(o.status||'جديد')+paymentLine+'<div style="margin-top:7px">'+renderOrderItems(o.items)+'<div class="price" style="margin-top:7px">'+money(o.total_amount??o.total)+'</div>'+actions+'</div>'+(o.status==='جديد'?'<button class="add" style="background:#b3261e;width:100%;margin-top:9px" onclick="if(confirm(\\'هل تريد إلغاء هذا الطلب قبل أن يبدأ المحل في تجهيزه؟\\'))souqnaArchiveOrder(\\''+esc(id)+'\\',\\'customer\\').catch(e=>showToast(\\'تعذر إلغاء الطلب\\',e.message))">إلغاء الطلب</button>':'<div class="muted" style="margin-top:9px;text-align:center">لا يمكن إلغاء الطلب بعد بدء المحل في تجهيزه.</div>')+'</div>';
  }).join('');
 };
 renderSellerOrders=function(){
