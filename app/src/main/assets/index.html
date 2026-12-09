@@ -2268,6 +2268,16 @@ customerSignOut=souqnaUnifiedSignOut;
 sellerSignOut=souqnaUnifiedSignOut;
 
 
+
+/* Final mobile layout correction for merchant incoming orders */
+#sellerOrdersPage{display:none;width:100%;max-width:100%;min-width:0;box-sizing:border-box;overflow-x:hidden}
+#sellerOrdersPage.active{display:block}
+#sellerOrdersList.seller-order-list{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:12px;width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box;overflow:visible}
+#sellerOrdersList.seller-order-list>.order{display:block!important;flex:0 0 auto!important;width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box;overflow-wrap:anywhere;word-break:normal}
+#sellerOrdersList .steps{display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;align-items:center;gap:6px;width:100%;min-width:0}
+#sellerOrdersList .step{display:inline-flex!important;flex:0 0 auto!important;width:auto!important;min-width:max-content;white-space:nowrap!important;word-break:keep-all!important}
+#sellerOrdersList .order button{display:block;max-width:100%;box-sizing:border-box;white-space:normal;overflow-wrap:anywhere}
+
 /* Restore the bottom navigation after a successful unified-account login. */
 function souqnaSyncBottomNavigation(){
  const signedIn=!!souqnaUnifiedSession()?.access_token;
