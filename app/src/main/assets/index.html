@@ -2473,7 +2473,7 @@ function souqnaEditPayoutAccount(prefix){
 async function souqnaLoadPayoutAccount(prefix){
  const u=souqnaCurrentIdentity(),msg=document.getElementById(prefix+'Msg');if(!u)return;
  try{const r=await fetch(SUPABASE_URL+'/rest/v1/souqna_payout_accounts?select=payout_method,account_holder_name,wallet_provider,account_number,updated_at&user_id=eq.'+encodeURIComponent(u.id)+'&limit=1',{headers:souqnaAuthHeaders()});const raw=await r.text();if(!r.ok)throw new Error(raw);const row=JSON.parse(raw)[0];if(!row){const form=document.getElementById(prefix+'Form'),summary=document.getElementById(prefix+'Saved');if(form)form.classList.remove('hidden');if(summary)summary.classList.add('hidden');return;}
- document.getElementById(prefix+'Method').value=row.payout_method;document.getElementById(prefix+'Holder').value=row.account_holder_name||'';document.getElementById(prefix+'Provider').value=row.wallet_provider||'Vodafone Cash';document.getElementById(prefix+'Number').value=row.account_number||'';souqnaPayoutMethodChanged(prefix);souqnaShowPayoutSaved(prefix,row);
+ document.getElementById(prefix+'Method').value=row.payout_method;document.getElementById(prefix+'Holder').value=row.account_holder_name||'';souqnaPayoutMethodChanged(prefix);document.getElementById(prefix+'Provider').value=row.wallet_provider||(row.payout_method==='mobile_wallet'?'Vodafone Cash':'');document.getElementById(prefix+'Number').value=row.account_number||'';souqnaShowPayoutSaved(prefix,row);
  }catch(e){if(msg)msg.textContent='تعذر تحميل بيانات الاستلام: '+e.message;}
 }
 async function souqnaSavePayoutAccount(prefix){
