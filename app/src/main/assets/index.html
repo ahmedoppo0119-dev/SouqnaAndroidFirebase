@@ -911,9 +911,14 @@ async function placeOrder(){
  if(shopId===null&&(!directOwner||cart.some(x=>x.shop_id||String(x.owner_id||'')!==directOwner)))return alert('يمكن تأكيد طلب إعلانات الأفراد من بائع واحد فقط في كل مرة.');
  let token=SUPABASE_KEY;
  try{
+  // Every order, including cash-on-delivery, must carry the signed-in customer's JWT.
+  // Otherwise the Edge Function cannot resolve auth.uid() and saves customer_user_id as NULL.
+  const active=await ensureActiveSession();
+  token=active.session.access_token;
+  if(!token)throw new Error('سجّل الدخول إلى حساب سوقنا قبل تأكيد الطلب.');
   if(selectedPayment!=='cash_on_delivery')token=await customerPaymentToken();
  }catch(e){
-  showPage('account');alert(e.message);return;
+  showPage('account');alert(e.message||'تعذر التحقق من جلسة الحساب. سجّل الدخول مرة أخرى.');return;
  }
  const button=document.querySelector('#cartPage button.checkout');
  if(button){button.disabled=true;button.textContent='جارٍ تجهيز الطلب...';}
