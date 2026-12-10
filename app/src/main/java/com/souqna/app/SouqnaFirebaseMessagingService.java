@@ -31,6 +31,15 @@ public class SouqnaFirebaseMessagingService extends FirebaseMessagingService {
         if (title == null || title.isEmpty()) title = "سوقنا";
         if (body == null || body.isEmpty()) body = "لديك إشعار جديد";
 
+        String type = message.getData().get("notification_type");
+        if (type == null || type.isEmpty()) type = message.getData().get("type");
+        if (type == null || type.isEmpty()) type = "orders";
+        if (!"orders".equals(type) && !"promotions".equals(type)
+                && !"account".equals(type) && !"new_items".equals(type)) type = "orders";
+        if (!getSharedPreferences("souqna", MODE_PRIVATE)
+                .getBoolean("notification_" + type, true)) return;
+        String channelId = "souqna_" + type;
+
         Intent intent = new Intent(this, MainActivity.class);
         intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
         PendingIntent pendingIntent = PendingIntent.getActivity(
@@ -38,8 +47,8 @@ public class SouqnaFirebaseMessagingService extends FirebaseMessagingService {
                 PendingIntent.FLAG_ONE_SHOT | PendingIntent.FLAG_IMMUTABLE
         );
 
-        NotificationCompat.Builder builder = new NotificationCompat.Builder(this, CHANNEL_ID)
-                .setSmallIcon(android.R.drawable.ic_dialog_info)
+        NotificationCompat.Builder builder = new NotificationCompat.Builder(this, channelId)
+                .setSmallIcon(R.drawable.ic_souqna_notification)
                 .setContentTitle(title)
                 .setContentText(body)
                 .setPriority(NotificationCompat.PRIORITY_HIGH)

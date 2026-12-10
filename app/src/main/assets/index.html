@@ -266,7 +266,7 @@ main{padding-top:11px!important}
 #sellerOrdersList .steps{display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;align-items:center;gap:6px;width:100%;min-width:0}
 #sellerOrdersList .step{display:inline-flex!important;flex:0 0 auto!important;width:auto!important;min-width:max-content;white-space:nowrap!important;word-break:keep-all!important}
 #sellerOrdersList .order button{display:block;max-width:100%;box-sizing:border-box;white-space:normal;overflow-wrap:anywhere}
-</style>
+\n.notification-preference-list{display:grid;gap:0;border-top:1px solid #e5eee8;margin-top:12px}.notification-preference-list label{display:flex!important;align-items:center;justify-content:space-between;gap:12px;padding:12px 2px;border-bottom:1px solid #e5eee8}.notification-preference-list label span{display:grid;gap:4px}.notification-preference-list label b{font-size:14px;color:#20372b}.notification-preference-list label small{font-size:12px;color:#78877e;font-weight:400}.notification-preference-list input{width:22px;height:22px;accent-color:#087847;flex:0 0 auto}\n</style>
 
 <style id="managed-ads-styles">
 .managed-ad-slot{margin:14px 0 20px;padding:13px;background:#fff;border:1px solid #e5eee8;border-radius:18px;box-shadow:0 4px 16px #174b2b08}
@@ -433,9 +433,16 @@ main{padding-top:11px!important}
       </div>
     </div>
     <div class="card" style="margin-top:12px">
-      <h3>🔔 الإشعارات</h3>
-      <p class="muted">تفعيل إشعارات الطلبات والتنبيهات على هاتفك.</p>
-      <button class="checkout" style="margin-top:0;background:#555" onclick="enableNotifications()">تفعيل الإشعارات</button>
+      <h3>🔔 إشعارات سوقنا</h3>
+      <p class="muted">اختار أنواع التنبيهات التي تريد استقبالها على هاتفك. يمكنك تشغيل أو إيقاف كل نوع في أي وقت.</p>
+      <div class="notification-preference-list">
+        <label><span><b>📦 إشعارات الطلبات</b><small>الطلبات الجديدة وتحديثات حالة طلباتك.</small></span><input type="checkbox" class="souqna-notification-toggle" data-notification-type="orders" checked onchange="souqnaSetNotificationPreference(this)"></label>
+        <label><span><b>🏷️ العروض والخصومات</b><small>العروض والتخفيضات المتاحة على سوقنا.</small></span><input type="checkbox" class="souqna-notification-toggle" data-notification-type="promotions" checked onchange="souqnaSetNotificationPreference(this)"></label>
+        <label><span><b>👤 تنبيهات الحساب</b><small>التنبيهات المهمة المتعلقة بحسابك.</small></span><input type="checkbox" class="souqna-notification-toggle" data-notification-type="account" checked onchange="souqnaSetNotificationPreference(this)"></label>
+        <label><span><b>🛍️ منتجات وإعلانات جديدة</b><small>إشعارات المنتجات والإعلانات الجديدة.</small></span><input type="checkbox" class="souqna-notification-toggle" data-notification-type="new_items" checked onchange="souqnaSetNotificationPreference(this)"></label>
+      </div>
+      <div id="souqnaNotificationStatus" class="muted" style="margin:10px 0">إعدادات الإشعارات محفوظة على هذا الهاتف.</div>
+      <button class="checkout" style="margin-top:0" onclick="enableNotifications()">تفعيل / السماح بإشعارات الهاتف</button>
     </div>
     <div class="card" style="margin-top:12px"><h3>⚙️ تفضيلات التطبيق</h3><div class="form"><label>اللغة<select id="appLanguage"><option value="ar">العربية</option><option value="en">English</option></select></label><label>المظهر<select id="appTheme"><option value="light">فاتح</option><option value="dark">داكن</option><option value="system">حسب الجهاز</option></select></label><button class="add" onclick="saveAppPreferences()">حفظ التفضيلات</button></div></div><div class="card" style="margin-top:12px"><h3>⭐ المنتجات والإعلانات المروّجة</h3><p class="muted">تظهر الحملات المدفوعة النشطة فقط، وتختفي تلقائيًا عند انتهاء المدة.</p><div id="activePromotionsList" class="muted">جاري التحميل...</div></div>
     <div class="settings-group"><h3>المساعدة والدعم</h3><button class="add settings-action" onclick="openSouqnaHelp()">مركز المساعدة</button><details class="settings-disclosure"><summary>عن سوقنا</summary><p>سوقنا منصة للتسوق والبيع والخدمات المحلية.</p></details><details class="settings-disclosure"><summary>الخصوصية</summary><p>بياناتك تستخدم لإدارة حسابك وطلباتك وإعلاناتك.</p></details></div>
@@ -2549,5 +2556,24 @@ souqnaOpenPaymentsCenter=async function(){
  if(!complete){if(form)form.classList.add('hidden');if(first){first.classList.remove('hidden');first.innerHTML='لاختيار وسيلة استلام الأرباح، أكمل اسمك ورقم هاتفك أولًا من <button class="add" onclick="showPage(\'settings\')">الإعدادات</button>، ثم ارجع إلى الدفع والأرباح.';}}
 };
 </script>
-</body>
+<script>
+function souqnaSetNotificationPreference(input){
+ const type=input?.dataset?.notificationType;if(!type)return;
+ const enabled=!!input.checked;
+ try{localStorage.setItem('souqna_notification_'+type,enabled?'1':'0');}catch(e){}
+ const bridge=window.SouqnaAndroid;
+ if(bridge&&typeof bridge.setNotificationPreference==='function')bridge.setNotificationPreference(type,enabled);
+ const status=document.getElementById('souqnaNotificationStatus');
+ if(status)status.textContent='تم '+(enabled?'تشغيل':'إيقاف')+' هذا النوع من الإشعارات على الهاتف.';
+}
+function souqnaLoadNotificationPreferences(){
+ document.querySelectorAll('.souqna-notification-toggle').forEach(input=>{
+  const saved=localStorage.getItem('souqna_notification_'+input.dataset.notificationType);
+  if(saved!==null)input.checked=saved==='1';
+  const bridge=window.SouqnaAndroid;
+  if(bridge&&typeof bridge.setNotificationPreference==='function')bridge.setNotificationPreference(input.dataset.notificationType,input.checked);
+ });
+}
+document.addEventListener('DOMContentLoaded',souqnaLoadNotificationPreferences);
+</script>\n</body>
 </html>

@@ -32,7 +32,7 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        createNotificationChannel();
+        createNotificationChannels();
 
         webView = new WebView(this);
         setContentView(webView);
@@ -99,17 +99,20 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
-    private void createNotificationChannel() {
+    private void createNotificationChannels() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            NotificationChannel channel = new NotificationChannel(
-                    CHANNEL_ID,
-                    "إشعارات طلبات سوقنا",
-                    NotificationManager.IMPORTANCE_HIGH
-            );
-            channel.setDescription("إشعارات الطلبات الجديدة");
             NotificationManager manager = getSystemService(NotificationManager.class);
-            manager.createNotificationChannel(channel);
+            createChannel(manager, "souqna_orders", "طلبات سوقنا", "الطلبات الجديدة وتحديثات حالتها");
+            createChannel(manager, "souqna_promotions", "عروض سوقنا", "العروض والخصومات");
+            createChannel(manager, "souqna_account", "تنبيهات حساب سوقنا", "التنبيهات المهمة المتعلقة بحسابك");
+            createChannel(manager, "souqna_new_items", "جديد سوقنا", "المنتجات والإعلانات الجديدة");
         }
+    }
+
+    private void createChannel(NotificationManager manager, String id, String name, String description) {
+        NotificationChannel channel = new NotificationChannel(id, name, NotificationManager.IMPORTANCE_HIGH);
+        channel.setDescription(description);
+        manager.createNotificationChannel(channel);
     }
 
     public static class SouqnaBridge {
@@ -123,6 +126,15 @@ public class MainActivity extends AppCompatActivity {
         public String getFcmToken() {
             return context.getSharedPreferences("souqna", Context.MODE_PRIVATE)
                     .getString("fcm_token", "");
+        }
+
+        @JavascriptInterface
+        public boolean setNotificationPreference(String type, boolean enabled) {
+            if (!"orders".equals(type) && !"promotions".equals(type)
+                    && !"account".equals(type) && !"new_items".equals(type)) return false;
+            context.getSharedPreferences("souqna", Context.MODE_PRIVATE)
+                    .edit().putBoolean("notification_" + type, enabled).apply();
+            return true;
         }
     }
 }
