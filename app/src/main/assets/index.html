@@ -343,79 +343,160 @@ main{padding-top:11px!important}
 }
 
 
-/* Reference-matched Souqna hero banner — scoped only to .welcome-hero */
+/* High-end Souqna hero — phone showcase on the LEFT, all changes scoped to this banner */
 .welcome-hero{
- direction:rtl;position:relative;isolation:isolate;overflow:hidden;
- display:grid;grid-template-columns:62% 38%;grid-template-rows:minmax(0,1fr) auto auto;
- min-height:500px;padding:18px 15px 15px;gap:10px;
- border:2px solid #f7d45b;border-radius:30px;
- background:
-  radial-gradient(ellipse 135% 45% at 48% 112%,transparent 48%,#ff8b08 49%,#ffb51e 51%,#ffe36b 52%,#e8a927 53%,transparent 55%),
-  radial-gradient(ellipse 120% 56% at 0% -7%,transparent 49%,#ff7900 50%,#ffad12 52%,#ffe56b 53%,#e99b12 54%,transparent 57%),
-  radial-gradient(ellipse 100% 90% at 104% 48%,#087d4d 0%,#00482f 70%,#003522 100%),
-  linear-gradient(135deg,#003c2a 0%,#005b3b 48%,#003622 100%);
- box-shadow:0 18px 40px #00291e66,0 0 22px #f5cf4d77,inset 0 0 0 2px #fff4,inset 0 0 38px #f6d45a18;
+  direction:rtl;
+  grid-template-columns:62% 38%;
+  grid-template-rows:minmax(0,1fr) auto auto;
+  min-height:485px;
+  padding:19px 15px 15px;
+  gap:11px;
+  border:2px solid #e9cb60;
+  border-radius:30px;
+  background:
+    radial-gradient(ellipse at 17% 68%,#f4ca5a55 0,transparent 28%),
+    radial-gradient(ellipse at 84% 6%,#0ba66c55 0,transparent 34%),
+    radial-gradient(ellipse at 55% 100%,#0a9b6750 0,transparent 38%),
+    linear-gradient(132deg,#00271d 0%,#004d34 48%,#002c20 100%);
+  box-shadow:0 22px 44px #00291e66,inset 0 0 0 2px #fff2,inset 0 0 34px #e9c65b12;
 }
 .welcome-hero:before{
- content:"";position:absolute;inset:-4%;z-index:-1;pointer-events:none;
- background:
-  radial-gradient(ellipse 75% 42% at -4% 8%,transparent 56%,#ff7800 57%,#ffb51a 59%,#ffe36c 60%,#f18b08 61%,transparent 64%),
-  radial-gradient(ellipse 78% 40% at 2% 91%,transparent 56%,#ff7900 57%,#ffb31b 59%,#ffe36b 60%,#ed8b09 61%,transparent 64%),
-  radial-gradient(ellipse at 78% 20%,#0c9a5a66 0,transparent 43%);
- filter:drop-shadow(0 0 10px #ffb51b);
+  width:100%;height:100%;
+  background:
+    linear-gradient(132deg,transparent 30%,#f1d36a24 30.4%,transparent 31.2%),
+    radial-gradient(ellipse at 20% 65%,#e9c4511c,transparent 36%),
+    linear-gradient(0deg,#001e1640,transparent 50%);
 }
 .welcome-hero:after{
- content:"";position:absolute;z-index:-1;pointer-events:none;
- width:74%;height:68%;left:-32%;top:16%;border:3px solid #ffdb62;border-radius:50%;
- box-shadow:0 0 0 5px #ff8b0a55,0 0 0 11px #ffbd2633,0 0 26px #ffe06b99;
- transform:rotate(-24deg);
+  width:320px;height:320px;left:-150px;top:-170px;
+  border:3px solid #f0d16a;
+  box-shadow:0 0 0 15px #ffffff0b,0 0 0 34px #ffffff07,0 0 42px #f4ca4b45;
 }
-.hero-copy{grid-column:1;grid-row:1;align-self:center;padding:3px 4px;position:relative;z-index:5}
-.hero-brand{display:flex;align-items:center;justify-content:center;gap:7px;margin:0 auto 8px;color:#fff;font-size:clamp(27px,7vw,39px);font-weight:1000;text-shadow:0 3px 9px #00190f}
-.hero-brand-bag{font-size:clamp(28px,7vw,39px);filter:drop-shadow(0 3px 5px #00180f)}
-.hero-brand small{display:block;font-size:10px;letter-spacing:4px;color:#ffe17a;align-self:flex-end;margin:0 0 4px -3px}
-.hero-copy .hero-kicker{font-size:clamp(10px,2.7vw,13px);padding:7px 11px;color:#fff6d1;border:1px solid #ffdf70;border-radius:28px;background:linear-gradient(100deg,#08794cdd,#005438dd);box-shadow:0 0 13px #f8cf4b66,inset 0 1px 0 #ffffff66}
-.hero-copy h1{font-size:clamp(25px,6.4vw,39px);line-height:1.35;margin:13px 0 7px;color:#fff;text-shadow:0 4px 12px #00180f99}
-.hero-copy h1 strong{color:#ffdb58;text-shadow:0 3px 13px #f4c34288}
-.hero-action-row{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;margin:9px 0 11px}
-.hero-action-row span{flex:1 1 20%;min-width:0;padding:8px 3px;text-align:center;white-space:nowrap;border:1px solid #ffdf69;border-radius:24px;background:linear-gradient(145deg,#087e50,#00452e);color:#fff8dc;font-size:clamp(10px,2.7vw,14px);font-weight:900;box-shadow:0 0 12px #f4c94b55,inset 0 1px 0 #ffffff55}
-.hero-copy p{font-size:clamp(11px,2.9vw,15px);line-height:1.85;margin:8px 0;color:#f7fff9;text-shadow:0 2px 7px #001c14}
-.hero-feature-list{gap:7px}
-.hero-feature-list span{font-size:clamp(9px,2.5vw,13px);padding:7px 9px;border-radius:24px;border:1px solid #ffdc65;background:linear-gradient(100deg,#08794cdd,#00432ddd);box-shadow:0 0 11px #f1c64c44,inset 0 1px 0 #ffffff44;font-weight:800}
-.hero-visual{grid-column:2;grid-row:1;min-height:290px;align-self:stretch;position:relative;z-index:3;display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 16px 18px #00170f99)}
-.hero-visual:before{content:"";position:absolute;left:-8%;right:-8%;bottom:5%;height:24px;border-radius:50%;background:radial-gradient(ellipse,#ffe36caa 0,#f18d1844 42%,transparent 72%);filter:blur(5px)}
-.hero-visual:after{content:"";position:absolute;left:-4%;bottom:7%;width:108%;height:16px;border:2px solid #ffdf68;border-radius:50%;box-shadow:0 0 18px #ffc52d99,0 7px 18px #001a12aa;transform:rotate(-7deg)}
-.hero-real-photo{position:absolute;left:2%;bottom:13%;width:94%;height:77%;object-fit:cover;object-position:center;border-radius:25px;border:3px solid #ffe078;box-shadow:0 16px 28px #00170f99,0 0 0 5px #ffad1c44,0 0 19px #ffd85d99}
-.hero-photo-caption{position:absolute;left:5%;bottom:15%;z-index:2;background:#005136ed;color:#fff;border:1px solid #ffdf69;border-radius:20px;padding:7px 12px;font-weight:900;box-shadow:0 0 13px #f5c94488}
-.hero-category-row{grid-column:1/3;grid-row:2;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;position:relative;z-index:5}
-.hero-category-row span{min-width:0;min-height:82px;padding:5px 3px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;overflow:hidden;border:1px solid #ffe071;border-radius:16px;background:linear-gradient(150deg,#0b8b56,#005034 76%,#003b29);color:#fff;font-size:clamp(9px,2.4vw,12px);font-weight:900;box-shadow:0 7px 15px #001b1466,0 0 12px #f5ce4c55,inset 0 1px 0 #ffffff55}
-.hero-category-row span img{width:100%;height:44px;object-fit:cover;border-radius:10px;box-shadow:0 3px 8px #001b1466}
-.hero-category-row b{display:none}
-.hero-trust-row{grid-column:1/3;grid-row:3;gap:8px;position:relative;z-index:5}
-.hero-trust-row span{min-height:67px;padding:7px 3px;display:flex;flex-direction:column;gap:3px;border:1px solid #ffe071;border-radius:18px;background:linear-gradient(145deg,#0a8c56,#005034 75%,#003a28);font-size:clamp(11px,3vw,16px);white-space:normal;box-shadow:0 7px 16px #001a145c,0 0 13px #f4cc4d55,inset 0 1px 0 #ffffff55}
-.hero-trust-row b{font-size:clamp(24px,6vw,34px);line-height:1.1;color:#ffdf64;filter:drop-shadow(0 2px 3px #001b14)}
+.hero-copy{grid-column:1;grid-row:1;align-self:center;padding:5px 4px;position:relative;z-index:5}
+.hero-copy .hero-kicker{
+  font-size:clamp(10px,2.7vw,13px);padding:7px 11px;
+  color:#fff5c9;border:1px solid #f2d675;background:linear-gradient(100deg,#ffffff25,#ffffff0c);
+  box-shadow:0 5px 16px #001b1455,inset 0 1px 0 #fff4;
+}
+.hero-copy h1{font-size:clamp(26px,6.6vw,39px);line-height:1.35;margin:14px 0 5px;text-shadow:0 4px 12px #00180f99}
+.hero-copy h1 strong{color:#ffdc61;text-shadow:0 3px 13px #f4c34266}
+.hero-slogan{
+  display:inline-block;width:max-content;max-width:100%;margin:10px 0;padding:8px 14px;
+  font-size:clamp(14px,3.5vw,19px);background:linear-gradient(100deg,#087b50,#00452f);
+  border:1px solid #f1d46a;box-shadow:0 6px 17px #001d165c,inset 0 1px 0 #ffffff30;
+}
+.hero-copy p{font-size:clamp(12px,3vw,15px);line-height:1.9;margin:9px 0;color:#f5fff8;text-shadow:0 2px 7px #001c14}
+.hero-feature-list{gap:8px}
+.hero-feature-list span{
+  font-size:clamp(10px,2.6vw,13px);padding:8px 10px;border-radius:12px;
+  border:1px solid #efd36e;background:linear-gradient(100deg,#ffffff20,#ffffff0b);
+  box-shadow:0 4px 12px #001d1645,inset 0 1px 0 #ffffff25;font-weight:800;
+}
+.hero-visual{
+  grid-column:2;grid-row:1;min-height:290px;align-self:stretch;position:relative;z-index:3;
+  filter:drop-shadow(0 17px 18px #00170f99);
+}
+.hero-visual:before{
+  content:"";position:absolute;left:0;right:0;bottom:9px;height:32px;border-radius:50%;
+  background:radial-gradient(ellipse,#f5d56b99 0,#e9bb3c44 38%,transparent 72%);
+  filter:blur(5px);
+}
+.hero-visual:after{
+  content:"";position:absolute;left:3%;bottom:12px;width:94%;height:16px;
+  border:2px solid #f2d36a;border-radius:50%;
+  background:linear-gradient(90deg,#b17b22,#ffe98a 35%,#c08b2c 65%,#f6d66a);
+  box-shadow:0 8px 18px #001a12aa,0 0 24px #f3d15b55;
+}
+.hero-phone{
+  left:4%;bottom:27px;width:clamp(100px,28vw,132px);height:clamp(205px,54vw,250px);
+  border:7px solid #111e1b;border-radius:29px;
+  background:linear-gradient(180deg,#eafff3 0 22%,#fff 22% 100%);
+  transform:rotate(-9deg);
+  box-shadow:0 18px 30px #00130fb8,0 0 0 2px #d6c16d, inset 0 0 0 1px #64796e;
+  overflow:hidden;
+}
+.hero-phone:after{
+  content:"";position:absolute;inset:0;pointer-events:none;border-radius:21px;
+  background:linear-gradient(112deg,#ffffff80 0%,transparent 20% 72%,#ffffff24 100%);
+}
+.phone-speaker{height:6px;width:34px;border-radius:8px;background:#111e1b;margin:5px auto 7px}
+.phone-brand{font-size:14px;font-weight:900;color:#087849;margin-top:4px}
+.phone-search{font-size:7px;color:#45665a;background:#edf7f0;border:1px solid #d9eadf;border-radius:10px;padding:5px;margin:6px 4px 0}
+.phone-shop{font-size:32px;margin-top:9px;filter:drop-shadow(0 3px 2px #b8c9be)}
+.phone-cart{font-size:39px;margin-top:1px;filter:drop-shadow(0 4px 2px #aab9af)}
+.hero-city{opacity:.5;bottom:28px}
+.hero-city i{background:linear-gradient(90deg,#f1d47a,#46bd8b)}
+.hero-city b{font-size:30px;bottom:52px;color:#f4d16b}
+.hero-pyramids{position:absolute;left:0;bottom:94px;color:#f7d66a;font-size:29px;letter-spacing:-8px;text-shadow:0 3px 10px #001b14}
+.hero-bags{font-size:clamp(38px,10vw,52px);left:-1%;bottom:25px;z-index:4;filter:drop-shadow(0 7px 6px #001b14aa)}
+.hero-category-row{
+  grid-column:1/3;grid-row:2;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;
+  position:relative;z-index:5;
+}
+.hero-category-row span{
+  min-width:0;min-height:82px;padding:7px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;
+  border:1px solid #f1d36c;border-radius:15px;background:linear-gradient(150deg,#08784e,#003523);
+  color:#fff;font-size:clamp(9px,2.4vw,12px);font-weight:900;
+  box-shadow:0 7px 15px #001b1466,inset 0 1px 0 #ffffff2b,inset 0 -8px 16px #001e1733;
+}
+.hero-category-row b{font-size:clamp(24px,6.2vw,36px);line-height:1.2;filter:drop-shadow(0 3px 3px #001b14)}
+.hero-trust-row{grid-column:1/3;grid-row:3;gap:8px}
+.hero-trust-row span{
+  min-height:67px;padding:7px 3px;display:flex;flex-direction:column;gap:3px;
+  border:1px solid #f2d46d;border-radius:17px;background:linear-gradient(145deg,#08784e,#003322);
+  font-size:clamp(11px,3vw,16px);white-space:normal;
+  box-shadow:0 7px 16px #001a145c,inset 0 1px 0 #ffffff30;
+}
+.hero-trust-row b{font-size:clamp(24px,6vw,34px);line-height:1.1;color:#ffdf69;filter:drop-shadow(0 2px 3px #001b14)}
 @media(max-width:390px){
- .welcome-hero{min-height:470px;padding:12px 8px 11px;grid-template-columns:62% 38%;gap:6px;border-radius:25px}
- .hero-visual{min-height:235px}
- .hero-brand{font-size:25px;margin-bottom:5px}
- .hero-brand-bag{font-size:27px}
- .hero-brand small{font-size:8px;letter-spacing:3px}
- .hero-copy h1{font-size:21px;margin:9px 0 5px}
+ .welcome-hero{min-height:445px;padding:13px 9px 12px;grid-template-columns:64% 36%;gap:7px}
+ .hero-visual{min-height:248px}
+ .hero-copy h1{font-size:23px;margin-top:10px}
  .hero-copy .hero-kicker{font-size:9px;padding:6px 7px}
- .hero-action-row{gap:3px;margin:7px 0}
- .hero-action-row span{font-size:9px;padding:7px 2px}
- .hero-copy p{font-size:9px;line-height:1.7}
- .hero-feature-list span{font-size:8px;padding:5px 6px}
- .hero-real-photo{height:74%;bottom:14%;border-radius:18px}
- .hero-photo-caption{font-size:9px;padding:5px 7px}
+ .hero-slogan{font-size:13px;padding:6px 8px}
+ .hero-copy p{font-size:10px;line-height:1.75}
+ .hero-feature-list span{font-size:9px;padding:6px}
+ .hero-phone{width:clamp(91px,27vw,108px);height:clamp(190px,52vw,218px);left:1%;bottom:26px}
  .hero-category-row{gap:4px}
- .hero-category-row span{min-height:65px;font-size:8px;border-radius:12px}
- .hero-category-row span img{height:34px}
+ .hero-category-row span{min-height:68px;font-size:8px;border-radius:12px}
+ .hero-category-row b{font-size:23px}
  .hero-trust-row{gap:4px}
- .hero-trust-row span{min-height:55px;font-size:9px;border-radius:13px}
- .hero-trust-row b{font-size:22px}
+ .hero-trust-row span{min-height:58px;font-size:10px;border-radius:13px}
+ .hero-trust-row b{font-size:23px}
+ .hero-bags{left:-3%;bottom:23px;font-size:36px}
 }
-@media(min-width:391px) and (max-width:600px){.welcome-hero{min-height:510px}.hero-copy h1{font-size:clamp(24px,6vw,34px)}}
+
+
+/* Bright premium Souqna hero: vivid emerald, vivid orange and luminous gold curves */
+.welcome-hero{
+ background:
+  radial-gradient(ellipse 118% 34% at 54% 112%,#ff8a16 0%,#f56b0b 35%,#e9b52f 37%,#f5d86b 39%,transparent 43%),
+  radial-gradient(ellipse 95% 150% at -7% 48%,#ffb12b 0%,#ff790b 35%,#f45b08 41%,#ffd64f 43.5%,#ffe88a 45%,transparent 47%),
+  radial-gradient(ellipse 72% 80% at 96% 8%,#0b9a5b88 0%,transparent 70%),
+  linear-gradient(128deg,#008d55 0%,#006b43 42%,#00452f 76%,#003a29 100%);
+ border:2px solid #f6d65e;
+ box-shadow:0 14px 34px #003d2a55,0 0 18px #f5c94355,inset 0 2px 0 #fff8c477,inset 0 -10px 24px #002d1e66;
+}
+.welcome-hero:after{border-color:#ffe58b;box-shadow:0 0 0 5px #ffbd3822,0 0 0 22px #ffffff10,0 0 26px #ffd84c66}
+.hero-kicker{background:linear-gradient(100deg,#12a96a,#007746 58%,#005b3b);border-color:#ffdc65;box-shadow:0 0 12px #f8cf4b55,inset 0 1px 0 #ffffff55}
+.hero-slogan{background:linear-gradient(100deg,#00a663 0%,#00834e 48%,#00613e 100%);border-color:#ffdc65;box-shadow:0 0 13px #f5ca4655,inset 0 1px 0 #ffffff55}
+.hero-category-row span,.hero-trust-row span{background:linear-gradient(145deg,#10a866 0%,#00824e 48%,#004b32 100%);border-color:#ffd957;box-shadow:0 7px 16px #002d1e88,0 0 10px #f6d45b44,inset 0 1px 0 #ffffff55}
+
+/* Real photographic hero artwork */
+.hero-visual{display:flex;align-items:center;justify-content:center;filter:none}
+.hero-visual:before,.hero-visual:after{display:none}
+.hero-real-photo{position:absolute;left:2%;bottom:12%;width:94%;height:78%;object-fit:cover;object-position:center;border-radius:24px;border:3px solid #f1d36c;box-shadow:0 16px 28px #00170f99,0 0 0 5px #ffffff18}
+.hero-photo-caption{position:absolute;left:5%;bottom:14%;z-index:2;background:#003b28dd;color:#fff;border:1px solid #f1d36c;border-radius:14px;padding:7px 12px;font-weight:900;box-shadow:0 5px 14px #00170f88}
+.hero-category-row span{overflow:hidden;padding:5px 3px;gap:5px}
+.hero-category-row span img{width:100%;height:44px;object-fit:cover;border-radius:9px;box-shadow:0 3px 8px #001b1466}
+.hero-category-row b{display:none}
+@media(max-width:390px){.hero-real-photo{height:75%;bottom:13%;border-radius:17px}.hero-photo-caption{font-size:10px;padding:5px 7px}.hero-category-row span img{height:34px}}
+
+/* Real category photos in home tiles */
+.category-icon{width:100%;height:92px;border-radius:15px;overflow:hidden;background:#e8f4ec;margin:0 auto 9px;display:block}
+.category-icon img{display:block;width:100%;height:100%;object-fit:cover}
+.category-tile{overflow:hidden}
+@media(max-width:390px){.category-icon{height:82px;width:100%;border-radius:13px}}
 /* Product detail view */
 .souqna-product-detail{position:fixed;inset:0;z-index:3500;background:#0b2018c9;display:flex;align-items:flex-end;justify-content:center;padding:12px}
 .souqna-product-detail-panel{width:min(560px,100%);max-height:92vh;overflow:auto;background:#fff;border-radius:24px 24px 18px 18px;padding:16px;box-shadow:0 18px 60px #0006}
@@ -472,10 +553,9 @@ main{padding-top:11px!important}
   <section id="homePage" class="page active">
     <div class="welcome-hero">
       <div class="hero-copy">
-        <div class="hero-brand"><span class="hero-brand-bag">🛍️</span><span>سوقنا</span><small>Sooqna</small></div>
-        <div class="hero-kicker">سوق واحد لكل احتياجاتك</div>
+        <div class="hero-kicker">🛍️ سوقنا — سوق واحد لكل احتياجاتك</div>
         <h1>أهلاً بيك في <strong>سوقنا</strong></h1>
-        <div class="hero-action-row"><span>🛒 تسوّق</span><span>🏷️ بيع</span><span>🧺 اشترِ</span><span>📣 أعلن</span></div>
+        <div class="hero-slogan">تسوّق <i>•</i> بيع <i>•</i> اشتري</div>
         <p>اطلب خدمة من محلات وخدمات منطقتك بكل سهولة وأمان</p>
         <div class="hero-feature-list">
           <span>🏪 محلات وخدمات في مكان واحد</span>
