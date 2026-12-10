@@ -8,6 +8,13 @@
         android:theme="@style/Theme.Souqna"
         android:usesCleartextTraffic="false">
 
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_icon"
+            android:resource="@drawable/ic_souqna_notification" />
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_channel_id"
+            android:value="souqna_orders" />
+
         <activity
             android:name=".MainActivity"
             android:exported="true"

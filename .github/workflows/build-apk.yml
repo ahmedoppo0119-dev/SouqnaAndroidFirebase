@@ -8,6 +8,8 @@ on:
       - souqna-v114-account-fix-release
       - souqna-v117-order-items-fix
       - souqna-v133-order-separation-nav
+      - souqna-fix-account-switch-order-identity
+      - fix/checkout-session-shape-178
   pull_request:
     branches:
       - main
