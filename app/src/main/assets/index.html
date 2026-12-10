@@ -2583,9 +2583,17 @@ renderProducts=function(data,targetId='products'){
  if(!list.length){el.innerHTML='<div class="empty">لا توجد منتجات متاحة</div>';return;}
  const map={};shops.forEach(x=>map[x.id]=x.name);const u=souqnaCurrentIdentity();
  el.innerHTML=list.map(p=>{
+  const pid=JSON.stringify(String(p.id));
   const own=u&&(String(p.owner_id||'')===String(u.id)||(currentSellerShop&&String(p.shop_id)===String(currentSellerShop.id)));
-  return '<article class="card product"><div class="product-media">'+(p.image_url?'<img src="'+esc(p.image_url)+'" alt="'+esc(p.name)+'" loading="lazy" onerror="this.style.display=\'none\'">':'<span class="product-placeholder">📦</span>')+'<button class="add product-add" onclick="addToCart(\''+esc(p.id)+'\')">+</button></div><div class="product-info"><div class="name">'+esc(p.name)+'</div><div class="muted">'+esc(map[p.shop_id]||'إعلان مباشر')+'</div><div class="price">'+money(p.price)+'</div></div>'+(own?'<div style="display:flex;gap:6px;flex-wrap:wrap"><button class="add" onclick="souqnaEditOwnedProduct(\''+esc(p.id)+'\').catch(e=>showToast(\'تعذر التعديل\',e.message))">تعديل</button><button class="add" style="background:#b3261e" onclick="souqnaDeleteOwnedProduct(\''+esc(p.id)+'\').catch(e=>showToast(\'تعذر الحذف\',e.message))">حذف</button></div>':'')+'</article>';
+  return `<article class="card product" role="button" tabindex="0" style="cursor:pointer" aria-label="عرض تفاصيل ${esc(p.name)}" onclick='openProductDetails(${pid})' onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openProductDetails(${pid})}">
+   <div class="product-media">${p.image_url?`<img src="${esc(p.image_url)}" alt="${esc(p.name)}" loading="lazy" onerror="this.style.display='none'">`:'<span class="product-placeholder">📦</span>'}
+    <button class="add product-add" onclick="event.stopPropagation();addToCart(${pid})">+</button>
+   </div>
+   <div class="product-info"><div class="name">${esc(p.name)}</div><div class="muted">${esc(map[p.shop_id]||'إعلان مباشر')}</div><div class="price">${money(p.price)}</div></div>
+   ${own?'<div style="display:flex;gap:6px;flex-wrap:wrap"><button class="add" onclick="event.stopPropagation();souqnaEditOwnedProduct('+pid+').catch(e=>showToast(\'تعذر التعديل\',e.message))">تعديل</button><button class="add" style="background:#b3261e" onclick="event.stopPropagation();souqnaDeleteOwnedProduct('+pid+').catch(e=>showToast(\'تعذر الحذف\',e.message))">حذف</button></div>':''}
+  </article>`;
  }).join('');
+}
 };
 loadMyAds=async function(){
  const box=document.getElementById('myAdsList'),u=souqnaCurrentIdentity();if(!box)return;if(!u){box.textContent='سجّل الدخول أولًا.';return;}box.textContent='جاري تحميل إعلاناتك...';
