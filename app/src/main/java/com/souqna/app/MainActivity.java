@@ -112,6 +112,8 @@ public class MainActivity extends AppCompatActivity {
     private void createChannel(NotificationManager manager, String id, String name, String description) {
         NotificationChannel channel = new NotificationChannel(id, name, NotificationManager.IMPORTANCE_HIGH);
         channel.setDescription(description);
+        // Allow supported Android launchers to show a badge/dot on the Souqna app icon.
+        channel.setShowBadge(true);
         manager.createNotificationChannel(channel);
     }
 
