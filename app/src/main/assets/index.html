@@ -534,6 +534,44 @@ main{padding-top:11px!important}
  .welcome-hero .hero-gold-orbit-one{width:125%;left:-13%}
  .welcome-hero .hero-gold-orbit-two{width:100%;left:-1%}
 }
+/* Gold round display table beneath phone + vivid orange field behind hero category tiles */
+.welcome-hero .hero-visual{position:relative;isolation:isolate}
+.welcome-hero .hero-visual:before{
+ display:block;content:"";position:absolute;z-index:2;pointer-events:none;
+ width:118%;height:23px;left:50%;bottom:9%;transform:translateX(-50%) rotate(-4deg);
+ border-radius:50%;
+ background:linear-gradient(180deg,#fff1a6 0%,#f9d45a 20%,#bd8018 46%,#ffe58a 68%,#a66d12 100%);
+ border:2px solid #ffeb9a;
+ box-shadow:0 0 0 2px #8f6014,0 0 12px #ffdc65,0 8px 13px #00180f99;
+}
+.welcome-hero .hero-visual:after{
+ display:block;content:"";position:absolute;z-index:1;pointer-events:none;
+ width:72%;height:15px;left:50%;bottom:4%;transform:translateX(-50%);
+ border-radius:50%;
+ background:linear-gradient(180deg,#f6d66b,#9d6915 55%,#ffeb9a);
+ box-shadow:0 0 12px #fbd75eaa,0 5px 9px #00170f88;
+}
+.welcome-hero .hero-device{z-index:4}
+.welcome-hero .hero-gold-orbit{z-index:3}
+.welcome-hero .hero-photo-caption{z-index:5}
+.welcome-hero .hero-category-row{
+ position:relative;isolation:isolate;padding:10px 7px 8px;margin:3px -4px 0;
+ border:1px solid #ffcf36;border-radius:20px;
+ background:linear-gradient(135deg,#ffb000 0%,#ff7800 34%,#ff5a00 68%,#ff9b00 100%);
+ box-shadow:0 0 0 2px #ffe16a66,0 0 18px #ff8a00aa,inset 0 1px 0 #fff2a8;
+}
+.welcome-hero .hero-category-row:before{
+ content:"";position:absolute;z-index:-1;inset:-5px;border-radius:23px;pointer-events:none;
+ background:radial-gradient(ellipse at 50% 50%,#ffb000 0%,#ff7100 58%,#f04b00 100%);
+ filter:blur(7px);opacity:.95;
+}
+.welcome-hero .hero-category-row span{position:relative;z-index:1}
+@media(max-width:390px){
+ .welcome-hero .hero-visual:before{width:122%;height:19px;bottom:9%}
+ .welcome-hero .hero-visual:after{width:75%;height:12px;bottom:4%}
+ .welcome-hero .hero-category-row{padding:7px 5px 6px;margin:2px -3px 0;border-radius:16px}
+ .welcome-hero .hero-category-row:before{border-radius:19px}
+}
 /* Product detail view */
 .souqna-product-detail{position:fixed;inset:0;z-index:3500;background:#0b2018c9;display:flex;align-items:flex-end;justify-content:center;padding:12px}
 .souqna-product-detail-panel{width:min(560px,100%);max-height:92vh;overflow:auto;background:#fff;border-radius:24px 24px 18px 18px;padding:16px;box-shadow:0 18px 60px #0006}
