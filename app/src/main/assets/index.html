@@ -466,6 +466,28 @@ main{padding-top:11px!important}
  .hero-bags{left:-3%;bottom:23px;font-size:36px}
 }
 
+
+/* Real category photos in home tiles */
+.category-icon{width:100%;height:92px;border-radius:15px;overflow:hidden;background:#e8f4ec;margin:0 auto 9px;display:block}
+.category-icon img{display:block;width:100%;height:100%;object-fit:cover}
+.category-tile{overflow:hidden}
+@media(max-width:390px){.category-icon{height:82px;width:100%;border-radius:13px}}
+/* Product detail view */
+.souqna-product-detail{position:fixed;inset:0;z-index:3500;background:#0b2018c9;display:flex;align-items:flex-end;justify-content:center;padding:12px}
+.souqna-product-detail-panel{width:min(560px,100%);max-height:92vh;overflow:auto;background:#fff;border-radius:24px 24px 18px 18px;padding:16px;box-shadow:0 18px 60px #0006}
+.souqna-product-detail-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.souqna-product-detail-close{border:0;background:#edf5ef;color:#174b32;border-radius:50%;width:38px;height:38px;font-size:22px}
+.souqna-product-detail-image{width:100%;height:260px;object-fit:contain;border-radius:17px;background:#f1f5f2}
+.souqna-product-detail-price{font-size:25px;font-weight:900;color:#bd3434;margin:12px 0}
+.souqna-product-detail-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:15px}
+.product{cursor:pointer;align-items:stretch;flex-direction:column;justify-content:flex-start}
+.product-media{position:relative;width:100%;height:170px;overflow:hidden;border-radius:13px;background:#eff4f0;display:grid;place-items:center}
+.product-media img{width:100%;height:100%;object-fit:cover}
+.product-add{position:absolute;left:9px;bottom:9px;z-index:2;margin:0;width:40px;height:40px;border-radius:50%;font-size:23px;box-shadow:0 3px 10px #0002}
+.product-info{width:100%;min-width:0}
+.product-info .name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:390px){.product-media{height:145px}.souqna-product-detail-image{height:220px}}
+
 </style>
 
 <style id="managed-ads-styles">
@@ -536,19 +558,19 @@ main{padding-top:11px!important}
     </div>
     <div class="home-section-head"><h2>تصفّح الأقسام</h2><span class="section-hint">اختار اللي بتدور عليه</span></div>
     <div class="category-grid">
-      <button class="category-tile" onclick="openHomeShortcut('shops')"><span class="category-icon">🏪</span><b>محلات وخدمات</b><small>اكتشف المحلات</small></button>
-      <button class="category-tile" onclick="openHomeShortcut('produce')"><span class="category-icon">🥬</span><b>خضار وفاكهة</b><small>منتجات طازجة</small></button>
-      <button class="category-tile" onclick="openHomeShortcut('supermarket')"><span class="category-icon">🧺</span><b>سوبر ماركت</b><small>احتياجات البيت</small></button>
-      <button class="category-tile" onclick="showPage('realestate')"><span class="category-icon">🏠</span><b>عقارات</b><small>بيع وإيجار</small></button>
-      <button class="category-tile" onclick="openSouqnaCategory('electronics')"><span class="category-icon">📱</span><b>إلكترونيات</b><small>موبايلات وأجهزة</small></button>
-      <button class="category-tile" onclick="openSouqnaCategory('pharmacy')"><span class="category-icon">💊</span><b>صيدلية</b><small>منتجات صيدلية</small></button>
-      <button class="category-tile" onclick="openSouqnaCategory('clothing')"><span class="category-icon">👕</span><b>ملابس</b><small>ملابس وأزياء ومقاسات</small></button>
-      <button class="category-tile" onclick="openSouqnaCategory('cosmetics')"><span class="category-icon">💄</span><b>مستحضرات تجميل</b><small>مكياج وعناية بالبشرة والشعر</small></button>
-      <button class="category-tile" onclick="showPage('cars')"><span class="category-icon">🚗</span><b>بيع عربيتك</b><small>سيارات للبيع</small></button>
-      <button class="category-tile" onclick="showPage('used')"><span class="category-icon">♻️</span><b>سوق المستعمل</b><small>بيع وشراء المستعمل</small></button>
-      <button class="category-tile" onclick="showPage('couriers')"><span class="category-icon">🛵</span><b>مندوب منطقتك</b><small>توصيل محلي</small></button>
-      <button class="category-tile" onclick="showPage('crafts')"><span class="category-icon">🧰</span><b>صنايعي قريب منك</b><small>خدمات وحرفيين</small></button>
-      <button class="category-tile" onclick="showPage('materials')"><span class="category-icon">🧱</span><b>خاماتك</b><small>بناء وتشطيب</small></button>
+      <button class="category-tile" onclick="openHomeShortcut('shops')"><span class="category-icon"><img src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=480&q=82" alt="صورة حقيقية للقسم" loading="lazy"></span><b>محلات وخدمات</b><small>اكتشف المحلات</small></button>
+      <button class="category-tile" onclick="openHomeShortcut('produce')"><span class="category-icon"><img src="https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=480&q=82" alt="صورة حقيقية للقسم" loading="lazy"></span><b>خضار وفاكهة</b><small>منتجات طازجة</small></button>
+      <button class="category-tile" onclick="openHomeShortcut('supermarket')"><span class="category-icon"><img src="https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=480&q=82" alt="صورة حقيقية للقسم" loading="lazy"></span><b>سوبر ماركت</b><small>احتياجات البيت</small></button>
+      <button class="category-tile" onclick="showPage('realestate')"><span class="category-icon"><img src="https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=480&q=82" alt="صورة حقيقية للقسم" loading="lazy"></span><b>عقارات</b><small>بيع وإيجار</small></button>
+      <button class="category-tile" onclick="openSouqnaCategory('electronics')"><span class="category-icon"><img src="https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=480&q=82" alt="صورة حقيقية للقسم" loading="lazy"></span><b>إلكترونيات</b><small>موبايلات وأجهزة</small></button>
+      <button class="category-tile" onclick="openSouqnaCategory('pharmacy')"><span class="category-icon"><img src="https://images.unsplash.com/photo-1576602976047-174e57a47881?auto=format&fit=crop&w=480&q=82" alt="صورة حقيقية للقسم" loading="lazy"></span><b>صيدلية</b><small>منتجات صيدلية</small></button>
+      <button class="category-tile" onclick="openSouqnaCategory('clothing')"><span class="category-icon"><img src="https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=480&q=82" alt="صورة حقيقية للقسم" loading="lazy"></span><b>ملابس</b><small>ملابس وأزياء ومقاسات</small></button>
+      <button class="category-tile" onclick="openSouqnaCategory('cosmetics')"><span class="category-icon"><img src="https://images.unsplash.com/photo-1596462502278-27bfdc403348?auto=format&fit=crop&w=480&q=82" alt="صورة حقيقية للقسم" loading="lazy"></span><b>مستحضرات تجميل</b><small>مكياج وعناية بالبشرة والشعر</small></button>
+      <button class="category-tile" onclick="showPage('cars')"><span class="category-icon"><img src="https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=480&q=82" alt="صورة حقيقية للقسم" loading="lazy"></span><b>بيع عربيتك</b><small>سيارات للبيع</small></button>
+      <button class="category-tile" onclick="showPage('used')"><span class="category-icon"><img src="https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=480&q=82" alt="صورة حقيقية للقسم" loading="lazy"></span><b>سوق المستعمل</b><small>بيع وشراء المستعمل</small></button>
+      <button class="category-tile" onclick="showPage('couriers')"><span class="category-icon"><img src="https://images.unsplash.com/photo-1558981806-ec527fa84c39?auto=format&fit=crop&w=480&q=82" alt="صورة حقيقية للقسم" loading="lazy"></span><b>مندوب منطقتك</b><small>توصيل محلي</small></button>
+      <button class="category-tile" onclick="showPage('crafts')"><span class="category-icon"><img src="https://images.unsplash.com/photo-1530124566582-a618bc2615dc?auto=format&fit=crop&w=480&q=82" alt="صورة حقيقية للقسم" loading="lazy"></span><b>صنايعي قريب منك</b><small>خدمات وحرفيين</small></button>
+      <button class="category-tile" onclick="showPage('materials')"><span class="category-icon"><img src="https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=480&q=82" alt="صورة حقيقية للقسم" loading="lazy"></span><b>خاماتك</b><small>بناء وتشطيب</small></button>
     </div>
     <div class="featured-head"><h2>⭐ خدمات مميزة</h2></div>
     <div class="featured-grid">
@@ -941,10 +963,10 @@ function renderProducts(data,targetId='products'){
  let list=targetId==='shopProducts'&&selectedShop?data.filter(p=>String(p.shop_id)===String(selectedShop.id)):data;
  if(!list.length){el.innerHTML='<div class="empty">لا توجد منتجات متاحة</div>';return}
  const map={};shops.forEach(s=>map[s.id]=s.name);
- el.innerHTML=list.map(p=>`<article class="card product">
+ el.innerHTML=list.map(p=>`<article class="card product" role="button" tabindex="0" aria-label="عرض تفاصيل ${esc(p.name)}" onclick="openProductDetails('${esc(p.id)}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openProductDetails('${esc(p.id)}')}">
   <div class="product-media">
    ${p.image_url?`<img src="${esc(p.image_url)}" alt="${esc(p.name)}" loading="lazy" onerror="this.style.display='none';this.parentElement.classList.add('no-image')">`:'<span class="product-placeholder">📦</span>'}
-   <button class="add product-add" aria-label="أضف ${esc(p.name)} للسلة" onclick="addToCart('${esc(p.id)}')">+</button>
+   <button class="add product-add" aria-label="أضف ${esc(p.name)} للسلة" onclick="event.stopPropagation();addToCart('${esc(p.id)}')">+</button>
   </div>
   <div class="product-info">
    <div class="name" title="${esc(p.name)}">${esc(p.name)}</div>
@@ -952,6 +974,19 @@ function renderProducts(data,targetId='products'){
    <div class="price">${money(p.price)}</div>
   </div>
  </article>`).join('');
+}
+function openProductDetails(id){
+ const p=products.find(x=>String(x.id)===String(id));
+ if(!p){showToast('المنتج','المنتج غير متاح حاليًا.');return;}
+ const shop=shops.find(x=>String(x.id)===String(p.shop_id));
+ document.getElementById('souqnaProductDetail')?.remove();
+ const modal=document.createElement('div');modal.id='souqnaProductDetail';modal.className='souqna-product-detail';
+ modal.addEventListener('click',e=>{if(e.target===modal)modal.remove();});
+ const image=p.image_url?'<img class="souqna-product-detail-image" src="'+esc(p.image_url)+'" alt="'+esc(p.name)+'" onerror="this.style.display=\'none\'">':'<div class="souqna-product-detail-image" style="display:grid;place-items:center;font-size:64px">📦</div>';
+ const phone=String(p.phone||shop?.phone||'').trim();
+ const description=String(p.description||'').trim();
+ modal.innerHTML='<section class="souqna-product-detail-panel" role="dialog" aria-modal="true" aria-label="تفاصيل المنتج"><div class="souqna-product-detail-head"><b>تفاصيل المنتج</b><button class="souqna-product-detail-close" type="button" aria-label="إغلاق" onclick="document.getElementById(\'souqnaProductDetail\')?.remove()">×</button></div>'+image+'<h2 style="margin-top:14px">'+esc(p.name)+'</h2><div class="muted" style="margin-top:7px">'+esc(shop?.name||'إعلان مباشر')+'</div><div class="souqna-product-detail-price">'+money(p.price)+'</div><div style="line-height:1.9;color:#43574b;white-space:pre-wrap">'+esc(description||'لا يوجد وصف إضافي لهذا المنتج.')+'</div>'+(p.category?'<div class="muted" style="margin-top:10px">القسم: '+esc(p.category)+'</div>':'')+(phone?'<div style="margin-top:10px">📞 رقم التواصل: <b>'+esc(phone)+'</b></div>':'')+'<div class="souqna-product-detail-actions"><button class="checkout" style="margin-top:0" onclick="document.getElementById(\'souqnaProductDetail\')?.remove();addToCart(\''+esc(p.id)+'\')">أضف للسلة</button>'+(phone?'<a class="add" style="margin:0;display:grid;place-items:center;text-decoration:none" href="tel:'+esc(phone)+'">اتصال بالبائع</a>':'<button class="add" style="margin:0;background:#65766b" onclick="document.getElementById(\'souqnaProductDetail\')?.remove()">إغلاق</button>')+'</div></section>';
+ document.body.appendChild(modal);
 }
 function openShop(id){
  selectedShop=shops.find(s=>String(s.id)===String(id))||null;
