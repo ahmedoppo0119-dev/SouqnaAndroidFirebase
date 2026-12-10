@@ -467,6 +467,18 @@ main{padding-top:11px!important}
 }
 
 
+/* Refined emerald-and-gold hero with a subtle warm accent */
+.welcome-hero{
+ background:radial-gradient(ellipse at 88% 12%,#d88a2524 0%,transparent 34%),
+ linear-gradient(128deg,#003d2a 0%,#075b3d 48%,#087b50 78%,#a96b1d 145%);
+ border:1px solid #d7b45b;
+ box-shadow:0 13px 30px #06452a30,inset 0 1px 0 #f7d98255;
+}
+.welcome-hero:after{border-color:#e8bf6338;box-shadow:0 0 0 22px #e8bf6310,0 0 0 44px #e8bf6308}
+.hero-kicker{background:linear-gradient(100deg,#ffffff20,#d88a251b);border-color:#d9b75b88}
+.hero-slogan{background:linear-gradient(100deg,#ffffff12,#d88a251c);border-color:#d9b75b}
+.hero-category-row span,.hero-trust-row span{background:linear-gradient(145deg,#08784e,#003322 72%,#704715 150%);border-color:#d9b75b}
+
 /* Real photographic hero artwork */
 .hero-visual{display:flex;align-items:center;justify-content:center;filter:none}
 .hero-visual:before,.hero-visual:after{display:none}
@@ -2591,16 +2603,33 @@ renderProducts=function(data,targetId='products'){
  if(!list.length){el.innerHTML='<div class="empty">لا توجد منتجات متاحة</div>';return;}
  const map={};shops.forEach(x=>map[x.id]=x.name);const u=souqnaCurrentIdentity();
  el.innerHTML=list.map(p=>{
-  const pid=JSON.stringify(String(p.id));
-  const own=u&&(String(p.owner_id||'')===String(u.id)||(currentSellerShop&&String(p.shop_id)===String(currentSellerShop.id)));
-  return `<article class="card product" role="button" tabindex="0" style="cursor:pointer" aria-label="عرض تفاصيل ${esc(p.name)}" onclick='openProductDetails(${pid})' onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openProductDetails(${pid})}">
+  const pid=String(p.id).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+  const own=!!(u&&(String(p.owner_id||'')===String(u.id)||(currentSellerShop&&String(p.shop_id)===String(currentSellerShop.id))));
+  return `<article class="card product" data-product-card="1" data-product-id="${pid}" tabindex="0" style="cursor:pointer" aria-label="عرض تفاصيل ${esc(p.name)}">
    <div class="product-media">${p.image_url?`<img src="${esc(p.image_url)}" alt="${esc(p.name)}" loading="lazy" onerror="this.style.display='none'">`:'<span class="product-placeholder">📦</span>'}
-    <button class="add product-add" onclick="event.stopPropagation();addToCart(${pid})">+</button>
+    <button type="button" class="add product-add" data-product-action="cart" data-product-id="${pid}" aria-label="أضف للسلة">+</button>
    </div>
    <div class="product-info"><div class="name">${esc(p.name)}</div><div class="muted">${esc(map[p.shop_id]||'إعلان مباشر')}</div><div class="price">${money(p.price)}</div></div>
-   ${own?'<div style="display:flex;gap:6px;flex-wrap:wrap"><button class="add" onclick="event.stopPropagation();souqnaEditOwnedProduct('+pid+').catch(e=>showToast(\'تعذر التعديل\',e.message))">تعديل</button><button class="add" style="background:#b3261e" onclick="event.stopPropagation();souqnaDeleteOwnedProduct('+pid+').catch(e=>showToast(\'تعذر الحذف\',e.message))">حذف</button></div>':''}
+   ${own?`<div class="product-owner-actions" style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="add" data-product-action="edit" data-product-id="${pid}">تعديل</button><button type="button" class="add" style="background:#b3261e" data-product-action="delete" data-product-id="${pid}">حذف</button></div>`:''}
   </article>`;
  }).join('');
+ el.onclick=async function(event){
+  const actionButton=event.target.closest('[data-product-action]');
+  if(actionButton&&el.contains(actionButton)){
+   event.preventDefault();event.stopPropagation();
+   const id=actionButton.dataset.productId,action=actionButton.dataset.productAction;
+   if(action==='cart'){await addToCart(id);return;}
+   if(action==='edit'){try{await souqnaEditOwnedProduct(id);}catch(e){showToast('تعذر التعديل',e.message);}return;}
+   if(action==='delete'){try{await souqnaDeleteOwnedProduct(id);}catch(e){showToast('تعذر الحذف',e.message);}return;}
+  }
+  const card=event.target.closest('[data-product-card]');
+  if(card&&el.contains(card))openProductDetails(card.dataset.productId);
+ };
+ el.onkeydown=function(event){
+  if(event.key!=='Enter'&&event.key!==' ')return;
+  const card=event.target.closest('[data-product-card]');
+  if(card&&event.target===card){event.preventDefault();openProductDetails(card.dataset.productId);}
+ };
 };
 loadMyAds=async function(){
  const box=document.getElementById('myAdsList'),u=souqnaCurrentIdentity();if(!box)return;if(!u){box.textContent='سجّل الدخول أولًا.';return;}box.textContent='جاري تحميل إعلاناتك...';
