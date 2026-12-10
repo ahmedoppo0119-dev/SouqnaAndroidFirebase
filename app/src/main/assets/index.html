@@ -497,6 +497,43 @@ main{padding-top:11px!important}
 .category-icon img{display:block;width:100%;height:100%;object-fit:cover}
 .category-tile{overflow:hidden}
 @media(max-width:390px){.category-icon{height:82px;width:100%;border-radius:13px}}
+/* Gold-rimmed Souqna smartphone mockup — isolated to the hero artwork only */
+.welcome-hero .hero-visual{display:flex;align-items:center;justify-content:center;overflow:visible;filter:drop-shadow(0 12px 16px #00170f99)}
+.welcome-hero .hero-device{
+ position:relative;width:clamp(105px,29vw,142px);height:clamp(205px,56vw,260px);
+ padding:5px;border-radius:27px;
+ background:linear-gradient(135deg,#fff0a0 0%,#b98119 18%,#ffdf69 34%,#8c5c10 48%,#ffe995 65%,#bd841b 82%,#fff0a0 100%);
+ border:2px solid #ffe58a;
+ box-shadow:0 0 0 2px #9b6a16,0 0 0 5px #f8d65d66,0 0 24px #ffdb65aa,0 16px 28px #00150fbb;
+ transform:rotate(-7deg);z-index:3;
+}
+.welcome-hero .hero-device:before{content:"";position:absolute;inset:3px;border:1px solid #fff4c8;border-radius:22px;pointer-events:none;z-index:2}
+.welcome-hero .hero-device-screen{height:100%;width:100%;overflow:hidden;position:relative;border-radius:20px;background:linear-gradient(180deg,#f5fff9,#e8f5ed);padding:13px 6px 7px;color:#124c35;box-sizing:border-box}
+.welcome-hero .hero-device-notch{position:absolute;top:3px;left:50%;transform:translateX(-50%);width:37px;height:7px;background:#14251e;border-radius:0 0 8px 8px}
+.welcome-hero .hero-app-top{display:flex;align-items:center;justify-content:center;gap:3px;margin:5px 0 6px;color:#08764a;font-weight:1000;font-size:clamp(12px,3.2vw,16px);white-space:nowrap}
+.welcome-hero .hero-app-top span{font-size:14px}
+.welcome-hero .hero-app-top small{font-size:6px;letter-spacing:1px;align-self:flex-end;margin-bottom:2px;color:#b47b16}
+.welcome-hero .hero-app-search{border:1px solid #d7e6dc;background:#fff;border-radius:9px;padding:4px 5px;font-size:6px;color:#658071;text-align:right;white-space:nowrap}
+.welcome-hero .hero-app-chips{display:flex;gap:3px;margin:7px 0}
+.welcome-hero .hero-app-chips i{flex:1;text-align:center;font-style:normal;font-size:6px;padding:4px 1px;background:#e1f2e8;border:1px solid #c5dfcf;border-radius:7px;color:#08764a}
+.welcome-hero .hero-app-section{font-size:7px;font-weight:900;margin:5px 0 4px;text-align:right}
+.welcome-hero .hero-app-products{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+.welcome-hero .hero-app-products div{height:45px;border-radius:7px;background:#fff;border:1px solid #dce9df;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 2px 5px #17452b12}
+.welcome-hero .hero-app-products b{font-size:17px;line-height:1.1}
+.welcome-hero .hero-app-products small{font-size:6px;color:#315b47}
+.welcome-hero .hero-app-bottom{position:absolute;bottom:4px;left:5px;right:5px;display:flex;justify-content:space-around;padding-top:4px;border-top:1px solid #d5e5da;color:#08764a;font-size:10px}
+.welcome-hero .hero-gold-orbit{position:absolute;z-index:1;border:2px solid #ffdf70;border-radius:50%;box-shadow:0 0 8px #ffdb62,0 0 17px #e9a92366;pointer-events:none}
+.welcome-hero .hero-gold-orbit-one{width:118%;height:35%;left:-10%;top:35%;transform:rotate(-24deg)}
+.welcome-hero .hero-gold-orbit-two{width:90%;height:23%;left:2%;top:43%;border-width:1.5px;transform:rotate(22deg);opacity:.85}
+.welcome-hero .hero-visual:before,.welcome-hero .hero-visual:after{display:none}
+.welcome-hero .hero-photo-caption{left:50%;bottom:5%;transform:translateX(-50%);font-size:9px;padding:5px 9px;white-space:nowrap;z-index:4;border-color:#ffdf70;box-shadow:0 0 12px #ffd85d88}
+@media(max-width:390px){
+ .welcome-hero .hero-device{width:clamp(96px,29vw,116px);height:clamp(188px,56vw,218px);border-radius:24px}
+ .welcome-hero .hero-device-screen{border-radius:18px;padding-top:12px}
+ .welcome-hero .hero-app-products div{height:38px}
+ .welcome-hero .hero-gold-orbit-one{width:125%;left:-13%}
+ .welcome-hero .hero-gold-orbit-two{width:100%;left:-1%}
+}
 /* Product detail view */
 .souqna-product-detail{position:fixed;inset:0;z-index:3500;background:#0b2018c9;display:flex;align-items:flex-end;justify-content:center;padding:12px}
 .souqna-product-detail-panel{width:min(560px,100%);max-height:92vh;overflow:auto;background:#fff;border-radius:24px 24px 18px 18px;padding:16px;box-shadow:0 18px 60px #0006}
@@ -563,7 +600,24 @@ main{padding-top:11px!important}
         </div>
       </div>
       <div class="hero-visual" aria-hidden="true">
-        <img class="hero-real-photo" src="https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=720&q=88" alt="" loading="eager">
+        <div class="hero-gold-orbit hero-gold-orbit-one"></div>
+        <div class="hero-gold-orbit hero-gold-orbit-two"></div>
+        <div class="hero-device">
+          <div class="hero-device-screen">
+            <div class="hero-device-notch"></div>
+            <div class="hero-app-top"><span>🛍️</span><b>سوقنا</b><small>Sooqna</small></div>
+            <div class="hero-app-search">⌕ ابحث عن منتج أو محل</div>
+            <div class="hero-app-chips"><i>متاجر</i><i>عقارات</i><i>سيارات</i></div>
+            <div class="hero-app-section">الأقسام المميزة</div>
+            <div class="hero-app-products">
+              <div><b>🛒</b><small>تسوّق</small></div>
+              <div><b>🏷️</b><small>عروض</small></div>
+              <div><b>🏪</b><small>محلات</small></div>
+              <div><b>🚚</b><small>توصيل</small></div>
+            </div>
+            <div class="hero-app-bottom"><span>⌂</span><span>▦</span><span>🛒</span><span>☰</span></div>
+          </div>
+        </div>
         <div class="hero-photo-caption">سوقنا 🛍️</div>
       </div>
       <div class="hero-category-row" aria-label="أقسام سوقنا">
