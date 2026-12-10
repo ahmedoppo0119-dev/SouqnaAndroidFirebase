@@ -1758,7 +1758,17 @@ function souqnaRenderProducts(id,list,empty){
  const el=document.getElementById(id);if(!el)return;
  if(!list.length){el.innerHTML='<div class="empty">'+esc(empty)+'</div>';return;}
  const map={};shops.forEach(x=>map[x.id]=x.name);
- el.innerHTML=list.map(p=>'<article class="card product" role="button" tabindex="0" style="cursor:pointer" aria-label="عرض تفاصيل '+esc(p.name)+'" onclick="openProductDetails(\\''+esc(p.id)+'\\')" onkeydown="if(event.key===\\'Enter\\'||event.key===\\' \\'){event.preventDefault();openProductDetails(\\''+esc(p.id)+'\\')}"><div class="product-info"><div class="name">'+esc(p.name)+'</div><div class="muted">'+esc(map[p.shop_id]||'محل')+'</div><div class="price">'+money(p.price)+'</div><button class="add" onclick="event.stopPropagation();addToCart(\\''+esc(p.id)+'\\')">+ أضف للسلة</button></div></article>').join('');
+ el.innerHTML=list.map(p=>{
+  const pid=JSON.stringify(String(p.id));
+  return `<article class="card product" role="button" tabindex="0" style="cursor:pointer" aria-label="عرض تفاصيل ${esc(p.name)}" onclick='openProductDetails(${pid})' onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openProductDetails(${pid})}">
+   <div class="product-info">
+    <div class="name">${esc(p.name)}</div>
+    <div class="muted">${esc(map[p.shop_id]||'محل')}</div>
+    <div class="price">${money(p.price)}</div>
+    <button class="add" onclick="event.stopPropagation();addToCart(${pid})">+ أضف للسلة</button>
+   </div>
+  </article>`;
+ }).join('');
 }
 function souqnaRenderCategoryShops(id,kind){const el=document.getElementById(id);if(!el)return;const rows=shops.filter(sh=>souqnaClassify([sh.name,sh.category,sh.description].join(' '))===kind);renderShops(rows,id,'لا توجد محلات مسجلة في هذا القسم حتى الآن.');}
 function openSouqnaCategory(kind){if(kind==='electronics'||kind==='pharmacy'){showPage(kind);souqnaRenderCategoryShops(kind==='electronics'?'electronicsShops':'pharmacyShops',kind);souqnaRenderProducts(kind==='electronics'?'electronicsProducts':'pharmacyProducts',products.filter(p=>souqnaProductIn(p,kind)),'لا توجد منتجات منشورة في هذا القسم حتى الآن.');return;}if(kind==='clothing'||kind==='cosmetics'){const input=document.getElementById('search');if(input)input.value=kind==='clothing'?'ملابس':'مستحضرات تجميل';doSearch();return;}if(kind==='supermarket'||kind==='produce'){document.getElementById('search').value=kind==='supermarket'?'سوبر ماركت':'خضار';doSearch();}}
