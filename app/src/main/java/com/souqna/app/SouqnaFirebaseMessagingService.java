@@ -47,15 +47,23 @@ public class SouqnaFirebaseMessagingService extends FirebaseMessagingService {
                 PendingIntent.FLAG_ONE_SHOT | PendingIntent.FLAG_IMMUTABLE
         );
 
+        NotificationManager manager = getSystemService(NotificationManager.class);
+        int badgeCount = 1;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            for (android.service.notification.StatusBarNotification active : manager.getActiveNotifications()) {
+                if (channelId.equals(active.getNotification().getChannelId())) badgeCount++;
+            }
+        }
+
         NotificationCompat.Builder builder = new NotificationCompat.Builder(this, channelId)
                 .setSmallIcon(R.drawable.ic_souqna_notification)
                 .setContentTitle(title)
                 .setContentText(body)
                 .setPriority(NotificationCompat.PRIORITY_HIGH)
+                .setNumber(badgeCount)
                 .setAutoCancel(true)
                 .setContentIntent(pendingIntent);
 
-        NotificationManager manager = getSystemService(NotificationManager.class);
         manager.notify((int) System.currentTimeMillis(), builder.build());
     }
 }
