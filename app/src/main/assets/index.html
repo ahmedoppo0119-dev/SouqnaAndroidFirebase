@@ -2608,7 +2608,7 @@ loadMyAds=async function(){
   box.innerHTML=rows.map(x=>'<div class="order"><b>'+esc(x.row.title||x.row.name||'إعلان')+'</b><div class="muted">'+esc(x.type==='product'?'منتج مباشر':x.type)+'</div><div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:8px"><button class="add" onclick="editMyAd(\''+x.type+'\',\''+x.row.id+'\')">تعديل</button><button class="add" style="background:#b3261e" onclick="deleteMyAd(\''+x.type+'\',\''+x.row.id+'\')">حذف</button>'+(x.type==='product'?'<button class="add" style="background:#555" onclick="requestAdPromotion(\'product\',\''+x.row.id+'\')">ترويج</button>':'<button class="add" style="background:#555" onclick="requestAdPromotion(\''+x.type+'\',\''+x.row.id+'\')">ترويج</button>')+'</div></div>').join('');
  }catch(e){box.textContent='تعذر تحميل إعلاناتك: '+e.message;}
 };
-const souqnaOldEditMyAd=editMyAd,constSouqnaOldDeleteMyAd=deleteMyAd;
+const souqnaOldEditMyAd=editMyAd;const constSouqnaOldDeleteMyAd=deleteMyAd;
 editMyAd=function(type,id){if(type==='product')return souqnaEditOwnedProduct(id).catch(e=>showToast('تعذر التعديل',e.message));return souqnaOldEditMyAd(type,id);};
 deleteMyAd=function(type,id){if(type==='product')return souqnaDeleteOwnedProduct(id);return constSouqnaOldDeleteMyAd(type,id);};
 addSellerProduct=async function(){
