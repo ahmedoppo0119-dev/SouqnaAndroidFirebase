@@ -2543,6 +2543,7 @@ publishStandaloneProduct=async function(){if(!await souqnaEnsureBasicProfile('إ
 const souqnaOriginalOpenPaymentsProfileGate=souqnaOpenPaymentsCenter;
 souqnaOpenPaymentsCenter=async function(){
  await souqnaOriginalOpenPaymentsProfileGate();
+ await loadAccount();
  const form=document.getElementById('centerPayoutForm'),first=document.getElementById('centerPayoutFirstEntry');
  const complete=!!(String(account?.name||'').trim()&&String(account?.phone||'').trim());
  if(!complete){if(form)form.classList.add('hidden');if(first){first.classList.remove('hidden');first.innerHTML='لاختيار وسيلة استلام الأرباح، أكمل اسمك ورقم هاتفك أولًا من <button class="add" onclick="showPage(\'settings\')">الإعدادات</button>، ثم ارجع إلى الدفع والأرباح.';}}
