@@ -363,7 +363,7 @@ main{padding-top:11px!important}
   <section id="addAdPage" class="page">
 <button class="back" onclick="showPage('home')">← الرئيسية</button><h2>➕ أضف إعلانك</h2><p class="muted">اختار القسم المناسب، وهيظهر لك نموذج البيانات الخاص بيه.</p><div class="grid" style="margin-top:14px">
 <button class="category-tile" onclick="chooseAdCategory('used')"><span class="category-icon">♻️</span><b>مستعمل ومنتجات متنوعة</b></button><button class="category-tile" onclick="chooseAdCategory('cars')"><span class="category-icon">🚗</span><b>سيارات</b></button><button class="category-tile" onclick="chooseAdCategory('realestate')"><span class="category-icon">🏠</span><b>عقارات</b></button><button class="category-tile" onclick="chooseAdCategory('materials')"><span class="category-icon">🧱</span><b>خامات ومواد بناء</b></button><button class="category-tile" onclick="chooseAdCategory('crafts')"><span class="category-icon">🧰</span><b>صنايعي وخدمات</b></button><button class="category-tile" onclick="chooseAdCategory('couriers')"><span class="category-icon">🛵</span><b>مندوب توصيل</b></button><button class="category-tile" onclick="chooseAdCategory('electronics')"><span class="category-icon">📱</span><b>إلكترونيات</b></button><button class="category-tile" onclick="chooseAdCategory('pharmacy')"><span class="category-icon">💊</span><b>صيدلية</b></button><button class="category-tile" onclick="chooseAdCategory('clothing')"><span class="category-icon">👕</span><b>ملابس</b></button><button class="category-tile" onclick="chooseAdCategory('cosmetics')"><span class="category-icon">💄</span><b>مستحضرات تجميل</b></button><button class="category-tile" onclick="chooseAdCategory('supermarket')"><span class="category-icon">🧺</span><b>سوبر ماركت</b></button><button class="category-tile" onclick="chooseAdCategory('produce')"><span class="category-icon">🥬</span><b>خضار وفاكهة</b></button><button class="category-tile" onclick="chooseAdCategory('shops')"><span class="category-icon">🏪</span><b>محل / نشاط تجاري</b></button></div>
-<div id="standaloneProductCard" class="card" style="margin-top:14px"><h3>📦 نشر منتج بدون محل</h3><p class="muted">تقدر تنشر منتج باسم حسابك مباشرة، من غير ما تنشئ محل.</p><label>قسم المنتج<select id="standaloneProductCategory"><option value="عام">منتجات متنوعة</option><option value="ملابس">ملابس</option><option value="مستحضرات تجميل">مستحضرات تجميل</option><option value="إلكترونيات">إلكترونيات</option><option value="صيدلية">صيدلية</option><option value="سوبر ماركت">سوبر ماركت</option><option value="خضار وفاكهة">خضار وفاكهة</option><option value="مستعمل">مستعمل</option></select></label><div class="form"><input id="standaloneProductName" placeholder="اسم المنتج"><input id="standaloneProductPrice" type="number" min="0" step="0.01" placeholder="السعر بالجنيه"><input id="standaloneProductPhone" placeholder="رقم التواصل"><textarea id="standaloneProductDescription" rows="3" placeholder="وصف المنتج والمقاس واللون والتفاصيل"></textarea><label for="standaloneProductImage">📷 صورة المنتج</label><input id="standaloneProductImage" type="file" accept="image/*" style="display:block;width:100%;padding:10px;border:1px solid #dce8e0;border-radius:10px;background:#fff"><div id="standaloneProductImagePreview" class="muted">لم يتم اختيار صورة بعد</div><button class="checkout" onclick="publishStandaloneProduct()">نشر المنتج</button><div id="standaloneProductMsg" class="muted"></div></div></div><div class="card" style="margin-top:14px"><label style="display:flex;gap:9px;align-items:center"><input id="adPromotionOptional" type="checkbox"> أريد معرفة خيارات ترويج الإعلان المدفوع (اختياري)</label><p class="muted">النشر العادي لا يتطلب الترويج، ولن يتم خصم أي مبلغ بدون موافقتك.</p></div>
+<div id="standaloneProductCard" class="card" style="margin-top:14px"><h3>📦 نشر منتج بدون محل</h3><div class="notice">إضافة المنتج العادية مجانية. قد تظهر لك خيارات ترويج مدفوعة بشكل اختياري، ولن يتم خصم أي مبلغ دون موافقتك.</div><p class="muted">تقدر تنشر منتج باسم حسابك مباشرة، من غير ما تنشئ محل.</p><label>قسم المنتج<select id="standaloneProductCategory"><option value="عام">منتجات متنوعة</option><option value="ملابس">ملابس</option><option value="مستحضرات تجميل">مستحضرات تجميل</option><option value="إلكترونيات">إلكترونيات</option><option value="صيدلية">صيدلية</option><option value="سوبر ماركت">سوبر ماركت</option><option value="خضار وفاكهة">خضار وفاكهة</option><option value="مستعمل">مستعمل</option></select></label><div class="form"><input id="standaloneProductName" placeholder="اسم المنتج"><input id="standaloneProductPrice" type="number" min="0" step="0.01" placeholder="السعر بالجنيه"><input id="standaloneProductPhone" placeholder="رقم التواصل"><textarea id="standaloneProductDescription" rows="3" placeholder="وصف المنتج والمقاس واللون والتفاصيل"></textarea><label for="standaloneProductImage">📷 صورة المنتج</label><input id="standaloneProductImage" type="file" accept="image/*" style="display:block;width:100%;padding:10px;border:1px solid #dce8e0;border-radius:10px;background:#fff"><div id="standaloneProductImagePreview" class="muted">لم يتم اختيار صورة بعد</div><button class="checkout" onclick="publishStandaloneProduct()">نشر المنتج</button><div id="standaloneProductMsg" class="muted"></div></div></div><div class="card" style="margin-top:14px"><label style="display:flex;gap:9px;align-items:center"><input id="adPromotionOptional" type="checkbox"> أريد معرفة خيارات ترويج الإعلان المدفوع (اختياري)</label><p class="muted">النشر العادي لا يتطلب الترويج، ولن يتم خصم أي مبلغ بدون موافقتك.</p></div>
 <div class="card" style="margin-top:12px"><h3>إعلاناتي</h3><button class="add" onclick="loadMyAds()">تحديث إعلاناتي</button><div id="myAdsList" style="margin-top:10px"><div class="muted">اضغط تحديث إعلاناتي لعرض إعلاناتك المنشورة.</div></div></div></section>
   <section id="shopPage" class="page">
     <button class="back" onclick="showPage('home')">← رجوع للمحلات</button>
@@ -508,6 +508,7 @@ main{padding-top:11px!important}
     </div>
     <div id="shopSetupDialog" class="card hidden" style="margin-top:12px">
       <h3>بيانات المحل الجديد</h3>
+      <div class="notice">إنشاء المحل وإضافة المنتجات العادية مجانيان. قد تتوفر خدمات ترويج مدفوعة بشكل اختياري، ولن يتم خصم أي مبلغ دون موافقتك.</div>
       <div class="form">
         <label>نوع النشاط التجاري<select id="newShopType" onchange="renderShopTypeFields()"></select></label>
         <div id="newShopTypeHint" class="notice"></div>
@@ -2519,6 +2520,33 @@ async function souqnaOpenPaymentsCenter(){
  souqnaLoadPayoutAccount('centerPayout');
  souqnaRenderFinance('7');
 }
+</script>
+<script>
+/* Require the account profile before payout setup or first publishing actions. */
+async function souqnaEnsureBasicProfile(actionLabel){
+ try{await loadAccount();}catch(e){}
+ const complete=!!(String(account?.name||'').trim()&&String(account?.phone||'').trim());
+ if(complete)return true;
+ const msg='قبل '+actionLabel+'، من فضلك أكمل اسمك ورقم هاتفك من الإعدادات ثم ارجع للمتابعة.';
+ showToast('أكمل بيانات حسابك',msg);
+ showPage('settings');
+ const profileMsg=document.getElementById('profileSaveMsg');
+ if(profileMsg)profileMsg.textContent=msg;
+ return false;
+}
+const souqnaOriginalCreateShopProfileGate=createSellerShop;
+createSellerShop=async function(){if(!await souqnaEnsureBasicProfile('إنشاء المحل'))return;return souqnaOriginalCreateShopProfileGate();};
+const souqnaOriginalSubmitListingProfileGate=submitListing;
+submitListing=async function(type){if(!await souqnaEnsureBasicProfile('إضافة الإعلان'))return;return souqnaOriginalSubmitListingProfileGate(type);};
+const souqnaOriginalPublishStandaloneProfileGate=publishStandaloneProduct;
+publishStandaloneProduct=async function(){if(!await souqnaEnsureBasicProfile('إضافة المنتج'))return;return souqnaOriginalPublishStandaloneProfileGate();};
+const souqnaOriginalOpenPaymentsProfileGate=souqnaOpenPaymentsCenter;
+souqnaOpenPaymentsCenter=async function(){
+ await souqnaOriginalOpenPaymentsProfileGate();
+ const form=document.getElementById('centerPayoutForm'),first=document.getElementById('centerPayoutFirstEntry');
+ const complete=!!(String(account?.name||'').trim()&&String(account?.phone||'').trim());
+ if(!complete){if(form)form.classList.add('hidden');if(first){first.classList.remove('hidden');first.innerHTML='لاختيار وسيلة استلام الأرباح، أكمل اسمك ورقم هاتفك أولًا من <button class="add" onclick="showPage(\'settings\')">الإعدادات</button>، ثم ارجع إلى الدفع والأرباح.';}}
+};
 </script>
 </body>
 </html>
