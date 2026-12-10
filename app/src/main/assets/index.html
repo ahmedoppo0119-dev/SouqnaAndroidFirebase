@@ -2324,7 +2324,7 @@ loadMyAds=async function(){
  try{
   const groups=await Promise.all(Object.entries(featureConfig).map(async([type,c])=>{try{return(await api(c.table,'?select=*&user_id=eq.'+encodeURIComponent(u.id)+'&order=created_at.desc&limit=100')).map(row=>({type,row}));}catch(e){return[];}}));
   const ads=groups.flat();let shopIds=[];try{const sr=await fetch(SUPABASE_URL+'/rest/v1/shops?select=id&owner_id=eq.'+encodeURIComponent(u.id),{headers:souqnaAuthHeaders({Accept:'application/json'})});const sb=await sr.text();if(!sr.ok)throw new Error(sb);shopIds=(sb?JSON.parse(sb):[]).map(x=>x.id);}catch(e){console.warn('تعذر تحميل محلات المستخدم',e);}
-  const filters=['owner_id=eq.'+encodeURIComponent(u.id)];if(shopIds.length)filters.push('shop_id=in.('+shopIds.map(encodeURIComponent).join(',')+')');
+  const filters=['owner_id.eq.'+encodeURIComponent(u.id)];if(shopIds.length)filters.push('shop_id.in.('+shopIds.map(encodeURIComponent).join(',')+')');
   const pr=await fetch(SUPABASE_URL+'/rest/v1/products?select=id,name,price,category,shop_id,owner_id,created_at&or=('+filters.join(',')+')&order=created_at.desc&limit=150',{headers:souqnaAuthHeaders({Accept:'application/json'})});
   const raw=await pr.text();if(!pr.ok)throw new Error(raw);(raw?JSON.parse(raw):[]).forEach(row=>ads.push({type:'product',row}));
   const unique=new Map();ads.forEach(x=>unique.set(x.type+':'+x.row.id,x));const rows=[...unique.values()].sort((a,b)=>(Date.parse(b.row.created_at||0)||0)-(Date.parse(a.row.created_at||0)||0));
