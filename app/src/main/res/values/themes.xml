@@ -5,4 +5,7 @@
         <item name="android:navigationBarColor">#FFFFFF</item>
         <item name="android:statusBarColor">#FFFFFF</item>
     </style>
+    <style name="Theme.Souqna.Starting" parent="Theme.Souqna">
+        <item name="android:windowBackground">@drawable/splash_background</item>
+    </style>
 </resources>

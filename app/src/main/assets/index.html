@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>سوقنا 🛒</title>
+<title>سوقنا برق ⚡</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:Arial,Tahoma,sans-serif;background:#f7faf8;color:#17221d;padding-bottom:75px}
 header{background:#fff;padding:16px 14px 14px;border-bottom:1px solid #e6eee9;position:sticky;top:0;z-index:20}.logo{font-size:30px;font-weight:800;color:#078447;text-align:center}.tag{text-align:center;color:#666;margin:5px 0 14px;font-size:14px}.search{display:flex;max-width:720px;margin:auto;background:#fff;border:1px solid #ddd;border-radius:30px;overflow:hidden}.location{display:grid;grid-template-columns:1fr 1fr;gap:9px;max-width:720px;margin:0 auto 10px}.location select{width:100%;padding:12px 13px;border:1px solid #ddd;border-radius:12px;background:#fff;font-size:15px;color:#17221d;outline:none}.location select:disabled{background:#f2f4f3;color:#999}.search input{flex:1;border:0;padding:13px 16px;font-size:16px;outline:0}.search button{border:0;background:#078447;color:#fff;padding:0 20px;font-size:16px}
@@ -645,12 +645,222 @@ main{padding-top:11px!important}
 @media(max-width:430px){.managed-ad-items{grid-template-columns:1fr}.managed-ad-image,.managed-ad-video{height:190px}.managed-ad-video-wrap .managed-ad-video{height:190px}}
 </style>
 
+
+<style id="souqna-barq-brand-system">
+/* SOUQNA BARQ unified brand system — visual-only overrides */
+:root{
+ --barq-green:#075B38;--barq-green-deep:#03452C;--barq-green-mid:#08784A;
+ --barq-gold:#E9B949;--barq-gold-bright:#FFD86B;--barq-cream:#FFF9E9;
+ --barq-ink:#183328;--barq-muted:#718278;--barq-line:#E7D9AE;
+ --barq-soft:#F7F8F2;--barq-white:#FFFFFF;
+}
+body{background:var(--barq-soft)!important;color:var(--barq-ink)!important}
+header,.souqna-header{background:rgba(255,255,255,.98)!important;border-bottom:1px solid var(--barq-line)!important}
+.logo,.brand-wrap .logo{color:var(--barq-green)!important}
+.logo span,.hero-brand-name{color:var(--barq-gold)!important}
+.tag,.brand-wrap .tag{color:var(--barq-muted)!important}
+.search,.souqna-header .search{border-color:var(--barq-line)!important}
+.search button,.add,.checkout,.managed-ad-close,
+.hero-actions .hero-primary,.support-signup-card button,
+button.product-add,.products .product .product-add{
+ background:var(--barq-green)!important;color:#fff!important;border-color:var(--barq-green)!important
+}
+.search button:active,.add:active,.checkout:active{background:var(--barq-green-deep)!important}
+.top-icon{background:var(--barq-cream)!important;color:var(--barq-green)!important;border:1px solid var(--barq-line)!important}
+.welcome-hero{
+ background:radial-gradient(circle at 18% 80%,#17865a 0,transparent 34%),linear-gradient(125deg,var(--barq-green-deep),var(--barq-green) 58%,var(--barq-green-mid))!important;
+ border-color:var(--barq-gold)!important;box-shadow:0 12px 28px #075b3826!important
+}
+.welcome-hero .hero-kicker,.hero-actions .hero-secondary{
+ border-color:#E9B94999!important;background:#E9B94922!important;color:#FFF4D1!important
+}
+.welcome-hero h1,.welcome-hero .hero-brand-name{color:#fff!important}
+.welcome-hero .hero-brand-name{color:var(--barq-gold-bright)!important}
+.hero-feature-list span,.welcome-hero .hero-trust-row span{border-color:var(--barq-gold)!important}
+.home-section-head h2,.section-title h2,.featured-head h2{color:var(--barq-green-deep)!important}
+.category-tile,.featured-card{
+ background:linear-gradient(145deg,#fffdf6,#fff)!important;border-color:#E9D9A8!important
+}
+.category-icon{background:#F8EFCF!important;color:var(--barq-green)!important}
+.category-tile b,.featured-card b{color:var(--barq-ink)!important}
+.home-panel,.card,.order,.managed-ad-slot,.managed-ad-card{
+ border-color:#E9DFC2!important
+}
+.back,.pill,.step.done{
+ background:#F8EFCF!important;color:var(--barq-green-deep)!important
+}
+footer{background:rgba(255,255,255,.98)!important;border-top:1px solid var(--barq-line)!important}
+footer button.active{color:var(--barq-green)!important}
+footer button.active .ico{color:var(--barq-gold)!important}
+input,select,textarea,.form input,.form label input,.form label select,.form label textarea{
+ border-color:#DDD2B2!important
+}
+input:focus,select:focus,textarea:focus{
+ outline-color:var(--barq-gold)!important;border-color:var(--barq-green)!important
+}
+.support-signup-card{background:linear-gradient(145deg,#FFF9E9,#fff)!important;border-color:#E9D9A8!important}
+.support-signup-head{color:var(--barq-green-deep)!important}
+.support-signup-head>span{background:#F8EFCF!important}
+.managed-ad-heading,.search-result-group h3{color:var(--barq-green)!important}
+.managed-ad-label{background:#FFF4D4!important;color:#806018!important}
+.souqna-product-detail-close{background:#F8EFCF!important;color:var(--barq-green-deep)!important}
+@media(prefers-reduced-motion:no-preference){
+ .checkout,.add,.search button,.category-tile{transition:background-color .18s,border-color .18s,box-shadow .18s}
+}
+
+</style>
+<style id="souqna-barq-approved-hero">
+.barq-approved-hero{position:relative!important;isolation:isolate!important;overflow:hidden!important;display:grid!important;grid-template-columns:48% 52%!important;align-items:center!important;min-height:205px!important;height:auto!important;padding:18px 17px!important;margin:4px 0 22px!important;border:2px solid #e8c34d!important;border-radius:25px!important;background:radial-gradient(ellipse at 12% 90%,#e8b83c36 0,transparent 35%),linear-gradient(125deg,#002e21 0%,#004a31 55%,#002d22 100%)!important;box-shadow:0 12px 28px #00291d55,inset 0 1px 0 #fff3!important;gap:8px!important}
+.barq-approved-hero:before{content:""!important;position:absolute!important;inset:auto auto -75px -65px!important;width:210px!important;height:210px!important;border:2px solid #eac64f!important;border-radius:50%!important;box-shadow:0 0 0 16px #fff1,0 0 0 34px #fff1!important;opacity:.85!important;z-index:-1!important}
+.barq-approved-hero:after{content:""!important;position:absolute!important;inset:0!important;border:0!important;border-radius:inherit!important;background:linear-gradient(145deg,transparent 55%,#e6bd3c12 56%,transparent 58%)!important;box-shadow:none!important;z-index:-1!important}
+.barq-hero-art{position:relative!important;grid-column:1!important;grid-row:1!important;min-width:0!important;height:170px!important;display:flex!important;align-items:center!important;justify-content:center!important}
+.barq-cart{position:absolute!important;width:100%!important;height:100%!important;inset:0!important;filter:drop-shadow(0 8px 8px #001b13a8)!important;overflow:visible!important}
+.barq-lightning{position:absolute!important;z-index:3!important;right:2%!important;top:-8%!important;color:#ffda4d!important;font-size:65px!important;line-height:1!important;text-shadow:0 0 12px #f7ca43a8,0 3px 3px #001b13!important;transform:rotate(8deg)!important}
+.barq-bags{position:absolute!important;z-index:2!important;left:7%!important;top:0!important;display:flex!important;gap:8px!important;align-items:end!important}
+.barq-bags .bag{display:block!important;width:42px!important;height:54px!important;border-radius:4px 4px 8px 8px!important;box-shadow:0 5px 10px #001b13a8!important;position:relative!important}
+.barq-bags .bag:before{content:""!important;position:absolute!important;width:17px!important;height:15px!important;left:10px!important;top:-12px!important;border:3px solid #f5ca4a!important;border-bottom:0!important;border-radius:14px 14px 0 0!important}
+.barq-bags .bag-gold{background:linear-gradient(135deg,#ffe99a,#bd7d0a)!important;transform:rotate(-7deg)!important}
+.barq-bags .bag-green{background:linear-gradient(135deg,#168657,#00432e)!important;width:49px!important;height:70px!important;transform:rotate(5deg)!important}
+.barq-hero-copy{grid-column:2!important;grid-row:1!important;position:relative!important;z-index:4!important;text-align:center!important;min-width:0!important;color:#fff!important}
+.barq-hero-title{font-size:clamp(25px,7vw,38px)!important;font-weight:900!important;line-height:1.35!important;color:#fff!important;text-shadow:0 2px 8px #001c14a8!important;white-space:nowrap!important}
+.barq-hero-title strong{color:#ffd34a!important}
+.barq-hero-en{font-size:clamp(12px,3.2vw,17px)!important;letter-spacing:1.3px!important;font-weight:800!important;color:#ffe28a!important;margin-top:1px!important}
+.barq-hero-line{height:2px!important;width:75%!important;margin:8px auto!important;background:linear-gradient(90deg,transparent,#e9c34a,transparent)!important}
+.barq-hero-copy p{font-size:clamp(12px,3.3vw,16px)!important;font-weight:800!important;line-height:1.7!important;color:#fff!important;margin:8px 0 12px!important;white-space:nowrap!important}
+.barq-hero-cta{display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:7px!important;padding:8px 17px!important;border-radius:24px!important;background:linear-gradient(135deg,#ffe88c,#e5ae20)!important;color:#123b29!important;font-size:13px!important;font-weight:900!important;box-shadow:0 4px 12px #001c1477,inset 0 1px 0 #fff9!important}
+.barq-hero-cta b{font-size:17px!important;color:#075b38!important}
+@media(max-width:390px){.barq-approved-hero{grid-template-columns:46% 54%!important;min-height:180px!important;padding:13px 9px!important;border-radius:21px!important}.barq-hero-art{height:145px!important}.barq-lightning{font-size:48px!important}.barq-bags .bag{width:32px!important;height:44px!important}.barq-bags .bag-green{width:38px!important;height:57px!important}.barq-hero-title{font-size:clamp(22px,6.5vw,29px)!important}.barq-hero-en{font-size:11px!important;letter-spacing:.8px!important}.barq-hero-copy p{font-size:11px!important;margin:6px 0 9px!important}.barq-hero-cta{font-size:11px!important;padding:7px 11px!important}}
+</style><style id="souqna-barq-header-camera-green-fix">
+.souqna-header{background:#003b29!important;border-bottom:1px solid #dcb83f!important;color:#fff!important;padding-top:max(18px,env(safe-area-inset-top))!important}
+.souqna-header .topbar{padding-top:14px!important;margin-bottom:8px!important;min-height:66px!important;align-items:center!important}
+.souqna-header .brand-wrap{transform:translateY(8px)!important;position:relative!important;z-index:2!important}
+.souqna-header .brand-wrap .logo{color:#fff!important;text-shadow:0 1px 5px #001b12!important}
+.souqna-header .brand-wrap .logo span{color:#ffd34a!important}
+.souqna-header .brand-wrap .tag{color:#e8f3e9!important}
+.souqna-header .top-icon{background:#f7e6a8!important;color:#06452e!important;border-color:#e8c34d!important}
+.souqna-header .location select{background:#fff!important;color:#183328!important;border-color:#d8bd62!important}
+.souqna-header .search{background:#fff!important;border:2px solid #e8c34d!important;box-shadow:0 3px 12px #001d1455!important}
+.souqna-header .search input{background:#fff!important;color:#183328!important}
+.souqna-header .search button{background:#e9bd39!important;color:#003b29!important;border-color:#e9bd39!important}
+#homePage{background:linear-gradient(to bottom,#003b29 0,#003b29 390px,transparent 390px)!important}
+#homePage .barq-approved-hero{margin-top:0!important;border-color:#e9c34a!important}
+@media(max-width:430px){.souqna-header{padding-top:max(20px,env(safe-area-inset-top))!important}.souqna-header .topbar{padding-top:16px!important;min-height:72px!important}.souqna-header .brand-wrap{transform:translateY(10px)!important}#homePage{background:linear-gradient(to bottom,#003b29 0,#003b29 370px,transparent 370px)!important}}
+/* Center the brand only while the customer is on the login screen. */
+body.auth-locked .souqna-header .topbar{display:flex!important;justify-content:center!important;width:100%!important;position:relative!important}
+body.auth-locked .souqna-header .brand-wrap{width:100%!important;min-width:0!important;text-align:center!important;transform:none!important;margin:0 auto!important}
+body.auth-locked .souqna-header .brand-wrap .logo{display:flex!important;justify-content:center!important;align-items:center!important;width:100%!important;text-align:center!important}
+body.auth-locked .souqna-header .brand-wrap .tag{text-align:center!important;width:100%!important}</style><style id="souqna-settings-vertical-premium">
+/* Souqna Barq settings: refined vertical list presentation; all existing controls and actions remain intact. */
+#settingsPage{max-width:760px;margin-inline:auto;padding:4px 0 28px}
+#settingsPage>h2{margin:4px 2px 18px;padding:0 0 13px;border-bottom:2px solid #d6b65c;color:#06452f;font-size:25px;font-weight:900;letter-spacing:-.3px}
+#settingsPage>.card,#settingsPage>.settings-group{margin:0 0 13px!important;padding:17px!important;background:linear-gradient(145deg,#fff 0%,#fbfdfb 100%)!important;border:1px solid #e0e9e2!important;border-radius:17px!important;box-shadow:0 5px 18px rgba(0,55,37,.065)!important}
+#settingsPage>.card>h3,#settingsPage>.settings-group>h3{display:flex;align-items:center;gap:9px;margin:0 0 14px;padding:0 0 11px;border-bottom:1px solid #edf1ed;color:#075239;font-size:17px;font-weight:850}
+#settingsPage .muted{line-height:1.75}
+#settingsPage #settingsAccountEmail,#settingsPage #settingsAccountNumber{padding:5px 0;color:#627267;font-size:13px;overflow-wrap:anywhere}
+#settingsPage #profileEditForm{display:grid;gap:11px;margin-top:14px!important}
+#settingsPage #profileEditForm label{display:grid;gap:7px;color:#315444;font-size:13px;font-weight:750}
+#settingsPage #profileEditForm input,#settingsPage #profileEditForm select,#settingsPage #profileEditForm textarea,#settingsPage #appLanguage,#settingsPage #appTheme{min-height:46px;border:1px solid #dce7df;border-radius:12px;background:#fff;padding:11px 12px;color:#1d3026;font:inherit;box-sizing:border-box}
+#settingsPage #profileEditForm button,#settingsPage .form>button,#settingsPage .settings-action,#settingsPage .card>button{min-height:45px;border-radius:12px;font-weight:800}
+#settingsPage #souqnaNotificationToggleButton{width:100%;display:flex;align-items:center;justify-content:space-between;padding:12px 14px;background:#075239;color:#fff;border:1px solid #d7b75b}
+#settingsPage .notification-preference-list{display:grid;gap:0;margin-top:12px;border:1px solid #e5ece7;border-radius:13px;overflow:hidden;background:#fff}
+#settingsPage .notification-preference-list label{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 12px;border-bottom:1px solid #edf1ee;color:#244536}
+#settingsPage .notification-preference-list label:last-child{border-bottom:0}
+#settingsPage .notification-preference-list label span{display:grid;gap:4px}
+#settingsPage .notification-preference-list small{color:#77867d;font-size:12px;font-weight:400;line-height:1.6}
+#settingsPage .notification-preference-list input{width:20px;height:20px;accent-color:#08764b;flex:0 0 auto}
+#settingsPage .settings-disclosure{display:block;margin:0;padding:14px 5px;border-bottom:1px solid #edf1ed;color:#244536;font-size:14px}
+#settingsPage .settings-disclosure:last-child{border-bottom:0}
+#settingsPage .settings-disclosure summary{font-weight:800}
+#settingsPage .settings-disclosure summary:after{color:#b38b25;font-size:18px}
+#settingsPage .settings-disclosure p{margin:9px 0 2px;color:#718077;line-height:1.8}
+#settingsPage .settings-action{display:block;width:100%;margin:8px 0;text-align:right;padding:12px 14px;background:#f3f8f4;color:#075239;border:1px solid #dce9df}
+#settingsPage .settings-group>a.settings-disclosure{color:#08764b!important;font-weight:850;overflow-wrap:anywhere}
+#settingsPage>.card[style*="border:1px"]{border-color:#d9bd69!important;background:linear-gradient(145deg,#fffdf5,#fff)!important}
+#settingsPage .notice{border-radius:12px}
+@media(max-width:420px){#settingsPage>h2{font-size:22px}#settingsPage>.card,#settingsPage>.settings-group{padding:14px!important;border-radius:15px!important}}
+</style>
+<style id="souqna-settings-vertical-premium-v2">
+/* Settings-only visual refinement: retain all existing content, controls and actions. */
+#settingsPage{padding:8px 0 30px!important}
+#settingsPage>h2{display:flex;align-items:center;gap:10px;padding:0 4px 15px!important;margin:2px 0 18px!important;border-bottom:2px solid #e7c75f!important;color:#064b34!important;font-size:24px!important;font-weight:900!important}
+#settingsPage>.card,#settingsPage>.settings-group{position:relative!important;margin:0 0 16px!important;padding:18px!important;border:1px solid #e5d9b7!important;border-radius:20px!important;background:linear-gradient(150deg,#fff 0%,#fffdf7 100%)!important;box-shadow:0 7px 22px rgba(5,65,43,.075)!important;overflow:hidden!important}
+#settingsPage>.card:before,#settingsPage>.settings-group:before{content:""!important;position:absolute!important;inset:0 0 auto 0!important;height:4px!important;background:linear-gradient(90deg,#075239,#e9bd43,#075239)!important;opacity:.9!important}
+#settingsPage>.card>h3,#settingsPage>.settings-group>h3{display:flex!important;align-items:center!important;gap:10px!important;min-height:42px!important;margin:0 0 16px!important;padding:2px 0 13px!important;border-bottom:1px solid #eee8d8!important;color:#075239!important;font-size:18px!important;font-weight:900!important;line-height:1.5!important}
+#settingsPage>.card>h3:first-letter,#settingsPage>.settings-group>h3:first-letter{color:#b58b24!important}
+#settingsPage .muted{color:#75847a!important;line-height:1.85!important}
+#settingsPage #settingsAccountEmail,#settingsPage #settingsAccountNumber{display:flex!important;align-items:center!important;min-height:38px!important;margin:5px 0!important;padding:8px 12px!important;border:1px solid #edf0e8!important;border-radius:11px!important;background:#f8faf6!important;color:#365747!important;font-size:13px!important;overflow-wrap:anywhere!important}
+#settingsPage #profileSummary{margin:10px 0!important;padding:13px!important;border:1px solid #e9dfc4!important;border-radius:13px!important;background:#fffaf0!important}
+#settingsPage #profileEditForm{display:grid!important;gap:13px!important;margin-top:15px!important}
+#settingsPage #profileEditForm label,#settingsPage .form label{display:grid!important;gap:8px!important;padding:11px 12px!important;border:1px solid #edf0e8!important;border-radius:13px!important;background:#fbfcf9!important;color:#315443!important;font-size:13px!important;font-weight:800!important}
+#settingsPage #profileEditForm input,#settingsPage #profileEditForm select,#settingsPage #profileEditForm textarea,#settingsPage #appLanguage,#settingsPage #appTheme{width:100%!important;min-height:48px!important;padding:11px 13px!important;border:1px solid #dcd5bd!important;border-radius:11px!important;background:#fff!important;color:#20392d!important;font:inherit!important}
+#settingsPage #souqnaNotificationToggleButton,#settingsPage .card>button.checkout,#settingsPage .card>button.add,#settingsPage .settings-action{display:flex!important;align-items:center!important;justify-content:center!important;gap:8px!important;width:100%!important;min-height:52px!important;margin:12px 0 0!important;padding:13px 16px!important;border:1px solid #e5c65e!important;border-radius:14px!important;background:linear-gradient(110deg,#075239,#08734a)!important;color:#fff!important;font-size:15px!important;font-weight:900!important;box-shadow:0 5px 13px rgba(5,75,49,.13)!important}
+#settingsPage .notification-preference-list{display:grid!important;gap:9px!important;margin:14px 0!important;padding:0!important;border:0!important;background:transparent!important;overflow:visible!important}
+#settingsPage .notification-preference-list label{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;min-height:68px!important;padding:12px 14px!important;border:1px solid #e8e3d2!important;border-radius:14px!important;background:linear-gradient(100deg,#fff,#fbfcf8)!important;color:#244b38!important;box-shadow:0 3px 10px rgba(8,66,43,.045)!important}
+#settingsPage .notification-preference-list label span{display:grid!important;gap:5px!important;min-width:0!important}
+#settingsPage .notification-preference-list label b{font-size:14px!important;color:#174b35!important}
+#settingsPage .notification-preference-list label small{font-size:12px!important;color:#7a887e!important;line-height:1.65!important}
+#settingsPage .notification-preference-list input{width:22px!important;height:22px!important;accent-color:#08764b!important;flex:0 0 auto!important}
+#settingsPage .settings-disclosure{display:block!important;margin:8px 0!important;padding:14px 15px!important;border:1px solid #e9e3d1!important;border-radius:13px!important;background:#fff!important;color:#244b38!important;font-size:14px!important;box-shadow:0 2px 8px rgba(8,66,43,.035)!important}
+#settingsPage .settings-disclosure summary{font-weight:850!important;color:#174b35!important}
+#settingsPage .settings-disclosure summary:after{color:#b58b24!important}
+#settingsPage .settings-disclosure p{margin:10px 0 2px!important;color:#748278!important;line-height:1.85!important}
+#settingsPage .settings-group>a.settings-disclosure{display:block!important;direction:ltr!important;text-align:right!important;color:#08764b!important;font-weight:900!important;overflow-wrap:anywhere!important}
+#settingsPage #activePromotionsList{margin-top:10px!important;padding:12px!important;border:1px dashed #e3d7b4!important;border-radius:12px!important;background:#fffdf7!important}
+#settingsPage .notice{padding:13px!important;border:1px solid #e9dfc4!important;border-radius:13px!important;background:#fffaf0!important;color:#5f7165!important;line-height:1.8!important}
+#settingsPage button:focus-visible,#settingsPage input:focus-visible,#settingsPage select:focus-visible,#settingsPage textarea:focus-visible{outline:2px solid #d9b84d!important;outline-offset:2px!important}
+@media(max-width:430px){#settingsPage{padding-inline:0!important}#settingsPage>h2{font-size:22px!important;margin-bottom:15px!important}#settingsPage>.card,#settingsPage>.settings-group{padding:15px!important;border-radius:18px!important;margin-bottom:14px!important}#settingsPage>.card>h3,#settingsPage>.settings-group>h3{font-size:17px!important}#settingsPage .notification-preference-list label{min-height:64px!important;padding:11px!important}}
+</style>
+<style id="souqna-settings-reference-design">
+#settingsPage.souqna-settings-reference{display:none;width:100%;max-width:760px;margin:0 auto;padding:0 0 26px!important;background:#f8f5e9!important;border:1px solid #e2dcc8!important;border-radius:0 0 20px 20px!important;overflow:hidden!important;box-shadow:0 8px 26px #123c2a12!important;color:#17251d!important}
+#settingsPage.souqna-settings-reference.active{display:block!important}
+.settings-reference-header{position:relative;display:grid;grid-template-columns:1fr auto;grid-template-areas:'brand back' 'heading heading';align-items:center;gap:8px;padding:22px 20px 28px;background:linear-gradient(135deg,#003b29,#075b3b 65%,#003b29);border-bottom:7px solid #e9c34a;color:#fff}
+.settings-reference-brand{grid-area:brand;display:flex;align-items:center;gap:8px}.settings-brand-bolt{font-size:33px;color:#ffd34a}.settings-reference-brand b{display:block;font-size:21px;font-weight:900}.settings-reference-brand small{display:block;color:#f6e5a8;font-size:10px;letter-spacing:1px}
+.settings-reference-heading{grid-area:heading;text-align:center}.settings-reference-heading h2{margin:0!important;color:#fff!important;font-size:26px!important;font-weight:900!important}.settings-reference-heading p{margin:7px 0 0;color:#f0f5ed;font-size:14px}
+.settings-reference-back{grid-area:back;border:0;background:transparent;color:#fff;font-size:38px;line-height:1;padding:0 8px}
+.settings-reference-body{padding:17px 16px 22px;background:linear-gradient(180deg,#fbf8ee,#f7f5e9)}
+.settings-profile-card{display:flex;align-items:center;gap:13px;padding:14px 13px;margin-bottom:16px;border:1px solid #e1ddcf;border-radius:23px;background:linear-gradient(120deg,#fffdf7,#fff);box-shadow:0 4px 13px #1c3c2910}
+.settings-profile-avatar{width:68px;height:68px;display:grid;place-items:center;flex:0 0 68px;border:2px solid #e8c54f;border-radius:20px;background:linear-gradient(145deg,#08774a,#003b29);font-size:34px;color:#fff}
+.settings-profile-copy{flex:1;min-width:0;text-align:right}.settings-profile-copy b{display:block;color:#17251d;font-size:17px;font-weight:900}.settings-profile-copy span{display:block;margin-top:4px;color:#355a45;font-size:13px}.settings-profile-copy #settingsAccountEmail,.settings-profile-copy #settingsAccountNumber{margin:3px 0 0!important;font-size:11px!important;overflow-wrap:anywhere}
+.settings-row-arrow{border:0;background:transparent;color:#101b15;font-size:32px;padding:0 5px}
+.settings-reference-list{display:grid;gap:10px}
+.settings-reference-item{width:100%;min-height:86px;display:flex;align-items:center;gap:13px;padding:14px 15px;border:1px solid #e4e0d5;border-radius:23px;background:linear-gradient(115deg,#fffefa,#fff);box-shadow:0 3px 10px #1d3d2b0b;color:#17251d;text-align:inherit;font:inherit;box-sizing:border-box}
+.settings-reference-item>summary{width:100%;min-height:56px;display:flex;align-items:center;gap:13px;list-style:none;cursor:pointer}.settings-reference-item>summary::-webkit-details-marker{display:none}
+.settings-reference-icon{width:42px;flex:0 0 42px;text-align:center;font-size:29px;color:#075b39}.settings-reference-icon.settings-gold{color:#dba91e}
+.settings-reference-label{flex:1;min-width:0;text-align:right}.settings-reference-label b{display:block;color:#17251d;font-size:16px;font-weight:900;line-height:1.45}.settings-reference-label small{display:block;margin-top:4px;color:#536459;font-size:12px;line-height:1.5;overflow-wrap:anywhere}
+.settings-reference-arrow{margin-inline-start:auto;color:#111d16;font-size:30px;line-height:1}
+.settings-reference-switch{width:49px;height:25px;flex:0 0 49px;border-radius:20px;background:#087448;position:relative}.settings-reference-switch:after{content:'';position:absolute;right:3px;top:3px;width:19px;height:19px;border-radius:50%;background:#fff}
+.settings-reference-static{flex-wrap:wrap}.settings-reference-static-head{display:flex;align-items:center;gap:13px;width:100%;min-height:38px}.settings-reference-inline{width:100%;padding-inline-start:55px}.settings-reference-inline select{width:100%;min-height:43px;padding:9px 12px;border:1px solid #ddd7c3;border-radius:12px;background:#fff;color:#20372b;font:inherit}
+.settings-reference-content{width:100%;padding:12px 3px 3px;border-top:1px solid #eee8d9;margin-top:9px}.settings-reference-content .muted{line-height:1.8;color:#718077}.settings-reference-content .form{display:grid;gap:10px}.settings-reference-content .form label{display:grid;gap:7px;padding:10px;border:1px solid #e9e5d9;border-radius:12px;background:#fbfcf8;color:#315443;font-weight:750}.settings-reference-content input,.settings-reference-content select,.settings-reference-content textarea{width:100%;min-height:44px;box-sizing:border-box;padding:10px;border:1px solid #ddd7c3;border-radius:10px;background:#fff;color:#20372b;font:inherit}
+.settings-reference-content .notification-preference-list{display:grid;gap:8px;border:0;background:transparent;overflow:visible}.settings-reference-content .notification-preference-list label{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px;border:1px solid #e9e5d9;border-radius:12px;background:#fff}.settings-reference-content .notification-preference-list label span{display:grid;gap:4px}.settings-reference-content .notification-preference-list input{width:20px;height:20px;min-height:0;flex:0 0 auto;accent-color:#087448}
+.settings-reference-content .settings-disclosure{display:block;margin:7px 0;padding:12px;border:1px solid #e9e5d9;border-radius:12px;background:#fff}.settings-reference-content .settings-disclosure summary{font-weight:800}.settings-reference-content .settings-disclosure p{line-height:1.8;color:#68796f}
+.settings-reference-button,.settings-reference-link{cursor:pointer;text-decoration:none}.settings-reference-button{font-family:inherit}.settings-reference-button:active,.settings-reference-link:active{transform:scale(.99)}
+.settings-reference-save{margin-top:14px}.settings-reference-save button{width:100%;min-height:48px;border-radius:14px;background:#075b39;color:#fff;border:1px solid #e5c45b;font-weight:850}
+.settings-reference-logout{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:60px;margin-top:17px;border:2px solid #d92727;border-radius:19px;background:#fff7f5;color:#c71f1f;font-size:19px;font-weight:900}.settings-reference-logout span{font-size:27px}
+#settingsPage .hidden{display:none!important}
+@media(max-width:430px){.settings-reference-header{padding:18px 15px 24px}.settings-reference-heading h2{font-size:24px!important}.settings-reference-body{padding:14px 12px 19px}.settings-reference-item{min-height:80px;padding:12px;border-radius:20px}.settings-reference-label b{font-size:15px}.settings-reference-label small{font-size:11px}.settings-profile-avatar{width:62px;height:62px;flex-basis:62px}.settings-reference-icon{width:37px;flex-basis:37px;font-size:26px}}
+</style>
+<style id="souqna-settings-live-fixes">
+#settingsPage .settings-master-switch{appearance:none!important;-webkit-appearance:none!important;display:block!important;position:relative!important;width:52px!important;height:28px!important;min-height:28px!important;flex:0 0 52px!important;margin:0 0 0 auto!important;padding:0!important;border:0!important;border-radius:20px!important;background:#aeb8b1!important;cursor:pointer!important;transition:background .18s ease!important}
+#settingsPage .settings-master-switch:checked{background:#087448!important}
+#settingsPage .settings-master-switch:before{content:''!important;position:absolute!important;top:3px!important;left:3px!important;width:22px!important;height:22px!important;border-radius:50%!important;background:#fff!important;box-shadow:0 1px 4px #0003!important;transition:transform .18s ease!important}
+#settingsPage .settings-master-switch:checked:before{transform:translateX(24px)!important}
+#settingsPage .settings-reference-save{display:none!important}
+.souqna-header{padding-top:max(8px,env(safe-area-inset-top))!important;padding-bottom:6px!important}
+.souqna-header .topbar{padding-top:5px!important;margin-bottom:5px!important;min-height:50px!important}
+.souqna-header .brand-wrap{transform:translateY(2px)!important}
+.souqna-header .location{gap:6px!important;margin-bottom:6px!important}
+.souqna-header .location select{min-height:35px!important;height:35px!important;padding:5px 9px!important}
+.souqna-header .search{min-height:39px!important;height:39px!important}
+.souqna-header .search input{padding-top:6px!important;padding-bottom:6px!important}
+@media(max-width:430px){.souqna-header{padding-top:max(9px,env(safe-area-inset-top))!important;padding-bottom:5px!important}.souqna-header .topbar{padding-top:4px!important;min-height:48px!important}.souqna-header .brand-wrap{transform:translateY(2px)!important}.souqna-header .location select{height:34px!important;min-height:34px!important}.souqna-header .search{height:38px!important;min-height:38px!important}}
+.shop-card-identity{display:flex;align-items:center;gap:10px;min-width:0}.shop-card-image{width:58px;height:58px;flex:0 0 58px;object-fit:cover;border-radius:13px;background:#f0f5f2}.shop-card-title{min-width:0}.shop-card-title .name{margin:0 0 4px}.product-shop-name{display:flex;align-items:center;gap:6px;min-width:0}.product-shop-image{width:22px;height:22px;flex:0 0 22px;object-fit:cover;border-radius:50%;background:#f0f5f2}.shop-detail-identity{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.shop-detail-image{width:76px;height:76px;object-fit:cover;border-radius:16px;background:#f0f5f2}
+</style>
 </head>
 <body class="auth-locked">
 <header class="souqna-header">
   <div class="topbar">
     <button class="top-icon" aria-label="البحث" onclick="document.getElementById('search').focus()">⌕</button>
-    <div class="brand-wrap"><div class="logo">سوقنا <span>🛍️</span></div><div class="tag">كل احتياجاتك في مكان واحد</div></div>
+    <div class="brand-wrap"><div class="logo">سوقنا برق <span>⚡</span></div><div class="tag">كل احتياجاتك في مكان واحد</div></div>
 
   </div>
   <div class="location">
@@ -666,48 +876,31 @@ main{padding-top:11px!important}
   <div id="status" class="status">جاري الاتصال بقاعدة البيانات...</div>
 
   <section id="homePage" class="page active">
-    <div class="welcome-hero">
-      <div class="hero-copy">
-        <div class="hero-brand"><span class="hero-brand-icon">🛍️</span><span class="hero-brand-name">سوقنا<small>Sooqna</small></span></div>
-        <div class="hero-kicker">🛒 سوق واحد لكل احتياجاتك</div>
-        <h1>أهلاً بيك في <strong>سوقنا</strong></h1>
-        <div class="hero-action-row"><span>🛒 تسوّق</span><span>🏷️ بيع</span><span>🧺 اشترِ</span><span>📣 أعلن</span></div>
-        <p>اطلب خدمة من محلات وخدمات منطقتك<br><b>بكل سهولة وأمان</b> 🛡️</p>
-      </div>
-      <div class="hero-visual" aria-hidden="true">
-        <div class="hero-gold-orbit hero-gold-orbit-one"></div>
-        <div class="hero-gold-orbit hero-gold-orbit-two"></div>
-        <div class="hero-device">
-          <div class="hero-device-screen">
-            <div class="hero-device-notch"></div>
-            <div class="hero-app-top"><span>🛍️</span><b>سوقنا</b><small>Sooqna</small></div>
-            <div class="hero-app-store-photo"><img src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=480&q=82" alt=""></div>
-            <div class="hero-app-search">⌕ ابحث عن منتج أو محل</div>
-            <div class="hero-app-chips"><i>متاجر</i><i>عقارات</i><i>سيارات</i></div>
-            <div class="hero-app-products">
-              <div><b>🛒</b><small>تسوّق</small></div>
-              <div><b>🏷️</b><small>عروض</small></div>
-            </div>
-            <div class="hero-app-bottom"><span>⌂</span><span>▦</span><span>🛒</span><span>☰</span></div>
-          </div>
-        </div>
-        <div class="hero-shopping-bags"><span>🛍️</span><span>🛒</span></div>
-        <div class="hero-photo-caption">سوقنا 🛍️</div>
-      </div>
-      <div class="hero-category-row" aria-label="أقسام سوقنا">
-        <span><img src="https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=180&q=80" alt="">سيارات</span>
-        <span><img src="https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=180&q=80" alt="">عقارات</span>
-        <span><img src="https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=180&q=80" alt="">مستعمل</span>
-        <span><img src="https://images.unsplash.com/photo-1530124566582-a618bc2615dc?auto=format&fit=crop&w=180&q=80" alt="">خدمات</span>
-        <span><img src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=180&q=80" alt="">متاجر</span>
-      </div>
-      <div class="hero-trust-row">
-        <span><b>🛡️</b> تسوّق آمن</span>
-        <span><b>🚚</b> خدمات سريعة</span>
-        <span><b>📍</b> في منطقتك</span>
-      </div>
-    </div>
-    <div class="home-section-head"><h2>تصفّح الأقسام</h2><span class="section-hint">اختار اللي بتدور عليه</span></div>
+    <div class="welcome-hero barq-approved-hero">
+  <div class="barq-hero-art" aria-hidden="true">
+    <div class="barq-lightning">⚡</div>
+    <div class="barq-bags"><span class="bag bag-gold"></span><span class="bag bag-green"></span></div>
+    <svg class="barq-cart" viewBox="0 0 360 250" role="img" aria-label="">
+      <defs>
+        <linearGradient id="barqGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0a1"/><stop offset=".45" stop-color="#f6c33d"/><stop offset="1" stop-color="#b87908"/></linearGradient>
+        <linearGradient id="barqGreen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#08794b"/><stop offset="1" stop-color="#003b2a"/></linearGradient>
+      </defs>
+      <path d="M28 35h35l28 137q5 20 27 20h164" fill="none" stroke="url(#barqGold)" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M80 75h252l-31 99H103z" fill="url(#barqGreen)" stroke="url(#barqGold)" stroke-width="10" stroke-linejoin="round"/>
+      <path d="M105 92h205M112 118h184M120 145h168" stroke="#e9bd43" stroke-width="5" opacity=".85"/>
+      <circle cx="133" cy="211" r="20" fill="#f3c43e" stroke="#fff0a1" stroke-width="7"/><circle cx="274" cy="211" r="20" fill="#f3c43e" stroke="#fff0a1" stroke-width="7"/>
+      <path d="M165 91l18 0 12 36-18 0zM221 91h18l-8 36h-18z" fill="#f5ca4b"/>
+      <path d="M186 135l-14 28h18l-7 24 34-39h-20l9-13z" fill="#ffd84d" stroke="#fff0a1" stroke-width="2"/>
+    </svg>
+  </div>
+  <div class="barq-hero-copy">
+    <div class="barq-hero-title">سوقنا <strong>برق</strong></div>
+    <div class="barq-hero-en">SOUQNA BARQ</div>
+    <div class="barq-hero-line"></div>
+    <p>تسوّق بسهولة .. أقرب إليك</p>
+    <span class="barq-hero-cta">تسوّق الآن <b>⚡</b></span>
+  </div>
+</div><div class="home-section-head"><h2>تصفّح الأقسام</h2><span class="section-hint">اختار اللي بتدور عليه</span></div>
     <div class="category-grid">
       <button class="category-tile" onclick="openHomeShortcut('shops')"><span class="category-icon"><img src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=480&q=82" alt="صورة حقيقية للقسم" loading="lazy"></span><b>محلات وخدمات</b><small>اكتشف المحلات</small></button>
       <button class="category-tile" onclick="openHomeShortcut('produce')"><span class="category-icon"><img src="https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=480&q=82" alt="صورة حقيقية للقسم" loading="lazy"></span><b>خضار وفاكهة</b><small>منتجات طازجة</small></button>
@@ -795,47 +988,51 @@ main{padding-top:11px!important}
     </div>
   </section>
 
-  <section id="settingsPage" class="page">
-    <h2>⚙️ الإعدادات</h2>
-    <div class="card" style="margin-top:12px">
-      <h3>👤 حسابي</h3>
-      <div id="settingsAccountEmail" class="muted">—</div>
-      <div id="settingsAccountNumber" class="muted" style="margin-top:5px"></div>
-      <div id="profileSummary" class="notice hidden"></div><button id="editProfileBtn" class="add hidden" onclick="toggleProfileEdit(true)">✏️ تعديل بياناتي</button><div id="profileEditForm" class="form" style="margin-top:14px">
-        <label>الاسم بالكامل<input id="customerName" autocomplete="name" placeholder="اكتب اسمك"></label>
-        <label>رقم الهاتف<input id="customerPhone" type="tel" autocomplete="tel" placeholder="رقم الموبايل"></label>
-        <label>الدولة<select id="profileCountry" onchange="souqnaProfileCountryChanged()"><option value="">اختر الدولة</option></select></label>
-        <label>المحافظة / الولاية<select id="profileGovernorate" onchange="souqnaProfileRegionChanged()" disabled><option value="">اختر المحافظة / الولاية</option></select></label>
-        <label>المدينة / المنطقة<select id="profileArea" disabled><option value="">اختر المدينة / المنطقة</option></select></label>
-        <label>العنوان بالتفصيل<textarea id="customerAddress" rows="3" placeholder="الشارع ورقم العقار وأقرب علامة مميزة"></textarea></label>
-        <button class="checkout" onclick="saveAccount()">حفظ بياناتي</button>
-        <div id="profileSaveMsg" class="muted"></div>
-      </div>
+  <section id="settingsPage" class="page souqna-settings-reference">
+  <div class="settings-reference-header">
+    <div class="settings-reference-brand"><span class="settings-brand-bolt">⚡</span><span><b>سوقنا برق</b><small>SOUQNA BARQ</small></span></div>
+    <div class="settings-reference-heading"><h2>الإعدادات</h2><p>إدارة حسابك وتخصيص التطبيق</p></div>
+    <button class="settings-reference-back" type="button" onclick="showPage('home')" aria-label="العودة للرئيسية">‹</button>
+  </div>
+  <div class="settings-reference-body">
+    <div class="settings-profile-card">
+      <div class="settings-profile-avatar">👤</div>
+      <div class="settings-profile-copy"><b id="settingsProfileName">حسابي الشخصي</b><span>عرض الملف الشخصي</span><div id="settingsAccountEmail" class="muted">-</div><div id="settingsAccountNumber" class="muted"></div></div>
+      <button type="button" class="settings-row-arrow" onclick="toggleProfileEdit(true)" aria-label="تعديل الملف الشخصي">›</button>
     </div>
-    <div class="card" style="margin-top:12px">
-      <h3>🔔 إشعارات سوقنا</h3>
-      <p class="muted">اختار أنواع التنبيهات التي تريد استقبالها على هاتفك. يمكنك تشغيل أو إيقاف كل نوع في أي وقت.</p>
-      <button id="souqnaNotificationToggleButton" class="checkout" type="button" style="margin-top:10px" aria-expanded="false" aria-controls="souqnaNotificationDetails" onclick="souqnaToggleNotificationSettings()">🔔 إعدادات الإشعارات</button>
-      <div id="souqnaNotificationDetails" class="hidden">
-        <div class="notification-preference-list">
-          <label><span><b>📦 إشعارات الطلبات</b><small>الطلبات الجديدة وتحديثات حالة طلباتك.</small></span><input type="checkbox" class="souqna-notification-toggle" data-notification-type="orders" checked onchange="souqnaSetNotificationPreference(this)"></label>
-          <label><span><b>🏷️ العروض والخصومات</b><small>العروض والتخفيضات المتاحة على سوقنا.</small></span><input type="checkbox" class="souqna-notification-toggle" data-notification-type="promotions" checked onchange="souqnaSetNotificationPreference(this)"></label>
-          <label><span><b>👤 تنبيهات الحساب</b><small>التنبيهات المهمة المتعلقة بحسابك.</small></span><input type="checkbox" class="souqna-notification-toggle" data-notification-type="account" checked onchange="souqnaSetNotificationPreference(this)"></label>
-          <label><span><b>🛍️ منتجات وإعلانات جديدة</b><small>إشعارات المنتجات والإعلانات الجديدة.</small></span><input type="checkbox" class="souqna-notification-toggle" data-notification-type="new_items" checked onchange="souqnaSetNotificationPreference(this)"></label>
-        </div>
-        <div id="souqnaNotificationStatus" class="muted" style="margin:10px 0">إعدادات الإشعارات محفوظة على هذا الهاتف.</div>
-        <button class="checkout" style="margin-top:0" onclick="enableNotifications()">تفعيل / السماح بإشعارات الهاتف</button>
-      </div>
+    <div class="settings-reference-list">
+      <details class="settings-reference-item" id="settingsProfileDetails"><summary><span class="settings-reference-icon">👥</span><span class="settings-reference-label"><b>بيانات الحساب</b><small>تعديل بياناتك الشخصية</small></span><span class="settings-reference-arrow">›</span></summary>
+        <div class="settings-reference-content"><div id="profileSummary" class="notice hidden"></div><button id="editProfileBtn" class="add hidden" onclick="toggleProfileEdit(true)">تعديل البيانات</button><div id="profileEditForm" class="form">
+          <label>الاسم بالكامل<input id="customerName" autocomplete="name" placeholder="اكتب اسمك"></label>
+          <label>رقم الهاتف<input id="customerPhone" type="tel" autocomplete="tel" placeholder="رقم الموبايل"></label>
+          <label>الدولة<select id="profileCountry" onchange="souqnaProfileCountryChanged()"><option value="">اختر الدولة</option></select></label>
+          <label>المحافظة / الولاية<select id="profileGovernorate" onchange="souqnaProfileRegionChanged()" disabled><option value="">اختر المحافظة / الولاية</option></select></label>
+          <label>المدينة / المنطقة<select id="profileArea" disabled><option value="">اختر المدينة / المنطقة</option></select></label>
+          <label>العنوان بالتفصيل<textarea id="customerAddress" rows="3" placeholder="اكتب عنوانك بالتفصيل"></textarea></label>
+          <button class="checkout" onclick="saveAccount()">حفظ البيانات</button><div id="profileSaveMsg" class="muted"></div>
+        </div></div>
+      </details>
+      <details class="settings-reference-item" id="settingsNotificationsItem"><summary><span class="settings-reference-icon settings-gold">🔔</span><span class="settings-reference-label"><b>إشعارات التطبيق</b><small>إدارة وتنبيه الإشعارات</small></span><input id="souqnaMasterNotifications" class="settings-master-switch" type="checkbox" aria-label="تشغيل أو إيقاف كل الإشعارات" onclick="event.stopPropagation()" onchange="souqnaSetAllNotifications(this.checked)"></summary>
+        <div class="settings-reference-content"><p class="muted">اختار أنواع التنبيهات التي تريد استقبالها على هاتفك. يمكنك تشغيل أو إيقاف كل نوع في أي وقت.</p><button id="souqnaNotificationToggleButton" class="checkout" type="button" aria-expanded="false" aria-controls="souqnaNotificationDetails" onclick="souqnaToggleNotificationSettings()">إعدادات الإشعارات</button><div id="souqnaNotificationDetails" class="hidden"><div class="notification-preference-list">
+          <label><span><b>إشعارات الطلبات</b><small>تحديثات الطلبات الجديدة وحالة طلبك.</small></span><input type="checkbox" class="souqna-notification-toggle" data-notification-type="orders" checked onchange="souqnaSetNotificationPreference(this)"></label>
+          <label><span><b>العروض والتخفيضات</b><small>العروض والتخفيضات الجديدة على سوقنا.</small></span><input type="checkbox" class="souqna-notification-toggle" data-notification-type="promotions" checked onchange="souqnaSetNotificationPreference(this)"></label>
+          <label><span><b>تنبيهات الحساب</b><small>التحديثات الخاصة بحسابك.</small></span><input type="checkbox" class="souqna-notification-toggle" data-notification-type="account" checked onchange="souqnaSetNotificationPreference(this)"></label>
+          <label><span><b>منتجات وإضافات جديدة</b><small>منتجات وإعلانات مضافة حديثًا.</small></span><input type="checkbox" class="souqna-notification-toggle" data-notification-type="new_items" checked onchange="souqnaSetNotificationPreference(this)"></label>
+        </div><div id="souqnaNotificationStatus" class="muted" style="margin:10px 0">سيتم تطبيق الإعدادات عند حفظ التغييرات.</div><button class="checkout" style="margin-top:0" onclick="enableNotifications()">تفعيل / تحديث الإشعارات</button></div></div>
+      </details>
+      <div class="settings-reference-item settings-reference-static"><div class="settings-reference-static-head"><span class="settings-reference-icon">🌐</span><span class="settings-reference-label"><b>اللغة</b><small>العربية</small></span><span class="settings-reference-arrow">›</span></div><div class="settings-reference-inline"><select id="appLanguage" onchange="souqnaChangePreference('language',this.value)"><option value="ar">العربية</option><option value="en">English</option></select></div></div>
+      <div class="settings-reference-item settings-reference-static"><div class="settings-reference-static-head"><span class="settings-reference-icon">🌙</span><span class="settings-reference-label"><b>الوضع الليلي</b><small>تفعيل المظهر الداكن</small></span><span class="settings-reference-arrow">›</span></div><div class="settings-reference-inline"><select id="appTheme" onchange="souqnaChangePreference('theme',this.value)"><option value="light">فاتح</option><option value="dark">داكن</option><option value="system">حسب النظام</option></select></div></div>
+      <details class="settings-reference-item"><summary><span class="settings-reference-icon">🛡️</span><span class="settings-reference-label"><b>الخصوصية والأمان</b><small>حماية بياناتك والحساب</small></span><span class="settings-reference-arrow">›</span></summary><div class="settings-reference-content"><details class="settings-disclosure"><summary>عن سوقنا</summary><p>سوقنا يجمع لك احتياجاتك اليومية في مكان واحد.</p></details><details class="settings-disclosure"><summary>الخصوصية</summary><p>نحافظ على خصوصية بياناتك ونستخدمها لتقديم خدمات التطبيق.</p></details></div></details>
+      <button class="settings-reference-item settings-reference-button" type="button" onclick="openSouqnaHelp()"><span class="settings-reference-icon">🎧</span><span class="settings-reference-label"><b>مركز المساعدة</b><small>الأسئلة الشائعة وطلب الدعم</small></span><span class="settings-reference-arrow">›</span></button>
+      <a class="settings-reference-item settings-reference-link" href="mailto:info@sooqnaapp.com"><span class="settings-reference-icon">✉️</span><span class="settings-reference-label"><b>تواصل معنا</b><small>info@sooqnaapp.com</small></span><span class="settings-reference-arrow">›</span></a>
+      <div class="settings-reference-item settings-reference-static"><span class="settings-reference-icon">ⓘ</span><span class="settings-reference-label"><b>عن سوقنا برق</b><small>كل احتياجاتك اليومية في مكان واحد</small></span><span class="settings-reference-arrow">›</span></div>
+      <details class="settings-reference-item"><summary><span class="settings-reference-icon">📣</span><span class="settings-reference-label"><b>المنتجات والإعلانات المروّجة</b><small>إدارة الإعلانات النشطة</small></span><span class="settings-reference-arrow">›</span></summary><div class="settings-reference-content"><p class="muted">تابع المنتجات والإعلانات التي قمت بترويجها على سوقنا.</p><div id="activePromotionsList" class="muted">جاري التحميل...</div><button class="checkout" onclick="showPage('payments')">عرض سجل المدفوعات والأرباح</button></div></details>
+      <button class="settings-reference-item settings-reference-button" type="button" onclick="showPage('payments')"><span class="settings-reference-icon">💳</span><span class="settings-reference-label"><b>الدفع والأرباح</b><small>عرض سجل المدفوعات والأرباح</small></span><span class="settings-reference-arrow">›</span></button>
     </div>
-    <div class="card" style="margin-top:12px"><h3>⚙️ تفضيلات التطبيق</h3><div class="form"><label>اللغة<select id="appLanguage"><option value="ar">العربية</option><option value="en">English</option></select></label><label>المظهر<select id="appTheme"><option value="light">فاتح</option><option value="dark">داكن</option><option value="system">حسب الجهاز</option></select></label><button class="add" onclick="saveAppPreferences()">حفظ التفضيلات</button></div></div><div class="card" style="margin-top:12px"><h3>⭐ المنتجات والإعلانات المروّجة</h3><p class="muted">تظهر الحملات المدفوعة النشطة فقط، وتختفي تلقائيًا عند انتهاء المدة.</p><div id="activePromotionsList" class="muted">جاري التحميل...</div></div>
-    <div class="settings-group"><h3>المساعدة والدعم</h3><button class="add settings-action" onclick="openSouqnaHelp()">مركز المساعدة</button><details class="settings-disclosure"><summary>عن سوقنا</summary><p>سوقنا منصة للتسوق والبيع والخدمات المحلية.</p></details><details class="settings-disclosure"><summary>الخصوصية</summary><p>بياناتك تستخدم لإدارة حسابك وطلباتك وإعلاناتك.</p></details></div>
-    <div class="settings-group"><h3>📧 التواصل مع سوقنا</h3><a class="settings-disclosure" href="mailto:info@sooqnaapp.com" style="display:block;color:#087847;text-decoration:none;font-weight:800;direction:ltr;text-align:right">info@sooqnaapp.com</a><button class="settings-action add" type="button" onclick="navigator.clipboard?.writeText('info@sooqnaapp.com').then(()=>showToast('تم نسخ البريد الإلكتروني')).catch(()=>showToast('info@sooqnaapp.com'))">نسخ البريد الإلكتروني</button></div>
-    <div class="card" style="margin-top:12px;border:1px solid #cfe8d8"><h3>💳 الدفع والأرباح</h3><p class="muted">إدارة وسائل الدفع واستلام الأرباح ومتابعة حسابات الطلبات.</p><button class="checkout" onclick="showPage('payments')">فتح مركز الدفع والأرباح</button></div>
-    <div class="card" style="margin-top:12px">
-      <h3>إدارة الحساب</h3>
-      <button class="add" style="margin-top:8px;background:#555" onclick="customerSignOut()">تسجيل الخروج</button>
-    </div>
-  </section>
+    
+    <button class="settings-reference-logout" type="button" onclick="customerSignOut()"><span>⇥</span> تسجيل الخروج</button>
+  </div>
+</section>
 
   <section id="paymentsPage" class="page">
     <button class="back" onclick="showPage('settings')">← الإعدادات</button>
@@ -1107,7 +1304,7 @@ async function load(){
 function renderShops(data,targetId='shops',emptyText='لا توجد محلات مضافة حتى الآن'){
  const el=document.getElementById(targetId); if(!el)return;
  if(!data.length){el.innerHTML=`<div class="empty">${esc(emptyText)}</div>`;return}
- el.innerHTML=data.map(s=>`<div class="card shop" onclick="openShop('${esc(s.id)}')"><div class="icon">🏪</div><div class="name">${esc(s.name)}</div><div class="muted">${esc(s.category||'متجر')} ${s.address?'• '+esc(s.address):''}</div>${s.phone?`<div class="muted">📞 ${esc(s.phone)}</div>`:''}</div>`).join('');
+ el.innerHTML=data.map(s=>`<div class="card shop" onclick="openShop('${esc(s.id)}')"><div class="shop-card-identity">${s.image_url?`<img class="shop-card-image" src="${esc(s.image_url)}" alt="${esc(s.name)}" loading="lazy" onerror="this.style.display='none'">`:'<div class="icon">🏪</div>'}<div class="shop-card-title"><div class="name">${esc(s.name)}</div><div class="muted">${esc(s.category||'متجر')}</div></div></div><div class="muted">${s.address?esc(s.address):''}</div>${s.phone?`<div class="muted">📞 ${esc(s.phone)}</div>`:''}</div>`).join('');
 }
 function renderProducts(data,targetId='products'){
  const el=document.getElementById(targetId); if(!el)return;
@@ -1121,7 +1318,7 @@ function renderProducts(data,targetId='products'){
   </div>
   <div class="product-info">
    <div class="name" title="${esc(p.name)}">${esc(p.name)}</div>
-   <div class="muted product-shop-name">${esc(map[p.shop_id]||'إعلان مباشر')}</div>
+   <div class="muted product-shop-name">${shops.find(s=>String(s.id)===String(p.shop_id))?.image_url?`<img class="product-shop-image" src="${esc(shops.find(s=>String(s.id)===String(p.shop_id)).image_url)}" alt="" loading="lazy" onerror="this.style.display='none'">`:''}<span>${esc(map[p.shop_id]||'إعلان مباشر')}</span></div>
    <div class="price">${money(p.price)}</div>
   </div>
  </article>`).join('');
@@ -1149,7 +1346,7 @@ function renderShopDetail(){
  const detail=document.getElementById('shopDetail'), list=document.getElementById('shopProducts');
  if(!detail||!list||!selectedShop)return;
  const loc=shopLocationInfo(selectedShop);
- detail.innerHTML=`<div style="font-size:38px">🏪</div><div class="name" style="font-size:23px">${esc(selectedShop.name)}</div><div class="muted">${esc(selectedShop.category||'متجر')}</div>${loc.g||loc.a?`<div class="muted" style="margin-top:8px">📍 ${esc([loc.g,loc.a].filter(Boolean).join(' • '))}</div>`:''}${selectedShop.address?`<div class="muted" style="margin-top:5px">العنوان: ${esc(selectedShop.address)}</div>`:''}${selectedShop.phone?`<div style="margin-top:10px"><a href="tel:${esc(selectedShop.phone)}" class="add" style="display:inline-block;text-decoration:none">📞 اتصال بالمحل</a></div>`:''}`;
+ detail.innerHTML=`<div class="shop-detail-identity">${selectedShop.image_url?`<img class="shop-detail-image" src="${esc(selectedShop.image_url)}" alt="${esc(selectedShop.name)}" onerror="this.style.display='none'">`:'<div style="font-size:38px">🏪</div>'}<div class="name" style="font-size:23px">${esc(selectedShop.name)}</div></div><div class="muted">${esc(selectedShop.category||'متجر')}</div>${loc.g||loc.a?`<div class="muted" style="margin-top:8px">📍 ${esc([loc.g,loc.a].filter(Boolean).join(' • '))}</div>`:''}${selectedShop.address?`<div class="muted" style="margin-top:5px">العنوان: ${esc(selectedShop.address)}</div>`:''}${selectedShop.phone?`<div style="margin-top:10px"><a href="tel:${esc(selectedShop.phone)}" class="add" style="display:inline-block;text-decoration:none">📞 اتصال بالمحل</a></div>`:''}`;
  const shopProducts=products.filter(p=>String(p.shop_id)===String(selectedShop.id));
  renderProducts(shopProducts,'shopProducts');
 }
@@ -1980,7 +2177,7 @@ async function startAdPromotionPayment(type,id){const amount=Number(document.get
 function openPromotionPayment(url,ref){let o=document.getElementById('promotionCheckout');if(!o){o=document.createElement('div');o.id='promotionCheckout';o.style.cssText='display:none;position:fixed;inset:0;z-index:3100;background:#10251bd9;padding:12px;align-items:center;justify-content:center';o.innerHTML='<section style="width:min(760px,100%);height:95vh;background:#fff;display:flex;flex-direction:column"><header style="padding:12px;background:#087847;color:#fff">الدفع الآمن للترويج <button onclick="closePromotionPayment()">إغلاق</button></header><iframe id="promotionCheckoutFrame" style="border:0;flex:1"></iframe></section>';document.body.appendChild(o);}o.dataset.ref=ref;document.getElementById('promotionCheckoutFrame').src=url;o.style.display='flex';}
 function closePromotionPayment(){const o=document.getElementById('promotionCheckout'),f=document.getElementById('promotionCheckoutFrame');if(o)o.style.display='none';if(f)f.src='about:blank';loadPromotions();}
 async function loadPromotions(){const box=document.getElementById('activePromotionsList');if(!box)return;const ids=[customerSession?.user_id,sellerSession?.user_id].filter((v,i,a)=>v&&a.indexOf(v)===i);if(!ids.length){box.textContent='سجّل الدخول لعرض حملاتك.';return;}try{const groups=await Promise.all(ids.map(async id=>{const r=await fetch(SUPABASE_URL+'/rest/v1/ad_promotions?select=id,target_type,target_id,amount_egp,duration_days,starts_at,ends_at&owner_id=eq.'+encodeURIComponent(id)+'&payment_status=eq.paid&ends_at=gt.'+encodeURIComponent(new Date().toISOString())+'&order=ends_at.asc',{headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+(id===sellerSession?.user_id?sellerSession.access_token:customerSession.access_token),Accept:'application/json'}});const raw=await r.text();if(!r.ok)throw Error(raw);return raw?JSON.parse(raw):[];}));const rows=groups.flat().sort((a,b)=>new Date(a.ends_at)-new Date(b.ends_at));box.innerHTML=rows.length?rows.map(p=>'<div class="order"><b>'+esc(p.target_type)+' #'+esc(p.target_id)+'</b><div class="muted">'+money(p.amount_egp)+' • '+p.duration_days+' يوم • ينتهي '+new Date(p.ends_at).toLocaleString('ar-EG')+'</div></div>').join(''):'<div class="empty">لا توجد حملات ترويج نشطة حاليًا.</div>';}catch(e){box.textContent='تعذر تحميل الترويج: '+e.message;}}
-function saveAppPreferences(){const p={language:document.getElementById('appLanguage')?.value||'ar',theme:document.getElementById('appTheme')?.value||'light'};localStorage.setItem('souqna_preferences',JSON.stringify(p));applyAppPreferences();showToast('التفضيلات','تم حفظ إعدادات المظهر واللغة.');}
+function souqnaChangePreference(key,value){let p={language:'ar',theme:'light'};try{p=Object.assign(p,JSON.parse(localStorage.getItem('souqna_preferences')||'{}'));}catch(e){}if(key==='language')p.language=value;else if(key==='theme')p.theme=value;localStorage.setItem('souqna_preferences',JSON.stringify(p));applyAppPreferences();}
 function applyAppPreferences(){let p={language:'ar',theme:'light'};try{p=Object.assign(p,JSON.parse(localStorage.getItem('souqna_preferences')||'{}'));}catch(e){}const l=document.getElementById('appLanguage'),t=document.getElementById('appTheme');if(l)l.value=p.language;if(t)t.value=p.theme;const dark=p.theme==='dark'||(p.theme==='system'&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches);document.body.classList.toggle('souqna-dark',!!dark);document.documentElement.lang=p.language==='en'?'en':'ar';document.documentElement.dir='rtl';}
 function openSouqnaHelp(){const prior=document.getElementById('souqnaSupportDialog');if(prior)prior.remove();const m=document.createElement('div');m.id='souqnaSupportDialog';m.style.cssText='position:fixed;inset:0;z-index:3200;background:#10251bd9;display:grid;place-items:center;padding:14px';m.innerHTML='<section class="card" style="width:min(520px,100%);max-height:90vh;overflow:auto"><h3>مركز مساعدة سوقنا</h3><p class="muted">اكتب استفسارك وسيصل إلى لوحة إدارة سوقنا.</p><label>موضوع الطلب<input id="supportTopic" maxlength="120" value="استفسار عام"></label><label>رسالتك<textarea id="supportBody" rows="4" maxlength="5000" placeholder="اكتب تفاصيل المشكلة أو الاستفسار"></textarea></label><button class="checkout" onclick="sendSouqnaSupport()">إرسال إلى الإدارة</button><div id="supportMsg" class="muted"></div><div id="supportTicketList"></div><button class="add" style="background:#666" onclick="document.getElementById(&quot;souqnaSupportDialog&quot;).remove()">إغلاق</button></section>';document.body.appendChild(m);loadSouqnaSupportTickets();}
 async function sendSouqnaSupport(){const u=activeUser(),topic=document.getElementById('supportTopic').value.trim(),body=document.getElementById('supportBody').value.trim(),msg=document.getElementById('supportMsg');if(!u){msg.textContent='سجّل الدخول أولًا.';return;}if(!body){msg.textContent='اكتب رسالتك أولًا.';return;}try{const r=await sessionFetch(SUPABASE_URL+'/rest/v1/support_tickets',{method:'POST',headers:{'Content-Type':'application/json',Prefer:'return=representation'},body:JSON.stringify({user_id:u.id,topic:topic||'استفسار عام'})});const raw=await r.text();if(!r.ok)throw Error(raw);const ticket=JSON.parse(raw)[0];const mr=await sessionFetch(SUPABASE_URL+'/rest/v1/support_messages',{method:'POST',headers:{'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({ticket_id:ticket.id,sender_id:u.id,sender_role:'customer',body})});const mt=await mr.text();if(!mr.ok)throw Error(mt);document.getElementById('supportBody').value='';msg.textContent='تم إرسال طلبك إلى إدارة سوقنا ✓';loadSouqnaSupportTickets();}catch(e){msg.textContent='تعذر إرسال الطلب: '+e.message;}}
@@ -2043,19 +2240,36 @@ const SOUQNA_EN={
 'طريقة النشر':'Publishing account','اختار الحساب اللي هتنشر الإعلان باسمه.':'Choose which account will publish this listing.',
 'النشر بحساب العميل':'Publish as customer','إعلان شخصي أو بيع مستعمل':'Personal listing or used-item sale','النشر بحساب التاجر':'Publish as merchant','منتجات ونشاط المحل':'Shop products and business',
 'هتنشر باسم حساب العميل. اختار القسم المناسب من القائمة.':'You will publish using your customer account. Choose a category below.',
-'حساب التاجر غير مسجل. سجّل الدخول أو أنشئ حساب تاجر جديد للمتابعة.':'No merchant account is signed in. Sign in or create a merchant account to continue.'
+'حساب التاجر غير مسجل. سجّل الدخول أو أنشئ حساب تاجر جديد للمتابعة.':'No merchant account is signed in. Sign in or create a merchant account to continue.',
+'الإعدادات':'Settings','إدارة حسابك وتخصيص التطبيق':'Manage your account and personalize the app',
+'حسابي الشخصي':'My personal account','عرض الملف الشخصي':'View profile','تعديل الملف الشخصي':'Edit profile',
+'بيانات الحساب':'Account details','تعديل بياناتك الشخصية':'Edit your personal details','تعديل البيانات':'Edit details',
+'الدولة':'Country','اختر الدولة':'Choose country','المحافظة / الولاية':'Governorate / state','اختر المحافظة / الولاية':'Choose governorate / state',
+'المدينة / المنطقة':'City / area','اختر المدينة / المنطقة':'Choose city / area','اكتب عنوانك بالتفصيل':'Enter your full address','حفظ البيانات':'Save details',
+'إشعارات التطبيق':'App notifications','إدارة وتنبيه الإشعارات':'Manage notifications','اختار أنواع التنبيهات التي تريد استقبالها على هاتفك. يمكنك تشغيل أو إيقاف كل نوع في أي وقت.':'Choose which notifications you want to receive on your phone. You can turn each type on or off at any time.',
+'إعدادات الإشعارات':'Notification settings','إخفاء إعدادات الإشعارات':'Hide notification settings','إشعارات الطلبات':'Order notifications',
+'تحديثات الطلبات الجديدة وحالة طلبك.':'New order updates and order status.','العروض والتخفيضات الجديدة على سوقنا.':'New offers and discounts on Souqna.',
+'تنبيهات الحساب':'Account alerts','التحديثات الخاصة بحسابك.':'Updates about your account.','منتجات وإضافات جديدة':'New products and listings',
+'منتجات وإعلانات مضافة حديثًا.':'Recently added products and listings.','سيتم تطبيق الإعدادات عند حفظ التغييرات.':'Notification preferences are saved on this device.',
+'تفعيل / تحديث الإشعارات':'Enable / update notifications','الوضع الليلي':'Dark mode','تفعيل المظهر الداكن':'Enable dark appearance',
+'الخصوصية والأمان':'Privacy & security','حماية بياناتك والحساب':'Protect your data and account','كل احتياجاتك اليومية في مكان واحد':'Everything you need, in one place',
+'عن سوقنا برق':'About Souqna Barq','عن سوقنا':'About Souqna','الأسئلة الشائعة وطلب الدعم':'FAQs and support requests',
+'تواصل معنا':'Contact us','المنتجات والإعلانات المروّجة':'Promoted products & listings','إدارة الإعلانات النشطة':'Manage active promotions',
+'تابع المنتجات والإعلانات التي قمت بترويجها على سوقنا.':'View the products and listings you have promoted on Souqna.',
+'عرض سجل المدفوعات والأرباح':'View payment and earnings history','الدفع والأرباح':'Payments & earnings',
+'تسجيل الخروج':'Sign out','العودة للرئيسية':'Back to home'
 };
 function souqnaTranslate(){
  let prefs={language:'ar'};try{prefs=Object.assign(prefs,JSON.parse(localStorage.getItem('souqna_preferences')||'{}'));}catch(e){}
  const en=prefs.language==='en';document.documentElement.lang=en?'en':'ar';document.documentElement.dir=en?'ltr':'rtl';
  const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
- nodes.forEach(n=>{if(!n.__souqnaOriginal)n.__souqnaOriginal=n.nodeValue;const original=n.__souqnaOriginal;const key=original.trim();if(!key)return;const translated=SOUQNA_EN[key];if(en&&translated)n.nodeValue=original.replace(key,translated);else if(!en&&translated)n.nodeValue=original;});
+ nodes.forEach(n=>{if(!n.__souqnaOriginal)n.__souqnaOriginal=n.nodeValue;const original=n.__souqnaOriginal;const key=original.trim();if(!key)return;const translated=SOUQNA_EN[key];if(en&&translated){const next=original.replace(key,translated);if(n.nodeValue!==next)n.nodeValue=next;}else if(!en&&translated&&n.nodeValue!==original)n.nodeValue=original;});
  document.querySelectorAll('[placeholder],[title],[aria-label]').forEach(el=>['placeholder','title','aria-label'].forEach(a=>{const v=el.getAttribute(a);if(!v)return;if(!el.dataset['souqnaOriginal'+a])el.dataset['souqnaOriginal'+a]=v;const orig=el.dataset['souqnaOriginal'+a];if(en&&SOUQNA_EN[orig])el.setAttribute(a,SOUQNA_EN[orig]);else if(!en)el.setAttribute(a,orig);}));
 }
 const souqnaTranslationObserver=new MutationObserver(()=>{if(!window.__souqnaTranslating){window.__souqnaTranslating=true;requestAnimationFrame(()=>{souqnaTranslate();window.__souqnaTranslating=false;});}});
 souqnaTranslationObserver.observe(document.body,{childList:true,subtree:true,characterData:true});
-const souqnaOriginalSavePreferences=saveAppPreferences;
-saveAppPreferences=function(){souqnaOriginalSavePreferences();souqnaTranslate();};
+/* Apply the bilingual renderer after preference changes. The old saveAppPreferences hook
+   referenced a function that does not exist in this settings layout and stopped this script. */
 const souqnaOriginalApplyPreferences=applyAppPreferences;
 applyAppPreferences=function(){souqnaOriginalApplyPreferences();souqnaTranslate();};
 document.addEventListener('DOMContentLoaded',souqnaTranslate);
@@ -2247,7 +2461,7 @@ async function loadSellerShop(){
   const authUser=ub?JSON.parse(ub):{};
   if(!authUser.id)throw new Error('لم يرجع معرّف الحساب من Supabase Auth.');
   if(authUser.id!==active.user_id){active={...active,user_id:authUser.id};souqnaSetUnifiedSession(active);}
-  const r=await fetch(SUPABASE_URL+'/rest/v1/shops?select=id,name,owner_id&owner_id=eq.'+encodeURIComponent(authUser.id)+'&order=id.asc',{cache:'no-store',headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+active.access_token,Accept:'application/json'}});
+  const r=await fetch(SUPABASE_URL+'/rest/v1/shops?select=*&owner_id=eq.'+encodeURIComponent(authUser.id)+'&order=id.asc',{cache:'no-store',headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+active.access_token,Accept:'application/json'}});
   const raw=await r.text();if(!r.ok)throw new Error('SHOPS '+r.status+': '+raw);
   souqnaOwnedShops=raw?JSON.parse(raw):[];
   currentSellerShop=souqnaOwnedShops.find(x=>String(x.id)===String(preferredShopId))||souqnaOwnedShops[0]||null;
@@ -2266,7 +2480,7 @@ function renderSeller(){
  document.getElementById('sellerShopSwitcher').innerHTML='<label>محلاتك<select id="ownedShopSelect" onchange="switchOwnedShop(this.value)">'+souqnaOwnedShops.map(x=>'<option value="'+esc(x.id)+'" '+(String(x.id)===String(currentSellerShop?.id)?'selected':'')+'>'+esc(x.name)+'</option>').join('')+'</select></label>';
  const shop=currentSellerShop;if(!shop)return;
  const type=SOUQNA_SHOP_TYPES.find(x=>x[0]===shop.category);
- document.getElementById('sellerShopIdentity').innerHTML='<div style="display:flex;gap:12px;align-items:center">'+(shop.image_url?'<img src="'+esc(shop.image_url)+'?v='+Date.now()+'" style="width:72px;height:72px;object-fit:cover;border-radius:14px">':'<div style="font-size:38px">'+(type?.[1]||'🏪')+'</div>')+'<div><b>'+esc(shop.name)+'</b><div class="muted">'+esc(type?.[2]||shop.category||'محل')+'</div><div class="muted">'+esc(shop.phone||'')+' • '+esc(shop.area||'')+'</div></div></div>';
+ document.getElementById('sellerShopIdentity').innerHTML='<div style="display:flex;gap:12px;align-items:center">'+(shop.image_url?'<img src="'+esc(shop.image_url)+'" style="width:72px;height:72px;object-fit:cover;border-radius:14px">':'<div style="font-size:38px">'+(type?.[1]||'🏪')+'</div>')+'<div><b>'+esc(shop.name)+'</b><div class="muted">'+esc(type?.[2]||shop.category||'محل')+'</div><div class="muted">'+esc(shop.phone||'')+' • '+esc(shop.area||'')+'</div></div></div>';
  renderShopTypeFields();
  renderSellerProducts();
 }
@@ -2550,16 +2764,18 @@ function managedAdMedia(ad){
  return [...new Set(values.map(managedAdSafeUrl).filter(Boolean))];
 }
 function managedAdCard(ad){
+ const adTitle=String(ad.title||'').trim()==='سوقنا'?'سوقنا برق':(ad.title||'إعلان مميز');
+ const adDescription=String(ad.description||'').trim()==='سوقنا'?'سوقنا برق':(ad.description||'');
  const media=managedAdMedia(ad);
  const mediaHtml=media.map(url=>{
   const path=url.split('?')[0].toLowerCase();
   if(/\.(mp4|webm|mov|m4v)$/.test(path))return '<div class="managed-ad-video-wrap"><video class="managed-ad-video" controls playsinline webkit-playsinline controlsList="nofullscreen noremoteplayback" disablePictureInPicture preload="metadata" onended="this.parentElement.classList.add(\'is-ended\')" src="'+esc(url)+'"></video><button type="button" class="managed-ad-close" onclick="this.closest(\'.managed-ad-card\')?.remove()">إغلاق الإعلان ✕</button></div>';
-  return '<img class="managed-ad-image" loading="lazy" src="'+esc(url)+'" alt="'+esc(ad.title||'إعلان سوقنا')+'" onerror="this.remove()">';
+  return '<img class="managed-ad-image" loading="lazy" src="'+esc(url)+'" alt="'+esc(adTitle)+'" onerror="this.remove()">';
  }).join('');
  const place=[ad.governorate,ad.area].filter(Boolean).map(esc).join(' • ');
  return '<article class="managed-ad-card">'+(mediaHtml?'<div class="managed-ad-media">'+mediaHtml+'</div>':'')+
-  '<div class="managed-ad-copy"><span class="managed-ad-label">إعلان</span><strong>'+esc(ad.title||'إعلان مميز')+'</strong>'+
-  (ad.description?'<p>'+esc(ad.description)+'</p>':'')+(place?'<small>'+place+'</small>':'')+'</div></article>';
+  '<div class="managed-ad-copy"><span class="managed-ad-label">إعلان</span><strong>'+esc(adTitle)+'</strong>'+
+  (adDescription?'<p>'+esc(adDescription)+'</p>':'')+(place?'<small>'+place+'</small>':'')+'</div></article>';
 }
 async function loadManagedAds(){
  const slots={
@@ -3007,9 +3223,28 @@ function souqnaSetNotificationPreference(input){
  const enabled=!!input.checked;
  try{localStorage.setItem('souqna_notification_'+type,enabled?'1':'0');}catch(e){}
  const bridge=window.SouqnaAndroid;
- if(bridge&&typeof bridge.setNotificationPreference==='function')bridge.setNotificationPreference(type,enabled);
+ let nativeApplied=false;
+ try{if(bridge&&typeof bridge.setNotificationPreference==='function')nativeApplied=bridge.setNotificationPreference(type,enabled)===true;}catch(e){}
+ souqnaUpdateMasterNotificationSwitch();
  const status=document.getElementById('souqnaNotificationStatus');
- if(status)status.textContent='تم '+(enabled?'تشغيل':'إيقاف')+' هذا النوع من الإشعارات على الهاتف.';
+ if(status)status.textContent=nativeApplied
+  ? 'تم تطبيق '+(enabled?'تشغيل':'إيقاف')+' هذا النوع من الإشعارات على الهاتف.'
+  : 'تم حفظ الاختيار، لكن تعذر تأكيد ربط إعدادات إشعارات Android.';
+ return nativeApplied;
+}
+function souqnaSetAllNotifications(enabled){
+ const items=[...document.querySelectorAll('.souqna-notification-toggle')];
+ const allApplied=items.map(input=>{input.checked=!!enabled;return souqnaSetNotificationPreference(input);}).every(Boolean);
+ souqnaUpdateMasterNotificationSwitch();
+ const status=document.getElementById('souqnaNotificationStatus');
+ if(status)status.textContent=allApplied
+  ? 'تم '+(enabled?'تشغيل':'إيقاف')+' جميع أنواع الإشعارات على هذا الهاتف.'
+  : 'تم حفظ الاختيارات، لكن تعذر تطبيق أحد إعدادات إشعارات Android.';
+}
+function souqnaUpdateMasterNotificationSwitch(){
+ const master=document.getElementById('souqnaMasterNotifications');
+ const items=[...document.querySelectorAll('.souqna-notification-toggle')];
+ if(master&&items.length)master.checked=items.every(input=>input.checked);
 }
 function souqnaLoadNotificationPreferences(){
  document.querySelectorAll('.souqna-notification-toggle').forEach(input=>{
@@ -3019,7 +3254,52 @@ function souqnaLoadNotificationPreferences(){
   if(bridge&&typeof bridge.setNotificationPreference==='function')bridge.setNotificationPreference(input.dataset.notificationType,input.checked);
  });
 }
-document.addEventListener('DOMContentLoaded',souqnaLoadNotificationPreferences);
+document.addEventListener('DOMContentLoaded',()=>{souqnaLoadNotificationPreferences();souqnaUpdateMasterNotificationSwitch();});
 </script>
+<style id="souqna-settings-and-header-functional-fixes">
+/* Compact only the existing app header; keep its branding and controls intact. */
+.souqna-header{padding-top:max(4px,env(safe-area-inset-top))!important;padding-bottom:4px!important}
+.souqna-header .topbar{padding-top:0!important;min-height:40px!important;margin:0 0 3px!important}
+.souqna-header .top-icon{width:34px!important;height:34px!important;font-size:20px!important}
+.souqna-header .brand-wrap .logo{font-size:24px!important;line-height:1.05!important}
+.souqna-header .brand-wrap .logo span{font-size:20px!important}
+.souqna-header .brand-wrap .tag{font-size:10px!important;margin:1px 0 4px!important}
+.souqna-header .location{gap:5px!important;margin-bottom:4px!important}
+.souqna-header .location select{height:30px!important;min-height:30px!important;padding:3px 8px!important}
+.souqna-header .search{height:34px!important;min-height:34px!important}
+.souqna-header .search input{padding:5px 9px!important}
+.souqna-header .search button{min-width:38px!important}
+
+/* Complete the dark palette on the existing settings design and app surfaces. */
+body.souqna-dark .souqna-header{background:#1a2921!important;color:#e6eee9!important;border-bottom-color:#b38b25!important}
+body.souqna-dark .souqna-header .location select,
+body.souqna-dark .souqna-header .search{background:#203229!important;border-color:#40594b!important;color:#f3f7f4!important}
+body.souqna-dark .souqna-header .search input{background:transparent!important;color:#f3f7f4!important}
+body.souqna-dark main,
+body.souqna-dark .page{background:#101a15!important;color:#e6eee9!important}
+body.souqna-dark #settingsPage.souqna-settings-reference{background:#101a15!important;border-color:#30463a!important;color:#e6eee9!important}
+body.souqna-dark .settings-reference-body{background:#101a15!important;color:#e6eee9!important}
+body.souqna-dark .settings-profile-card,
+body.souqna-dark .settings-reference-item,
+body.souqna-dark .settings-reference-button,
+body.souqna-dark .settings-reference-content{background:#1a2921!important;color:#e6eee9!important;border-color:#30463a!important}
+body.souqna-dark .settings-reference-label b,
+body.souqna-dark .settings-profile-copy b,
+body.souqna-dark .settings-reference-content b{color:#e6eee9!important}
+body.souqna-dark .settings-reference-label small,
+body.souqna-dark .settings-profile-copy span,
+body.souqna-dark .settings-reference-content p,
+body.souqna-dark .settings-reference-body .muted{color:#b7c8bd!important}
+body.souqna-dark #settingsPage input,
+body.souqna-dark #settingsPage select,
+body.souqna-dark #settingsPage textarea,
+body.souqna-dark .settings-reference-inline select{background:#203229!important;color:#f3f7f4!important;border-color:#40594b!important}
+body.souqna-dark .notification-preference-list label{background:#1a2921!important;color:#e6eee9!important;border-color:#30463a!important}
+body.souqna-dark .settings-reference-header{background:linear-gradient(135deg,#0d251b,#164a35 65%,#0d251b)!important}
+body.souqna-dark .settings-reference-logout{background:#291d1b!important;color:#ffb8b0!important;border-color:#713d37!important}
+body.souqna-dark footer{background:#17251e!important;border-top-color:#30463a!important}
+body.souqna-dark footer button{color:#c8d7ce!important}
+body.souqna-dark footer button.active{color:#80d6a5!important}
+</style>
 </body>
 </html>

@@ -5,7 +5,9 @@
     <application
         android:allowBackup="true"
         android:label="@string/app_name"
-        android:theme="@style/Theme.Souqna"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher"
+        android:theme="@style/Theme.Souqna.Starting"
         android:usesCleartextTraffic="false">
 
         <meta-data
