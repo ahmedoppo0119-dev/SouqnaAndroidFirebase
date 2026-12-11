@@ -8,7 +8,7 @@ android {
     compileSdk 35
 
     defaultConfig {
-        applicationId 'com.souqna.app'
+        applicationId 'com.souqna.barq'
         minSdk 24
         targetSdk 35
         versionCode 113
