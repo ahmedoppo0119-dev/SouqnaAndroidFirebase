@@ -1018,7 +1018,7 @@ body.auth-locked .souqna-header .brand-wrap .tag{text-align:center!important;wid
           <label><span><b>العروض والتخفيضات</b><small>العروض والتخفيضات الجديدة على سوقنا.</small></span><input type="checkbox" class="souqna-notification-toggle" data-notification-type="promotions" checked onchange="souqnaSetNotificationPreference(this)"></label>
           <label><span><b>تنبيهات الحساب</b><small>التحديثات الخاصة بحسابك.</small></span><input type="checkbox" class="souqna-notification-toggle" data-notification-type="account" checked onchange="souqnaSetNotificationPreference(this)"></label>
           <label><span><b>منتجات وإضافات جديدة</b><small>منتجات وإعلانات مضافة حديثًا.</small></span><input type="checkbox" class="souqna-notification-toggle" data-notification-type="new_items" checked onchange="souqnaSetNotificationPreference(this)"></label>
-        </div><div id="souqnaNotificationStatus" class="muted" style="margin:10px 0">سيتم تطبيق الإعدادات عند حفظ التغييرات.</div><button class="checkout" style="margin-top:0" onclick="enableNotifications()">تفعيل / تحديث الإشعارات</button></div></div>
+        </div><div id="souqnaNotificationStatus" class="muted" style="margin:10px 0">يتم تطبيق اختياراتك فور تغييرها، ويمكنك تعديلها في أي وقت.</div><button class="checkout" style="margin-top:0" onclick="enableNotifications()">تفعيل / تحديث الإشعارات</button></div></div>
       </details>
       <div class="settings-reference-item settings-reference-static"><div class="settings-reference-static-head"><span class="settings-reference-icon">🌐</span><span class="settings-reference-label"><b>اللغة</b><small>العربية</small></span><span class="settings-reference-arrow">›</span></div><div class="settings-reference-inline"><select id="appLanguage" onchange="souqnaChangePreference('language',this.value)"><option value="ar">العربية</option><option value="en">English</option></select></div></div>
       <div class="settings-reference-item settings-reference-static"><div class="settings-reference-static-head"><span class="settings-reference-icon">🌙</span><span class="settings-reference-label"><b>الوضع الليلي</b><small>تفعيل المظهر الداكن</small></span><span class="settings-reference-arrow">›</span></div><div class="settings-reference-inline"><select id="appTheme" onchange="souqnaChangePreference('theme',this.value)"><option value="light">فاتح</option><option value="dark">داكن</option><option value="system">حسب النظام</option></select></div></div>
@@ -2250,7 +2250,7 @@ const SOUQNA_EN={
 'إعدادات الإشعارات':'Notification settings','إخفاء إعدادات الإشعارات':'Hide notification settings','إشعارات الطلبات':'Order notifications',
 'تحديثات الطلبات الجديدة وحالة طلبك.':'New order updates and order status.','العروض والتخفيضات الجديدة على سوقنا.':'New offers and discounts on Souqna.',
 'تنبيهات الحساب':'Account alerts','التحديثات الخاصة بحسابك.':'Updates about your account.','منتجات وإضافات جديدة':'New products and listings',
-'منتجات وإعلانات مضافة حديثًا.':'Recently added products and listings.','سيتم تطبيق الإعدادات عند حفظ التغييرات.':'Notification preferences are saved on this device.',
+'منتجات وإعلانات مضافة حديثًا.':'Recently added products and listings.','يتم تطبيق اختياراتك فور تغييرها، ويمكنك تعديلها في أي وقت.':'Your choices apply immediately and can be changed at any time.',
 'تفعيل / تحديث الإشعارات':'Enable / update notifications','الوضع الليلي':'Dark mode','تفعيل المظهر الداكن':'Enable dark appearance',
 'الخصوصية والأمان':'Privacy & security','حماية بياناتك والحساب':'Protect your data and account','كل احتياجاتك اليومية في مكان واحد':'Everything you need, in one place',
 'عن سوقنا برق':'About Souqna Barq','عن سوقنا':'About Souqna','الأسئلة الشائعة وطلب الدعم':'FAQs and support requests',
@@ -3300,6 +3300,16 @@ body.souqna-dark .settings-reference-logout{background:#291d1b!important;color:#
 body.souqna-dark footer{background:#17251e!important;border-top-color:#30463a!important}
 body.souqna-dark footer button{color:#c8d7ce!important}
 body.souqna-dark footer button.active{color:#80d6a5!important}
+
+/* Reduce the approved green-and-gold home banner without changing its artwork or layout. */
+#homePage .barq-approved-hero{min-height:164px!important;height:164px!important;padding:10px 13px!important;margin-bottom:16px!important}
+#homePage .barq-approved-hero .barq-hero-art{height:142px!important}
+@media(max-width:430px){
+ #homePage .barq-approved-hero{min-height:146px!important;height:146px!important;padding:8px 8px!important;border-radius:19px!important}
+ #homePage .barq-approved-hero .barq-hero-art{height:126px!important}
+ #homePage .barq-approved-hero .barq-hero-copy p{margin:5px 0 7px!important}
+ #homePage .barq-approved-hero .barq-hero-cta{padding:6px 10px!important}
+}
 </style>
 </body>
 </html>
