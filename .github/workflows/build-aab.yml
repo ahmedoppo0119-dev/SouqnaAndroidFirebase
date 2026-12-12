@@ -1,10 +1,10 @@
-name: Build Souqna Barq v114 API 36 Signed Release AAB
+name: Build Souqna Barq v115 API 36 Signed Release AAB
 
 on:
   workflow_dispatch:
   push:
     branches:
-      - release/souqna-barq-v114-api36
+      - release/souqna-barq-v115-api36
 
 permissions:
   contents: read
@@ -13,7 +13,7 @@ jobs:
   build-aab:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout isolated v114 source
+      - name: Checkout isolated v115 source
         uses: actions/checkout@v4
 
       - name: Set up Java 17
@@ -65,15 +65,15 @@ jobs:
           fi
           echo "Approved Souqna upload certificate confirmed."
 
-      - name: Confirm package and v114 API 36 configuration
+      - name: Confirm package and v115 API 36 configuration
         shell: bash
         run: |
           set -euo pipefail
           grep -F "applicationId 'com.souqna.barq'" app/build.gradle
           grep -F "compileSdk 36" app/build.gradle
           grep -F "targetSdk 36" app/build.gradle
-          grep -F "versionCode 114" app/build.gradle
-          grep -F "versionName '1.1.4'" app/build.gradle
+          grep -F "versionCode 115" app/build.gradle
+          grep -F "versionName '1.1.5'" app/build.gradle
 
       - name: Build signed Android App Bundle
         env:
@@ -99,16 +99,16 @@ jobs:
             echo "Actual SHA-256: $ACTUAL"
             exit 1
           fi
-          cp "$AAB" Souqna-Barq-v114-release.aab
-          sha256sum Souqna-Barq-v114-release.aab | tee Souqna-Barq-v114-release.aab.sha256
+          cp "$AAB" Souqna-Barq-v115-release.aab
+          sha256sum Souqna-Barq-v115-release.aab | tee Souqna-Barq-v115-release.aab.sha256
           echo "AAB signature and approved certificate verified."
 
       - name: Upload verified AAB artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Souqna-Barq-v114-API36-Release-AAB
+          name: Souqna-Barq-v115-API36-Release-AAB
           path: |
-            Souqna-Barq-v114-release.aab
-            Souqna-Barq-v114-release.aab.sha256
+            Souqna-Barq-v115-release.aab
+            Souqna-Barq-v115-release.aab.sha256
           if-no-files-found: error
           retention-days: 14
