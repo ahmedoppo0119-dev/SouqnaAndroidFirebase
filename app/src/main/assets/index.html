@@ -628,7 +628,20 @@ main{padding-top:11px!important}
 .product-info .name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media(max-width:390px){.product-media{height:145px}.souqna-product-detail-image{height:220px}}
 
-</style>
+/* V117 requested category covers, product dialog layering, and refresh gesture */
+.category-hero{position:relative;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:118px;padding:17px 19px;margin:12px 0 14px;border-radius:20px;overflow:hidden;color:#fff;box-shadow:0 9px 22px #153d2518}
+.category-hero:after{content:'';position:absolute;width:150px;height:150px;border:1px solid #ffffff35;border-radius:50%;inset-inline-start:-45px;top:-70px;box-shadow:0 0 0 18px #ffffff12,0 0 0 36px #ffffff09}
+.electronics-hero{background:linear-gradient(120deg,#123c59,#087f78 72%,#24a77d)}
+.pharmacy-hero{background:linear-gradient(120deg,#155c49,#159b72 70%,#7bbd75)}
+.category-hero-art{position:relative;z-index:1;display:grid;place-items:center;flex:0 0 78px;width:78px;height:78px;border-radius:22px;background:#ffffff20;border:1px solid #ffffff45;font-size:46px;filter:drop-shadow(0 5px 6px #003b2a35)}
+.category-hero-copy{position:relative;z-index:1;display:grid;gap:5px;min-width:0}
+.category-hero-copy span{font-size:11px;color:#e0fff0;font-weight:700}
+.category-hero-copy b{font-size:20px;line-height:1.35}
+.category-hero-copy small{font-size:12px;line-height:1.6;color:#e6fff1}
+.souqna-product-detail{z-index:10001!important;align-items:center!important;padding:calc(12px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom))!important}
+.souqna-product-detail-panel{max-height:calc(100vh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 24px)!important;max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 24px)!important;overflow-y:auto!important;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.souqna-product-detail-actions{padding-bottom:2px}
+@media(max-width:390px){.category-hero{min-height:108px;padding:14px}.category-hero-art{flex-basis:66px;width:66px;height:66px;font-size:39px}.category-hero-copy b{font-size:17px}.category-hero-copy small{font-size:11px}}</style>
 
 <style id="managed-ads-styles">
 .managed-ad-slot{margin:14px 0 20px;padding:13px;background:#fff;border:1px solid #e5eee8;border-radius:18px;box-shadow:0 4px 16px #174b2b08}
@@ -1142,8 +1155,8 @@ body.auth-locked .souqna-header .brand-wrap .tag{text-align:center!important;wid
     <button class="back" onclick="showPage('home')">← الرئيسية</button><h2>🧱 بيع وشراء الخامات</h2>
     <div class="card" style="margin:12px 0"><div class="notice">اعرض خامات جديدة أو فائضة عن مشروعك، مثل الأسمنت والحديد والسيراميك والدهانات وخامات التشطيب.</div><div class="form" style="margin-top:10px"><input id="materialTitle" placeholder="اسم الخامة أو المنتج"><input id="materialCategory" placeholder="التصنيف / الماركة / الوحدة"><input id="materialPrice" type="number" min="0" placeholder="السعر بالجنيه"><input id="materialPhone" placeholder="رقم التواصل"><input id="materialGov" placeholder="المحافظة"><input id="materialArea" placeholder="المنطقة"><input id="materialDesc" placeholder="الكمية والحالة والتفاصيل..."><label class="muted" for="materialImages">📷 صور الخامات والمنتج (يمكن اختيار أكثر من صورة)</label><input id="materialImages" type="file" accept="image/*" multiple><div id="materialImagesPreview" class="muted">لم يتم اختيار صور بعد</div><button class="checkout" onclick="submitListing('materials')">نشر إعلان الخامات</button><div id="materialsMsg" class="muted"></div></div></div><div id="materialsList" class="grid"><div class="empty">جاري تحميل إعلانات الخامات...</div></div>
   </section>
-  <section id="electronicsPage" class="page"><button class="back" onclick="showPage('home')">← الرئيسية</button><h2>📱 الإلكترونيات والأجهزة</h2><div class="notice">الموبايلات والأجهزة والإكسسوارات من المحلات المسجلة.</div><div id="electronicsShops" class="grid"></div><div id="electronicsProducts" class="products"></div></section>
-  <section id="pharmacyPage" class="page"><button class="back" onclick="showPage('home')">← الرئيسية</button><h2>💊 الصيدليات ومنتجاتها</h2><div class="notice">المنتجات الصيدلية المتاحة لدى المحلات المسجلة.</div><div id="pharmacyShops" class="grid"></div><div id="pharmacyProducts" class="products"></div></section>
+  <section id="electronicsPage" class="page"><button class="back" onclick="showPage('home')">← الرئيسية</button><h2>📱 الإلكترونيات والأجهزة</h2><div class="category-hero electronics-hero"><div class="category-hero-art" aria-hidden="true">📱</div><div class="category-hero-copy"><span>تسوق بذكاء</span><b>الإلكترونيات والأجهزة</b><small>موبايلات وأجهزة وإكسسوارات من محلات سوقنا</small></div></div><div class="notice">الموبايلات والأجهزة والإكسسوارات من المحلات المسجلة.</div><div id="electronicsShops" class="grid"></div><div id="electronicsProducts" class="products"></div></section>
+  <section id="pharmacyPage" class="page"><button class="back" onclick="showPage('home')">← الرئيسية</button><h2>💊 الصيدليات ومنتجاتها</h2><div class="category-hero pharmacy-hero"><div class="category-hero-art" aria-hidden="true">💊</div><div class="category-hero-copy"><span>صحتك تهمنا</span><b>الصيدليات ومنتجاتها</b><small>تعرّف على المنتجات المتاحة لدى الصيدليات المسجلة</small></div></div><div class="notice">المنتجات الصيدلية المتاحة لدى المحلات المسجلة.</div><div id="pharmacyShops" class="grid"></div><div id="pharmacyProducts" class="products"></div></section>
   <section id="searchResultsPage" class="page"><button class="back" onclick="showPage('home')">← الرئيسية</button><h2 id="searchResultsTitle">نتائج البحث</h2><div id="searchResultsSummary" class="notice"></div><div id="searchResultsList" class="search-results-list"></div></section>
   <section id="realestatePage" class="page">
     <button class="back" onclick="showPage('home')">← الرئيسية</button><h2>🏠 عقارات للبيع والإيجار</h2>
@@ -1690,11 +1703,15 @@ let dbCustomerOrders=[];
 let notificationPrimed=false;
 let notificationSnapshot=new Map();
 let notificationReady=false;
+let souqnaToastTimer=null;
 function showToast(title,body){
  const wrap=document.getElementById('toastWrap'); if(!wrap)return;
+ if(souqnaToastTimer){clearTimeout(souqnaToastTimer);souqnaToastTimer=null;}
+ wrap.querySelectorAll('.toast').forEach(item=>item.remove());
  const el=document.createElement('div'); el.className='toast';
- el.innerHTML=`<button class="close" aria-label="إغلاق" onclick="this.parentElement.remove()">×</button><b>🔔 ${esc(title)}</b><div>${esc(body)}</div>`;
- wrap.appendChild(el); setTimeout(()=>el.remove(),7000);
+ el.innerHTML=`<button class="close" aria-label="إغلاق" onclick="this.parentElement.remove();if(souqnaToastTimer){clearTimeout(souqnaToastTimer);souqnaToastTimer=null;}">×</button><b>🔔 ${esc(title)}</b><div>${esc(body)}</div>`;
+ wrap.appendChild(el);
+ souqnaToastTimer=setTimeout(()=>{el.remove();souqnaToastTimer=null;},7000);
 }
 async function registerNativePushDevice(action='register', roleOverride=null, sessionOverride=null){
  const bridge=window.SouqnaAndroid;
@@ -3314,5 +3331,33 @@ body.souqna-dark footer button.active{color:#80d6a5!important}
  #homePage .barq-approved-hero .barq-hero-cta{padding:6px 10px!important}
 }
 </style>
-</body>
+<script>
+/* Safe pull-to-refresh: read-only loaders only; the existing 5-second order sync is untouched. */
+(function(){
+ let startY=0,startX=0,armed=false,busy=false;
+ const safePages=new Set(['home','electronics','pharmacy','shop','used','crafts','couriers','cars','materials','realestate']);
+ function activePage(){const el=document.querySelector('main .page.active');return el?.id?.replace(/Page$/,'')||'home';}
+ async function refreshPage(){
+  if(busy)return;
+  const page=activePage();if(!safePages.has(page))return;busy=true;
+  try{
+   if(['used','crafts','couriers','cars','materials','realestate'].includes(page))await loadFeature(page);
+   else{await load();if(page==='shop')renderShopDetail();if(page==='electronics'||page==='pharmacy'){const shopsId=page==='electronics'?'electronicsShops':'pharmacyShops';const productsId=page==='electronics'?'electronicsProducts':'pharmacyProducts';souqnaRenderCategoryShops(shopsId,page);souqnaRenderProducts(productsId,products.filter(p=>souqnaProductIn(p,page)),'لا توجد منتجات متاحة في هذا القسم حاليًا.');}}
+   showToast('تم تحديث المحتوى','تم تحميل أحدث البيانات المتاحة.');
+  }catch(error){console.error('Pull-to-refresh failed',error);showToast('تعذر التحديث','تحقق من اتصال الإنترنت وحاول مرة أخرى.');}
+  finally{busy=false;}
+ }
+ document.addEventListener('touchstart',e=>{
+  if(e.touches.length!==1||window.scrollY>2||document.getElementById('souqnaProductDetail')){armed=false;return;}
+  const target=e.target;
+  if(target.closest('input,textarea,select,button,a,[contenteditable="true"]')){armed=false;return;}
+  startY=e.touches[0].clientY;startX=e.touches[0].clientX;armed=true;
+ },{passive:true});
+ document.addEventListener('touchend',e=>{
+  if(!armed||!e.changedTouches.length){armed=false;return;}
+  const dy=e.changedTouches[0].clientY-startY,dx=Math.abs(e.changedTouches[0].clientX-startX);armed=false;
+  if(dy>75&&dx<65)refreshPage();
+ },{passive:true});
+})();
+</script></body>
 </html>
