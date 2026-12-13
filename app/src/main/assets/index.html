@@ -854,13 +854,16 @@ body.auth-locked .souqna-header .brand-wrap .tag{text-align:center!important;wid
 .souqna-header .search input{padding-top:6px!important;padding-bottom:6px!important}
 @media(max-width:430px){.souqna-header{padding-top:max(9px,env(safe-area-inset-top))!important;padding-bottom:5px!important}.souqna-header .topbar{padding-top:4px!important;min-height:48px!important}.souqna-header .brand-wrap{transform:translateY(2px)!important}.souqna-header .location select{height:34px!important;min-height:34px!important}.souqna-header .search{height:38px!important;min-height:38px!important}}
 .shop-card-identity{display:flex;align-items:center;gap:10px;min-width:0}.shop-card-image{width:58px;height:58px;flex:0 0 58px;object-fit:cover;border-radius:13px;background:#f0f5f2}.shop-card-title{min-width:0}.shop-card-title .name{margin:0 0 4px}.product-shop-name{display:flex;align-items:center;gap:6px;min-width:0}.product-shop-image{width:22px;height:22px;flex:0 0 22px;object-fit:cover;border-radius:50%;background:#f0f5f2}.shop-detail-identity{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.shop-detail-image{width:76px;height:76px;object-fit:cover;border-radius:16px;background:#f0f5f2}
+.souqna-official-logo{display:block;width:min(190px,52vw);height:56px;object-fit:contain;margin:0 auto 2px}
+.souqna-header .brand-wrap{display:flex;flex-direction:column;align-items:center;justify-content:center}
+@media(max-width:430px){.souqna-official-logo{width:min(164px,48vw);height:48px}}
 </style>
 </head>
 <body class="auth-locked">
 <header class="souqna-header">
   <div class="topbar">
     <button class="top-icon" aria-label="البحث" onclick="document.getElementById('search').focus()">⌕</button>
-    <div class="brand-wrap"><div class="logo">سوقنا برق <span>⚡</span></div><div class="tag">كل احتياجاتك في مكان واحد</div></div>
+    <div class="brand-wrap"><img class="souqna-official-logo" src="branding/Souqna-Barq-Official-Logo.jpg" alt="شعار سوقنا برق"><div class="tag">كل احتياجاتك في مكان واحد</div></div>
 
   </div>
   <div class="location">
