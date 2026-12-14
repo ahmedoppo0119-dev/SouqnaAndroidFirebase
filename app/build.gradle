@@ -11,8 +11,8 @@ android {
         applicationId 'com.souqna.barq'
         minSdk 24
         targetSdk 36
-        versionCode 119
-        versionName '1.1.9'
+        versionCode 120
+        versionName '1.2.0'
     }
 
     signingConfigs {
@@ -47,3 +47,6 @@ dependencies {
     implementation 'androidx.appcompat:appcompat:1.7.1'
     implementation 'androidx.webkit:webkit:1.14.0'
 }
+
+
+[executed on device: DESKTOP-BO08V50 (5ccbffaf-85b9-45de-9491-46d21014ba85)]
