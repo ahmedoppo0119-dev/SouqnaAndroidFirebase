@@ -978,7 +978,7 @@ body.auth-locked .souqna-header .brand-wrap .tag{text-align:center!important;wid
         <input id="customerPassword" type="password" autocomplete="current-password" placeholder="كلمة المرور">
         <button type="button" class="add" style="margin:0;background:transparent;color:#087847;text-align:right;padding:4px 2px" onclick="sendCustomerPasswordRecovery()">نسيت كلمة المرور؟ استعادة عبر البريد</button>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
-          <button class="checkout" style="margin-top:0" onclick="customerSignUp()">إنشاء حساب جديد</button>
+          <button class="checkout" style="margin-top:0" onclick="openCustomerRegistration()">إنشاء حساب جديد</button>
           <button class="checkout" style="margin-top:0;background:#555" onclick="customerSignIn()">تسجيل الدخول</button>
         </div>
       </div>
@@ -3428,6 +3428,242 @@ function souqnaAppendCarFeed(){
 const souqnaShowPageBeforeCarFeed=showPage;showPage=function(page){if(page==='home')window.souqnaCategoryFeedActive=false;return souqnaShowPageBeforeCarFeed.apply(this,arguments);};
 const souqnaRenderProductsBeforeCars=renderProducts;
 renderProducts=function(data,targetId='products'){souqnaRenderProductsBeforeCars(data,targetId);if(targetId==='products')souqnaAppendCarFeed();};
+</script>
+
+<script>
+/* V119: multi-vendor cart and complete pre-entry customer registration. */
+(function(){
+  const sellerKey = p => p.shop_id ? 'shop:'+String(p.shop_id) : 'owner:'+String(p.owner_id||'');
+  window.addToCart = async function(id){
+    const p=products.find(x=>String(x.id)===String(id));
+    if(!p)return;
+    const key=sellerKey(p);
+    if(key==='owner:'){alert('هذا الإعلان لا يحتوي على بيانات صاحب الإعلان اللازمة لاستقبال الطلب.');return;}
+    const old=cart.find(x=>String(x.id)===String(id));
+    if(old){old.qty++;if(!old.image_url&&p.image_url)old.image_url=p.image_url;}
+    else cart.push({id:p.id,name:p.name,price:Number(p.price)||0,image_url:p.image_url||'',shop_id:p.shop_id||null,owner_id:p.owner_id||null,phone:p.phone||'',qty:1});
+    saveCart();
+    showPage('cart');
+  };
+
+  const previousPlaceOrder=window.placeOrder;
+  window.placeOrder=async function(){
+    if(!Array.isArray(cart)||!cart.length)return alert('السلة فارغة');
+    const groupsMap=new Map();
+    for(const item of cart){
+      const key=sellerKey(item);
+      if(key==='owner:')return alert('يوجد منتج لا يحتوي على بيانات البائع اللازمة لاستقبال الطلب.');
+      if(!groupsMap.has(key))groupsMap.set(key,[]);
+      groupsMap.get(key).push(item);
+    }
+    const groups=[...groupsMap.entries()].map(([key,items])=>({key,items,shop_id:items[0].shop_id?Number(items[0].shop_id):null}));
+    if(groups.length<=1)return previousPlaceOrder.apply(this,arguments);
+
+    const method=document.querySelector('input[name="paymentMethod"]:checked')?.value||'cash_on_delivery';
+    if(method!=='cash_on_delivery'){
+      alert('للدفع الإلكتروني، اختار منتجات بائع واحد فقط في كل عملية دفع. يمكنك الاحتفاظ بمنتجات البائعين المختلفين في السلة، ثم إتمام طلب كل بائع بالدفع عند الاستلام.');
+      return;
+    }
+
+    account={
+      name:(document.getElementById('checkoutName')?.value||'').trim(),
+      phone:(document.getElementById('checkoutPhone')?.value||'').trim(),
+      address:(document.getElementById('checkoutAddress')?.value||'').trim()
+    };
+    if(!account.name||!account.phone||!account.address){
+      alert('اكتب اسم العميل ورقم الهاتف والعنوان بالتفصيل قبل تأكيد الطلب.');
+      return;
+    }
+    localStorage.setItem('souqna_account',JSON.stringify(account));
+    let token='';
+    try{
+      const active=await ensureActiveSession();
+      token=active?.session?.access_token||'';
+      if(!token)throw new Error('سجّل الدخول إلى حساب سوقنا قبل تأكيد الطلب.');
+    }catch(e){
+      showPage('account');
+      alert(e.message||'تعذر التحقق من جلسة الحساب. سجّل الدخول مرة أخرى.');
+      return;
+    }
+
+    const button=document.querySelector('#cartPage button.checkout');
+    if(button){button.disabled=true;button.textContent='جارٍ إرسال طلبات المحلات...';}
+    const created=[];
+    let failedAt=-1;
+    let failure=null;
+    try{
+      for(let i=0;i<groups.length;i++){
+        const group=groups[i];
+        if(group.shop_id!==null&&(!Number.isSafeInteger(group.shop_id)||group.shop_id<=0))throw new Error('تعذر تحديد أحد المحلات. أعد اختيار منتجاته.');
+        const payload={
+          payment_method:'cash_on_delivery',
+          shop_id:group.shop_id,
+          items:group.items.map(x=>({product_id:Number(x.id),quantity:Number(x.qty)})),
+          customer:{name:account.name,phone:account.phone,address:account.address,email:customerSession?.email||''}
+        };
+        const result=await callSouqnaFunction('souqna-payment-start',payload,token);
+        if(!result.ok||!result.order_id)throw new Error('لم يستطع الخادم إنشاء طلب أحد البائعين بصورة صحيحة.');
+        created.push({
+          id:'SQO-'+result.order_id,db_id:result.order_id,
+          display_id:'SQ'+String(result.order_id).padStart(6,'0'),
+          date:new Date().toLocaleString('ar-EG'),
+          items:group.items.map(x=>({...x,quantity:x.qty,product_name:x.name})),
+          total:Number(result.total_amount||0),total_amount:Number(result.total_amount||0),
+          status:'جديد',customer:{...account},shop_id:group.shop_id,
+          payment_method:'cash_on_delivery',payment_status:result.payment_status||'pending',
+          payment_provider:null,payment_reference:'',session_url:''
+        });
+      }
+    }catch(e){
+      failedAt=created.length;
+      failure=e;
+    }finally{
+      if(button){button.disabled=false;button.textContent='تأكيد الطلب';}
+    }
+
+    if(created.length){
+      orders.unshift(...created.slice().reverse());
+      saveLocalOrders();
+    }
+    if(failedAt>=0){
+      const sent=new Set(created.flatMap(o=>o.items.map(x=>String(x.id))));
+      cart=cart.filter(x=>!sent.has(String(x.id)));
+      saveCart();
+      if(created.length)showPage('orders');
+      alert(created.length
+        ? 'تم إنشاء '+created.length+' طلب/طلبات بنجاح، لكن تعذر إرسال بقية طلبات البائعين. احتفظنا بالمنتجات التي لم تُرسل في السلة.\nسبب التوقف: '+(failure?.message||'خطأ غير معروف')
+        : 'لم يتم إنشاء أي طلب. السلة ما زالت محفوظة.\n'+(failure?.message||'خطأ غير معروف'));
+      return;
+    }
+    cart=[];
+    saveCart();
+    showPage('orders');
+    alert('تم إرسال '+created.length+' طلبات مستقلة بنجاح. كل محل سيستقبل منتجاته فقط، والدفع عند الاستلام.');
+  };
+
+  function registrationMarkup(){
+    return '<div id="souqnaRegistrationGate" style="position:fixed;inset:0;z-index:50000;background:#fff;overflow:auto;padding:18px 14px calc(24px + env(safe-area-inset-bottom));box-sizing:border-box">'
+      +'<section style="max-width:560px;margin:0 auto">'
+      +'<button type="button" class="back" onclick="closeCustomerRegistration()">← رجوع لتسجيل الدخول</button>'
+      +'<h2 style="margin:12px 0">إنشاء حساب جديد في سوقنا برق</h2>'
+      +'<p class="muted">أكمل بياناتك مرة واحدة لإنشاء حسابك قبل الدخول إلى التطبيق.</p>'
+      +'<div class="card form" style="margin-top:14px">'
+      +'<label>الاسم بالكامل<input id="regFullName" autocomplete="name" maxlength="120" required placeholder="اكتب اسمك بالكامل"></label>'
+      +'<label>رقم الهاتف<input id="regPhone" type="tel" autocomplete="tel" required placeholder="رقم الموبايل"></label>'
+      +'<label>الدولة<input id="regCountry" value="مصر" required></label>'
+      +'<label>المحافظة / الولاية<input id="regGovernorate" required placeholder="المحافظة"></label>'
+      +'<label>المدينة / المنطقة<input id="regArea" required placeholder="المدينة أو المنطقة"></label>'
+      +'<label>العنوان بالتفصيل<textarea id="regAddress" rows="3" required placeholder="الشارع ورقم العقار وأقرب علامة مميزة"></textarea></label>'
+      +'<label>البريد الإلكتروني<input id="regEmail" type="email" autocomplete="email" required placeholder="البريد الإلكتروني"></label>'
+      +'<label>كلمة المرور<input id="regPassword" type="password" autocomplete="new-password" minlength="6" required placeholder="6 أحرف على الأقل"></label>'
+      +'<label>تأكيد كلمة المرور<input id="regPasswordConfirm" type="password" autocomplete="new-password" minlength="6" required placeholder="أعد كتابة كلمة المرور"></label>'
+      +'<button type="button" class="checkout" id="regSubmit" onclick="submitCustomerRegistration()">إنشاء الحساب وإكمال التسجيل</button>'
+      +'<div id="regStatus" class="muted" role="status" aria-live="polite"></div>'
+      +'</div></section></div>';
+  }
+  window.openCustomerRegistration=function(){
+    if(document.getElementById('souqnaRegistrationGate'))return;
+    document.body.insertAdjacentHTML('beforeend',registrationMarkup());
+    document.getElementById('regFullName')?.focus();
+  };
+  window.closeCustomerRegistration=function(){document.getElementById('souqnaRegistrationGate')?.remove();};
+  async function saveRegistrationProfile(profile,session){
+    if(!session?.access_token||!session?.user_id)throw new Error('تم إنشاء الحساب لكن لم تكتمل جلسة الدخول. سجّل الدخول لإكمال حفظ بياناتك.');
+    if(jwtNeedsRefresh(session.access_token))await refreshSouqnaSession(session,'souqna_customer_session');
+    const active=customerSession;
+    const row={
+      user_id:active.user_id,phone:profile.phone,account_type:'customer',
+      full_name:profile.name,governorate:profile.country+' — '+profile.governorate,
+      area:profile.area,address:profile.address
+    };
+    const response=await fetch(SUPABASE_URL+'/rest/v1/souqna_profiles?on_conflict=user_id',{
+      method:'POST',
+      headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+active.access_token,'Content-Type':'application/json',Prefer:'resolution=merge-duplicates,return=representation'},
+      body:JSON.stringify(row)
+    });
+    const raw=await response.text();
+    if(!response.ok)throw new Error(raw||'تعذر حفظ بيانات الملف الشخصي.');
+    account={name:profile.name,phone:profile.phone,address:profile.address,area:profile.area,governorate:profile.country+' — '+profile.governorate,country:profile.country,account_number:''};
+    localStorage.setItem('souqna_account',JSON.stringify(account));
+  }
+  window.submitCustomerRegistration=async function(){
+    const value=id=>(document.getElementById(id)?.value||'').trim();
+    const profile={
+      name:value('regFullName'),phone:value('regPhone'),country:value('regCountry'),
+      governorate:value('regGovernorate'),area:value('regArea'),address:value('regAddress'),
+      email:value('regEmail'),password:document.getElementById('regPassword')?.value||''
+    };
+    const confirmPassword=document.getElementById('regPasswordConfirm')?.value||'';
+    const status=document.getElementById('regStatus'),button=document.getElementById('regSubmit');
+    if(Object.values(profile).some(x=>!x)){status.textContent='أكمل جميع البيانات المطلوبة.';return;}
+    if(!profile.email.includes('@')){status.textContent='اكتب بريدًا إلكترونيًا صحيحًا.';return;}
+    if(profile.password.length<6){status.textContent='كلمة المرور يجب أن تكون 6 أحرف على الأقل.';return;}
+    if(profile.password!==confirmPassword){status.textContent='كلمتا المرور غير متطابقتين.';return;}
+    if(button){button.disabled=true;button.textContent='جارٍ إنشاء الحساب...';}
+    status.textContent='جارٍ إنشاء حسابك وحفظ بياناتك...';
+    try{
+      const response=await fetch(SUPABASE_URL+'/auth/v1/signup',{
+        method:'POST',headers:{apikey:SUPABASE_KEY,'Content-Type':'application/json'},
+        body:JSON.stringify({email:profile.email,password:profile.password,data:{account_type:'customer',full_name:profile.name,phone:profile.phone}})
+      });
+      const data=await response.json();
+      if(!response.ok)throw new Error(data.msg||data.error_description||data.message||'تعذر إنشاء الحساب.');
+      if(data.access_token&&data.user?.id){
+        const session={access_token:data.access_token,refresh_token:data.refresh_token,email:data.user.email||profile.email,user_id:data.user.id,account_type:'unified'};
+        souqnaSetUnifiedSession(session);
+        await saveRegistrationProfile(profile,session);
+        window.closeCustomerRegistration();
+        await loadAccount();
+        applyAuthGate();
+        showPage('home');
+        if(typeof souqnaSyncBottomNavigation==='function')souqnaSyncBottomNavigation();
+        alert('تم إنشاء حسابك وحفظ بياناتك بنجاح. أهلًا بك في سوقنا برق!');
+      }else{
+        const pendingProfile={...profile};delete pendingProfile.password;sessionStorage.setItem('souqna_pending_registration_profile',JSON.stringify(pendingProfile));
+        window.closeCustomerRegistration();
+        setCustomerAuthMsg('تم إنشاء الحساب. افتح رسالة تأكيد البريد، ثم سجّل الدخول بنفس البريد لإكمال حفظ بياناتك قبل دخول التطبيق.',true);
+      }
+    }catch(e){
+      status.textContent=e.message||'تعذر إكمال التسجيل.';
+    }finally{
+      if(button){button.disabled=false;button.textContent='إنشاء الحساب وإكمال التسجيل';}
+    }
+  };
+
+  const previousApplyAuthGate=window.applyAuthGate;
+  window.applyAuthGate=function(){
+    if(!customerSession?.access_token||sessionStorage.getItem('souqna_pending_registration_profile')){
+      showAuthGate();
+      return false;
+    }
+    return previousApplyAuthGate.apply(this,arguments);
+  };
+  const previousCustomerSignIn=window.customerSignIn;
+  window.customerSignIn=async function(){
+    const pendingRaw=sessionStorage.getItem('souqna_pending_registration_profile');
+    if(!pendingRaw)return previousCustomerSignIn.apply(this,arguments);
+    await previousCustomerSignIn.apply(this,arguments);
+    if(!customerSession?.access_token)return;
+    try{
+      const profile=JSON.parse(pendingRaw);
+      if(String(profile.email).toLowerCase()!==String(customerSession.email||'').toLowerCase()){
+        showAuthGate();
+        setCustomerAuthMsg('سجّل الدخول بالبريد نفسه الذي استخدمته عند إنشاء الحساب لإكمال التسجيل.');
+        return;
+      }
+      await saveRegistrationProfile(profile,customerSession);
+      sessionStorage.removeItem('souqna_pending_registration_profile');
+      applyAuthGate();
+      await loadAccount();
+      showPage('home');
+      if(typeof souqnaSyncBottomNavigation==='function')souqnaSyncBottomNavigation();
+      alert('تم حفظ بيانات التسجيل بنجاح. يمكنك الآن استخدام سوقنا برق.');
+    }catch(e){
+      showAuthGate();
+      setCustomerAuthMsg('تم تسجيل الدخول، لكن لم يكتمل حفظ بيانات التسجيل: '+(e.message||'خطأ غير معروف'));
+    }
+  };
+})();
 </script>
 </body>
 </html>
