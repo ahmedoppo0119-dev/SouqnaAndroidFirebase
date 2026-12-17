@@ -4,6 +4,7 @@ import android.Manifest;
 import android.app.AlertDialog;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
+import android.content.ClipData;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
@@ -34,6 +35,7 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.util.ArrayList;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.concurrent.ExecutorService;
@@ -72,6 +74,8 @@ public class MainActivity extends AppCompatActivity {
         settings.setDomStorageEnabled(true);
         settings.setAllowFileAccess(true);
         settings.setAllowContentAccess(true);
+        // Allow managed advertisement videos to autoplay with sound inside the app WebView.
+        settings.setMediaPlaybackRequiresUserGesture(false);
 
         webView.setWebChromeClient(new WebChromeClient() {
             @Override
@@ -81,6 +85,9 @@ public class MainActivity extends AppCompatActivity {
                 filePathCallback = callback;
                 try {
                     Intent intent = params.createIntent();
+                    if (params.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE) {
+                        intent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
+                    }
                     startActivityForResult(intent, FILE_CHOOSER_REQUEST);
                 } catch (Exception e) {
                     filePathCallback = null;
@@ -248,8 +255,34 @@ public class MainActivity extends AppCompatActivity {
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
         if (requestCode == FILE_CHOOSER_REQUEST && filePathCallback != null) {
-            Uri[] results = (resultCode == RESULT_OK && data != null)
-                    ? FileChooserParams.parseResult(resultCode, data) : null;
+            Uri[] results = null;
+            if (resultCode == RESULT_OK && data != null) {
+                ArrayList<Uri> selectedUris = new ArrayList<>();
+
+                // Some Android document providers return multiple selections in ClipData
+                // while FileChooserParams.parseResult() may return only the primary URI.
+                ClipData clipData = data.getClipData();
+                if (clipData != null) {
+                    for (int i = 0; i < clipData.getItemCount(); i++) {
+                        Uri uri = clipData.getItemAt(i).getUri();
+                        if (uri != null && !selectedUris.contains(uri)) selectedUris.add(uri);
+                    }
+                }
+
+                if (selectedUris.isEmpty()) {
+                    Uri[] parsed = FileChooserParams.parseResult(resultCode, data);
+                    if (parsed != null) {
+                        for (Uri uri : parsed) {
+                            if (uri != null && !selectedUris.contains(uri)) selectedUris.add(uri);
+                        }
+                    }
+                }
+
+                if (selectedUris.isEmpty() && data.getData() != null) {
+                    selectedUris.add(data.getData());
+                }
+                if (!selectedUris.isEmpty()) results = selectedUris.toArray(new Uri[0]);
+            }
             filePathCallback.onReceiveValue(results);
             filePathCallback = null;
         }
@@ -293,4 +326,3 @@ public class MainActivity extends AppCompatActivity {
     }
 }
 
-[executed on device: DESKTOP-BO08V50 (5ccbffaf-85b9-45de-9491-46d21014ba85)]

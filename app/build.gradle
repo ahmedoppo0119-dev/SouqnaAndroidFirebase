@@ -11,8 +11,8 @@ android {
         applicationId 'com.souqna.barq'
         minSdk 24
         targetSdk 36
-        versionCode 120
-        versionName '1.2.0'
+        versionCode 122
+        versionName '1.2.2'
     }
 
     signingConfigs {
@@ -49,4 +49,3 @@ dependencies {
 }
 
 
-[executed on device: DESKTOP-BO08V50 (5ccbffaf-85b9-45de-9491-46d21014ba85)]
