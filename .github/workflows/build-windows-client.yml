@@ -1,0 +1,41 @@
+name: Build SOUQNA BARQ Windows Customer App
+on:
+  push:
+    branches:
+      - feature/souqna-barq-windows-client-v1.2.2
+    paths:
+      - 'windows-client/**'
+      - '.github/workflows/build-windows-client.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: windows-client
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm install
+      - name: Build Windows installer
+        run: npm run dist
+      - name: Verify installer
+        shell: pwsh
+        run: |
+          $installer = Get-ChildItem -Path dist -Filter *.exe -File | Select-Object -First 1
+          if (-not $installer) { throw "Windows installer was not produced." }
+          Get-Item $installer.FullName | Format-List Name,Length,FullName
+      - name: Upload installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: Souqna-Barq-Windows-Customer-Installer
+          path: windows-client/dist/*.exe
+          if-no-files-found: error
+          retention-days: 30
