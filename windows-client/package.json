@@ -35,11 +35,7 @@
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "shortcutName": "سوقنا برق - تطبيق العملاء",
-      "installerLanguages": [
-        "ar"
-      ],
-      "language": "Arabic"
+      "shortcutName": "سوقنا برق - تطبيق العملاء"
     }
   }
 }
