@@ -1,0 +1,45 @@
+{
+  "name": "souqna-barq-customer",
+  "version": "1.2.2",
+  "description": "SOUQNA BARQ Customer App for Windows",
+  "main": "main.js",
+  "author": "SOUQNA BARQ",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis"
+  },
+  "devDependencies": {
+    "electron": "35.7.5",
+    "electron-builder": "26.0.12"
+  },
+  "build": {
+    "appId": "com.souqna.barq.desktop",
+    "productName": "سوقنا برق - تطبيق العملاء",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "index.html",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        "nsis"
+      ],
+      "artifactName": "Souqna-Barq-Customer-Setup-${version}-x64.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "سوقنا برق - تطبيق العملاء",
+      "installerLanguages": [
+        "ar"
+      ],
+      "language": "Arabic"
+    }
+  }
+}
