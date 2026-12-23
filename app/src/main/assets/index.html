@@ -3846,7 +3846,11 @@ renderProducts=function(data,targetId='products'){souqnaRenderProductsBeforeCars
       +'<label>البريد الإلكتروني<input id="souqnaVerifyEmail" type="email" maxlength="254"></label>'
       +'<label>عنوان المحل بالتفصيل<textarea id="souqnaVerifyAddress" rows="2" maxlength="500"></textarea></label>'
       +'<button class="add" type="button" id="souqnaVerifySubmit">إرسال طلب التوثيق</button><div id="souqnaVerifyStatus" class="muted" role="status"></div></div>'
-      +'<div id="souqnaWalletHistory" class="muted" style="margin-top:12px"></div></section>';
+      +'<div id="souqnaWalletHistory" class="muted" style="margin-top:12px"></div>'
+      +'<div id="souqnaTopupRequests" style="margin-top:14px"></div>'
+      +'<hr style="border:0;border-top:1px solid #e6eee9;margin:16px 0"><h4>💬 رسائل الدعم وتعليمات التحويل</h4>'
+      +'<p class="muted">ستظهر هنا ردود الإدارة التي تحتوي على تعليمات تحويل إلى محفظة إلكترونية أو حساب بنكي.</p>'
+      +'<div id="souqnaWalletSupportMessages"><div class="muted">جاري تحميل رسائل الدعم...</div></div></section>';
   }
   async function loadWallet(){
     const box=document.getElementById('souqnaShopWalletCard');
@@ -3857,11 +3861,29 @@ renderProducts=function(data,targetId='products'){souqnaRenderProductsBeforeCars
     try{
       const rows=await api(table+'?select=id,balance_egp&shop_id=eq.'+encodeURIComponent(shop.id)+'&limit=1',token);
       const balance=document.getElementById('souqnaWalletBalance');
-      if(balance)balance.textContent=rows.length?'رصيد المحفظة: '+Number(rows[0].balance_egp||0).toFixed(2)+' جنيه':'لم تُنشأ محفظة لهذا المحل بعد. تواصل مع الإدارة لإنشائها.';
-      const tx=rows.length?await api('souqna_shop_wallet_transactions?select=transaction_type,amount_egp,created_at&shop_id=eq.'+encodeURIComponent(shop.id)+'&order=created_at.desc&limit=5',token):[];
+      if(balance)balance.textContent=rows.length?'الرصيد المتاح: '+Number(rows[0].balance_egp||0).toFixed(2)+' جنيه':'لم تُنشأ محفظة لهذا المحل بعد. تواصل مع الإدارة لإنشائها.';
+      const tx=rows.length?await api('souqna_shop_wallet_transactions?select=transaction_type,amount_egp,created_at,reference_code&shop_id=eq.'+encodeURIComponent(shop.id)+'&order=created_at.desc&limit=10',token):[];
       const history=document.getElementById('souqnaWalletHistory');
-      if(history)history.innerHTML=tx.length?'<b>آخر الحركات</b><br>'+tx.map(x=>esc(x.transaction_type)+' — '+Number(x.amount_egp).toFixed(2)+' جنيه').join('<br>'):'لا توجد حركات مسجلة حتى الآن.';
+      if(history)history.innerHTML=tx.length?'<b>آخر الحركات</b><br>'+tx.map(x=>esc(x.transaction_type)+' — '+Number(x.amount_egp).toFixed(2)+' جنيه'+(x.reference_code?' — المرجع: '+esc(x.reference_code):'')).join('<br>'):'لا توجد حركات مسجلة حتى الآن.';
+      const requests=await api(topups+'?select=amount_egp,payment_method,reference_code,status,admin_note,created_at&shop_id=eq.'+encodeURIComponent(shop.id)+'&order=created_at.desc&limit=30',token);
+      const requestBox=document.getElementById('souqnaTopupRequests');
+      if(requestBox)requestBox.innerHTML='<h4>📋 طلبات الشحن وأرقام المراجع</h4>'+(requests.length?requests.map(x=>'<article class="card" style="margin:8px 0;padding:12px"><b>'+Number(x.amount_egp).toFixed(2)+' جنيه</b><div class="muted" style="margin:5px 0">رقم المرجع: <b style="direction:ltr;display:inline-block">'+esc(x.reference_code)+'</b></div><div class="muted">الحالة: <b>'+(x.status==='approved'?'تمت الموافقة وإضافة الرصيد':x.status==='rejected'?'مرفوض':'قيد المراجعة')+'</b> • '+(x.payment_method==='mobile_wallet'?'محفظة إلكترونية':'بطاقة بنكية')+'</div>'+(x.admin_note?'<div class="notice" style="margin-top:8px;white-space:pre-wrap">'+esc(x.admin_note)+'</div>':'')+'<small class="muted">'+new Date(x.created_at).toLocaleString('ar-EG')+'</small></article>').join(''):'<div class="muted">لا توجد طلبات شحن حتى الآن.</div>');
+      await loadWalletSupportMessages(session);
     }catch(e){const balance=document.getElementById('souqnaWalletBalance');if(balance)balance.textContent='تعذر تحميل المحفظة: '+(e.message||'خطأ غير معروف');}
+  }
+  async function loadWalletSupportMessages(session){
+    const box=document.getElementById('souqnaWalletSupportMessages');if(!box)return;
+    const userId=session?.user_id||session?.user?.id;if(!userId){box.textContent='تعذر تحديد الحساب الحالي.';return;}
+    try{
+      const tickets=await api('support_tickets?select=id,topic&user_id=eq.'+encodeURIComponent(userId)+'&order=created_at.desc&limit=50',session.access_token);
+      const ids=(tickets||[]).map(x=>Number(x.id)).filter(Number.isFinite);
+      if(!ids.length){box.innerHTML='<div class="muted">لا توجد رسائل دعم مرتبطة بحسابك حتى الآن.</div>';return;}
+      const messages=await api('support_messages?select=id,ticket_id,sender_role,body,created_at&ticket_id=in.('+ids.join(',')+')&sender_role=eq.admin&order=created_at.desc&limit=100',session.access_token);
+      const transferMessages=(messages||[]).filter(m=>/تحويل|حوّل|حول|محفظة|حساب\\s*بنكي|حساب\\s*بنك|بنك|فودافون\\s*كاش|اتصالات\\s*كاش|اورنج\\s*كاش|انستا\\s*باي|instapay|wallet|bank\\s*account/i.test(m.body||''));
+      if(!transferMessages.length){box.innerHTML='<div class="muted">لا توجد تعليمات تحويل من الدعم حاليًا.</div>';return;}
+      const topics=new Map((tickets||[]).map(t=>[Number(t.id),t.topic||'طلب دعم']));
+      box.innerHTML=transferMessages.map(m=>'<article class="card" style="margin:8px 0;padding:12px"><b>تعليمات تحويل — '+esc(topics.get(Number(m.ticket_id))||'طلب دعم')+'</b><p style="white-space:pre-wrap;line-height:1.8;margin:8px 0">'+esc(m.body)+'</p><small class="muted">'+new Date(m.created_at).toLocaleString('ar-EG')+'</small></article>').join('');
+    }catch(e){box.textContent='تعذر تحميل تعليمات التحويل: '+(e.message||'خطأ غير معروف');}
   }
   async function submitTopup(){
     const status=document.getElementById('souqnaTopupStatus'),session=activeSession(),shop=window.currentSellerShop;
