@@ -2222,7 +2222,7 @@ async function loadSouqnaSupportTickets(){const box=document.getElementById('sup
 function showAuthGate(){document.body.classList.add('auth-locked');document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='accountPage'));renderCustomerAccount();}
 function applyAuthGate(){if(customerSession?.access_token){document.body.classList.remove('auth-locked');return true;}showAuthGate();return false;}
 async function bootCustomerSession(){if(!customerSession?.access_token){applyAuthGate();return;}try{if(jwtNeedsRefresh(customerSession.access_token))await refreshSouqnaSession(customerSession,'souqna_customer_session');const r=await fetch(SUPABASE_URL+'/auth/v1/user',{cache:'no-store',headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+customerSession.access_token}});if(!r.ok)throw new Error('انتهت الجلسة');applyAuthGate();await loadAccount();showPage('home');}catch(e){customerSession=null;localStorage.removeItem('souqna_customer_session');applyAuthGate();}}
-function showPage(page){if(!customerSession?.access_token&&page!=='account'){showAuthGate();return;}['home','shop','cart','orders','account','settings','payments','seller','sellerOrders','wallet','used','crafts','couriers','cars','materials','realestate','electronics','pharmacy','searchResults','addAd'].forEach(x=>{const el=document.getElementById(x+'Page');if(el)el.classList.toggle('active',x===page);const n=document.getElementById('nav'+x.charAt(0).toUpperCase()+x.slice(1));if(n)n.classList.toggle('active',x===page)});if(page==='cart')renderCart();if(page==='orders')renderOrders();if(page==='wallet'){const m=document.getElementById('souqnaWalletMount');if(m)m.innerHTML='<div class="notice">جاري تحميل المحفظة...</div>';if(!souqnaUnifiedSession()?.access_token){if(m)m.textContent='سجّل الدخول أولًا.';return;}loadSellerShop().then(()=>{if(window.currentSellerShop){renderSeller();renderSouqnaWalletPage();}else if(m)m.innerHTML='<div class="card"><p>المحفظة مرتبطة بالمحل. أنشئ محلك أولًا.</p><button class="add" onclick="showPage(\'seller\')">إنشاء محل جديد</button></div>';}).catch(e=>{if(m)m.textContent='تعذر تحميل المحل: '+(e.message||'')});}if(page==='sellerOrders'){if(!souqnaUnifiedSession()?.access_token){showAuthGate();return;}loadSellerShop().then(()=>syncOrdersFromDB()).then(()=>renderSellerOrders());}if(page==='account'){renderCustomerAccount();}if(page==='settings'){loadAccount();renderCustomerAccount();applyAppPreferences();loadPromotions();}if(page==='payments'){souqnaOpenPaymentsCenter();}if(page==='addAd'){loadMyAds();}if(page==='home')applyLocationFilter();if(page==='shop')renderShopDetail();if(page==='seller'){renderSellerAccount();if(sellerUnlocked)loadSellerShop().then(()=>syncOrdersFromDB());else renderSeller();}if(page==='used')loadFeature('used');if(page==='crafts')loadFeature('crafts');if(page==='couriers')loadFeature('couriers');if(page==='cars')loadFeature('cars');if(page==='materials')loadFeature('materials');if(page==='realestate')loadFeature('realestate');}
+function showPage(page){if(!customerSession?.access_token&&page!=='account'){showAuthGate();return;}['home','shop','cart','orders','account','settings','payments','seller','sellerOrders','wallet','used','crafts','couriers','cars','materials','realestate','electronics','pharmacy','searchResults','addAd'].forEach(x=>{const el=document.getElementById(x+'Page');if(el)el.classList.toggle('active',x===page);const n=document.getElementById('nav'+x.charAt(0).toUpperCase()+x.slice(1));if(n)n.classList.toggle('active',x===page)});if(page==='cart')renderCart();if(page==='orders')renderOrders();if(page==='wallet'){const m=document.getElementById('souqnaWalletMount');if(m)m.innerHTML='<div class="notice">جاري تحميل المحفظة...</div>';if(!souqnaUnifiedSession()?.access_token){if(m)m.textContent='سجّل الدخول أولًا.';return;}loadSellerShop().then(()=>{if(currentSellerShop){renderSeller();renderSouqnaWalletPage();}else if(m)m.innerHTML='<div class="card"><p>المحفظة مرتبطة بالمحل. أنشئ محلك أولًا.</p><button class="add" onclick="showPage(\'seller\')">إنشاء محل جديد</button></div>';}).catch(e=>{if(m)m.textContent='تعذر تحميل المحل: '+(e.message||'')});}if(page==='sellerOrders'){if(!souqnaUnifiedSession()?.access_token){showAuthGate();return;}loadSellerShop().then(()=>syncOrdersFromDB()).then(()=>renderSellerOrders());}if(page==='account'){renderCustomerAccount();}if(page==='settings'){loadAccount();renderCustomerAccount();applyAppPreferences();loadPromotions();}if(page==='payments'){souqnaOpenPaymentsCenter();}if(page==='addAd'){loadMyAds();}if(page==='home')applyLocationFilter();if(page==='shop')renderShopDetail();if(page==='seller'){renderSellerAccount();if(sellerUnlocked)loadSellerShop().then(()=>syncOrdersFromDB());else renderSeller();}if(page==='used')loadFeature('used');if(page==='crafts')loadFeature('crafts');if(page==='couriers')loadFeature('couriers');if(page==='cars')loadFeature('cars');if(page==='materials')loadFeature('materials');if(page==='realestate')loadFeature('realestate');}
 setupListingImagePreviews();setupLocations();applyAppPreferences();load();renderOrders();renderCustomerAccount();renderSeller();bootCustomerSession();startDbSync();
 </script>
 
@@ -3855,7 +3855,7 @@ renderProducts=function(data,targetId='products'){souqnaRenderProductsBeforeCars
   async function loadWallet(){
     const box=document.getElementById('souqnaShopWalletCard');
     if(!box)return;
-    const session=activeSession(),shop=window.currentSellerShop;
+    const session=activeSession(),shop=currentSellerShop;
     if(!session?.access_token||!shop?.id)return;
     const token=session.access_token;
     try{
@@ -3886,7 +3886,7 @@ renderProducts=function(data,targetId='products'){souqnaRenderProductsBeforeCars
     }catch(e){box.textContent='تعذر تحميل تعليمات التحويل: '+(e.message||'خطأ غير معروف');}
   }
   async function submitTopup(){
-    const status=document.getElementById('souqnaTopupStatus'),session=activeSession(),shop=window.currentSellerShop;
+    const status=document.getElementById('souqnaTopupStatus'),session=activeSession(),shop=currentSellerShop;
     const amount=Number(document.getElementById('souqnaTopupAmount')?.value),method=document.getElementById('souqnaTopupMethod')?.value;
     if(!session?.access_token||!shop?.id){status.textContent='تعذر تحديد جلسة الحساب أو المحل.';return;}
     if(!Number.isFinite(amount)||amount<100||amount>10000){status.textContent='قيمة الشحن يجب أن تكون بين 100 و10,000 جنيه.';return;}
@@ -3897,7 +3897,7 @@ renderProducts=function(data,targetId='products'){souqnaRenderProductsBeforeCars
     }catch(e){status.textContent='تعذر إنشاء الطلب: '+(e.message||'خطأ غير معروف');}
   }
   async function submitVerification(){
-    const status=document.getElementById('souqnaVerifyStatus'),session=activeSession(),shop=window.currentSellerShop;
+    const status=document.getElementById('souqnaVerifyStatus'),session=activeSession(),shop=currentSellerShop;
     const value=id=>(document.getElementById(id)?.value||'').trim();
     const full_name=value('souqnaVerifyName'),phone=value('souqnaVerifyPhone'),email=value('souqnaVerifyEmail'),address=value('souqnaVerifyAddress');
     if(!session?.access_token||!shop?.id){status.textContent='تعذر تحديد جلسة الحساب أو المحل.';return;}
@@ -3910,7 +3910,7 @@ renderProducts=function(data,targetId='products'){souqnaRenderProductsBeforeCars
   window.renderSouqnaWalletPage=function(){
     const mount=document.getElementById('souqnaWalletMount');
     if(!mount)return;
-    if(!window.currentSellerShop?.id){mount.innerHTML='<div class="notice">المحفظة مرتبطة بالمحل. أنشئ محلك أولًا لبدء استخدامها.</div>';return;}
+    if(!currentSellerShop?.id){mount.innerHTML='<div class="notice">المحفظة مرتبطة بالمحل. أنشئ محلك أولًا لبدء استخدامها.</div>';return;}
     if(!document.getElementById('souqnaShopWalletCard'))mount.innerHTML=walletMarkup();
     const topup=document.getElementById('souqnaTopupSubmit'),verify=document.getElementById('souqnaVerifySubmit');
     if(topup&&!topup.dataset.bound){topup.dataset.bound='1';topup.addEventListener('click',submitTopup);}
