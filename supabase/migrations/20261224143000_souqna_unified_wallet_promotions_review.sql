@@ -111,12 +111,11 @@ begin
    v_ref:='SQW-R-'||upper(substr(replace(new.id::text,'-',''),1,20));
    if not exists(select 1 from public.souqna_user_wallet_transactions where reference_code=v_ref) then
      select * into v_wallet from public.souqna_user_wallet_accounts where owner_id=new.owner_id for update;
-     if found then
-       update public.souqna_user_wallet_accounts set balance_egp=balance_egp+new.amount_egp,updated_at=now() where id=v_wallet.id;
-       insert into public.souqna_user_wallet_transactions(wallet_id,owner_id,transaction_type,amount_egp,balance_after_egp,reference_code,note,created_by)
-       values(v_wallet.id,new.owner_id,'refund',new.amount_egp,v_wallet.balance_egp+new.amount_egp,v_ref,
-         'استرداد قيمة ترويج مرفوض #'||new.id,new.reviewed_by);
-     end if;
+     if not found then raise exception 'تعذر رد قيمة الترويج: محفظة العميل غير موجودة'; end if;
+     update public.souqna_user_wallet_accounts set balance_egp=balance_egp+new.amount_egp,updated_at=now() where id=v_wallet.id;
+     insert into public.souqna_user_wallet_transactions(wallet_id,owner_id,transaction_type,amount_egp,balance_after_egp,reference_code,note,created_by)
+     values(v_wallet.id,new.owner_id,'refund',new.amount_egp,v_wallet.balance_egp+new.amount_egp,v_ref,
+       'استرداد قيمة ترويج مرفوض #'||new.id,new.reviewed_by);
    end if;
  end if;
  return new;
