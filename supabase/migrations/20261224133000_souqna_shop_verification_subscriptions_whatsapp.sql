@@ -166,7 +166,7 @@ begin
   else
     p_plan_code := v_subscription.plan_code;
     p_whatsapp_phone := v_subscription.whatsapp_phone;
-    v_amount := 150;
+    v_amount := case when v_subscription.plan_code = 'verified_whatsapp' then 250 else 100 end;
   end if;
 
   if p_plan_code = 'verified_whatsapp' and
