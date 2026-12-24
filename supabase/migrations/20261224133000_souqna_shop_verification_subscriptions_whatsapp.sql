@@ -42,6 +42,9 @@ grant select on public.souqna_shop_verification_subscriptions to anon, authentic
 
 -- New requests must go through the atomic wallet-charge RPC, never direct REST inserts.
 revoke insert on public.souqna_shop_verification_requests from authenticated;
+grant update (status, admin_note, reviewed_by, reviewed_at) on public.souqna_shop_verification_requests to authenticated;
+drop policy if exists "souqna admins review shop verification" on public.souqna_shop_verification_requests;
+create policy "souqna admins review shop verification" on public.souqna_shop_verification_requests for update to authenticated using (public.souqna_is_admin()) with check (public.souqna_is_admin());
 
 create policy "public can view active shop verification badges"
 on public.souqna_shop_verification_subscriptions
@@ -85,6 +88,22 @@ begin
            updated_at = now()
      where shop_id = new.shop_id
        and last_request_id = new.id;
+    if not exists (select 1 from public.souqna_user_wallet_transactions
+                    where reference_code = 'SQV-R-' || upper(substr(replace(new.id::text, '-', ''), 1, 12))) then
+      update public.souqna_user_wallet_accounts
+         set balance_egp = balance_egp + coalesce(new.charged_amount_egp,new.monthly_price_egp),
+             updated_at = now()
+       where owner_id = new.owner_id
+       returning * into v_wallet;
+      if found then
+        insert into public.souqna_user_wallet_transactions
+          (wallet_id, owner_id, transaction_type, amount_egp, balance_after_egp, reference_code, note, created_by)
+        values
+          (v_wallet.id, new.owner_id, 'refund', coalesce(new.charged_amount_egp,new.monthly_price_egp),
+           v_wallet.balance_egp, 'SQV-R-' || upper(substr(replace(new.id::text, '-', ''), 1, 12)),
+           'استرداد اشتراك توثيق مرفوض #' || new.id, new.reviewed_by);
+      end if;
+    end if;
   end if;
   return new;
 end;
