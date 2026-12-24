@@ -882,6 +882,12 @@ body.auth-locked .souqna-header .brand-wrap .tag{text-align:center!important;wid
 .souqna-header .brand-wrap{display:flex;flex-direction:column;align-items:center;justify-content:center}
 @media(max-width:430px){.souqna-official-logo{width:min(164px,48vw);height:48px}}
 </style>
+<style id="souqna-shop-full-profile-v1">
+#shopPage #shopDetail{padding:0!important;overflow:hidden;border-radius:20px;background:#fff;border:1px solid #e7ece8;box-shadow:0 5px 20px #173c2810}
+.sq-shop-profile{background:#fff}.sq-shop-cover{height:190px;overflow:hidden;background:linear-gradient(135deg,#0a4b35,#d9e9df)}.sq-shop-cover-empty{height:120px}.sq-shop-cover img{width:100%;height:100%;object-fit:cover;display:block}.sq-shop-profile-body{padding:0 15px 16px}.sq-shop-brand-row{display:flex;align-items:center;gap:13px;margin-top:-35px;position:relative}.sq-shop-avatar{width:88px;height:88px;flex:0 0 88px;object-fit:cover;border-radius:50%;border:4px solid #fff;background:#f1f5f2;box-shadow:0 2px 10px #0002}.sq-shop-avatar-empty{display:grid;place-items:center;font-size:38px}.sq-shop-heading{min-width:0;padding-top:35px}.sq-shop-heading h2{margin:0 0 4px;font-size:23px;font-weight:900;color:#17251d}.sq-shop-category,.sq-shop-location{font-size:13px;color:#69766e}.sq-shop-badge{display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:7px 12px;border-radius:10px;font-size:13px;font-weight:900}.sq-shop-badge-verified{background:#07952d;color:#fff}.sq-shop-badge-unverified{background:#e5e7e5;color:#3d4640}.sq-shop-badge-pending,.sq-shop-badge-error{background:#fff2d9;color:#8a5b00}.sq-shop-location{display:grid;gap:5px;margin:13px 2px}.sq-shop-actions{display:flex;gap:9px;margin-top:13px}.sq-shop-action{display:flex;align-items:center;justify-content:center;gap:7px;flex:1;min-height:48px;border:1px solid #d9dfda;border-radius:12px;background:#fff;color:#17251d;text-decoration:none;font:inherit;font-weight:850}.sq-shop-call{background:#0866e8;color:#fff;border-color:#0866e8}.sq-shop-tabs{display:flex;position:sticky;top:0;z-index:3;background:#fff;border-top:1px solid #edf0ed;border-bottom:1px solid #e5eae6}.sq-shop-tabs button{flex:1;min-height:52px;border:0;border-bottom:3px solid transparent;background:transparent;font:inherit;font-weight:800;color:#303a34}.sq-shop-tabs button.active{color:#075fc8;border-bottom-color:#0866e8}.sq-shop-tab-panel{padding:14px 12px}.sq-shop-section-title{font-size:17px;font-weight:900;margin:2px 2px 12px;color:#18271e}.sq-shop-info-card{padding:15px;border:1px solid #e7ece8;border-radius:14px;background:#fbfcfb;line-height:1.9;color:#35463b}.sq-shop-info-card p{margin:8px 0}.sq-shop-tab-panel[hidden]{display:none!important}
+.sq-shop-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0 4px}.sq-shop-metrics>div{display:flex;align-items:center;justify-content:center;gap:7px;min-height:58px;padding:8px;border:1px solid #e6ece7;border-radius:13px;background:#f8fbf9}.sq-shop-metrics b{font-size:20px;color:#087f5b;font-weight:900}.sq-shop-metrics small{font-size:12px;color:#65736a;font-weight:800}.sq-seller-profile{border:1px solid #e7ece8;border-radius:18px;overflow:hidden;background:#fff;box-shadow:0 5px 20px #173c2810}.sq-seller-profile .sq-shop-profile-body{padding-bottom:14px}.sq-seller-profile-note{margin-top:12px;padding:10px 12px;border-radius:11px;background:#f2f8f4;color:#506258;font-size:12px;line-height:1.7}
+</style>
+
 </head>
 <body class="auth-locked">
 <header class="souqna-header">
@@ -1088,10 +1094,6 @@ body.auth-locked .souqna-header .brand-wrap .tag{text-align:center!important;wid
   <section id="sellerPage" class="page">
     <button class="back" onclick="showPage('home')">← الرئيسية</button>
     <h2>🏪 إدارة محلي</h2>
-    <div id="sellerAccountCard" class="card" style="margin-top:12px">
-      <div class="notice">استخدم نفس حساب سوقنا الذي تسجل به للشراء والنشر. لا تحتاج إلى حساب تاجر منفصل.</div>
-      <div class="muted" style="margin-top:8px" id="sellerAccountIdentity"></div>
-    </div>
     <div id="sellerLogin" class="card" style="margin-top:12px">
       <h3>ابدأ بإنشاء محلك</h3>
       <p class="muted">اختار نشاطك، وبعدها سوقنا يجهز لوحة مناسبة لطبيعة المحل.</p>
@@ -1101,24 +1103,43 @@ body.auth-locked .souqna-header .brand-wrap .tag{text-align:center!important;wid
       <div id="sellerShopSwitcher" class="card" style="margin-bottom:12px"></div>
       <div class="card" style="margin-bottom:12px">
         <div id="sellerShopIdentity"></div>
-        <button class="add" onclick="editCurrentShop()">تعديل بيانات المحل</button>
-        <label for="shopImageEditInput">📷 اختر صورة جديدة للمحل</label><input id="shopImageEditInput" type="file" accept="image/*" capture="environment" onchange="updateCurrentShopImage(this)" style="display:block;width:100%;padding:10px;border:1px solid #dce8e0;border-radius:10px;background:#fff">
-        <button class="add" style="background:#087847" onclick="registerNativePushDevice('register','merchant')">تفعيل إشعارات طلبات المحل</button>
-        <button class="add" style="background:#555" onclick="openShopSetup()">إضافة محل آخر</button>
+        <button class="add" type="button" onclick="editCurrentShop()">تعديل بيانات المحل</button>
+        <section id="sellerShopEditPage" class="card hidden" style="margin-top:12px">
+          <h3>تعديل بيانات المحل</h3>
+          <div class="form">
+            <label>اسم المحل<input id="editShopName" type="text"></label>
+            <label>العنوان<input id="editShopAddress" type="text"></label>
+            <label>رقم الهاتف<input id="editShopPhone" type="tel"></label>
+            <label>رقم هاتف آخر (اختياري)<input id="editShopSecondPhone" type="tel"></label>
+            <label>صورة المحل<input id="editShopImage" type="file" accept="image/jpeg,image/png,image/webp" capture="environment"></label>
+            <label>صورة غلاف المحل<input id="editShopCover" type="file" accept="image/jpeg,image/png,image/webp"></label>
+            <div id="sellerShopEditMessage" class="muted"></div>
+            <button class="checkout" id="saveSellerShopEdit" type="button" onclick="saveCurrentShopEdits()">حفظ</button>
+            <button class="add" type="button" style="background:#68756d" onclick="closeCurrentShopEdit()">إلغاء</button>
+          </div>
+        </section>
+        <div id="souqnaShopSubscription" class="notice" style="margin-top:12px;cursor:pointer" onclick="openShopVerification()">حالة توثيق المحل</div>
+        <section id="souqnaVerifyPanel" class="card hidden" style="margin-top:12px">
+          <h3>⭐ توثيق المحل — 100 جنيه شهريًا</h3><p class="muted">تُخصم الرسوم عند إرسال الطلب وتُرد تلقائيًا إذا رُفض.</p>
+          <div class="form"><input id="souqnaVerifyName" placeholder="الاسم بالكامل"><input id="souqnaVerifyPhone" placeholder="رقم الهاتف"><input id="souqnaVerifyEmail" type="email" placeholder="البريد الإلكتروني"><input id="souqnaVerifyAddress" placeholder="عنوان المحل"><button class="checkout" id="souqnaVerifySubmit" type="button">إرسال طلب التوثيق</button><div id="souqnaVerifyMessage" class="muted"></div></div>
+        </section>
+        <div class="card" style="margin-top:12px"><button class="add" style="background:#087847" onclick="registerNativePushDevice('register','merchant')">تفعيل إشعارات طلبات المحل</button><button class="add" style="background:#555" onclick="openShopSetup()">إضافة محل آخر</button></div>
+        <div class="sq-story-strip"><button class="sq-story-add" type="button" onclick="document.getElementById('souqnaStoryFile').click()"><span>＋</span><small>إضافة قصة</small></button><div id="souqnaSellerStories" class="sq-story-items"></div></div><input id="souqnaStoryFile" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm" style="display:none"><input id="souqnaStoryCaption" type="hidden"><button id="souqnaStoryUpload" type="button" style="display:none">نشر القصة</button><div id="souqnaStoryMessage" class="muted"></div>
       </div>
       <div class="card" style="margin-bottom:12px">
         <h3 id="sellerProductHeading">➕ إضافة منتج</h3>
-        <div id="sellerDynamicProductFields" class="form">
+        <button id="openSellerProductForm" class="checkout" type="button" style="background:#087847;margin:8px 0" onclick="toggleSellerProductForm()">إضافة منتج</button>
+        <div id="sellerProductFormPanel" class="hidden"><div id="sellerDynamicProductFields" class="form">
           <input id="sellerProductName" placeholder="اسم المنتج أو الخدمة">
           <input id="sellerProductPrice" type="number" min="0" step="0.01" placeholder="السعر بالجنيه">
           <input id="sellerProductCategory" placeholder="التصنيف الفرعي أو الماركة">
           <div id="sellerProductAttributes" class="form"></div>
           <label for="sellerProductImage">📷 صورة المنتج</label><input id="sellerProductImage" type="file" accept="image/*" multiple capture="environment" style="display:block;width:100%;padding:10px;border:1px solid #dce8e0;border-radius:10px;background:#fff">
           <textarea id="sellerProductDetails" rows="3" placeholder="التفاصيل والمواصفات والمقاس واللون أو الوحدة"></textarea>
-          <button class="checkout" onclick="addSellerProduct()">إضافة المنتج</button>
+          <button class="checkout" type="button" onclick="addSellerProduct()">نشر المنتج</button>
         </div>
         <div id="sellerProductMsg" class="muted" style="margin-top:8px"></div>
-      </div>
+      </div></div>
       <div class="section-title"><h3>🛍️ منتجات المحل</h3><button class="add" style="background:#555;margin:0" onclick="syncSellerProducts()">تحديث المنتجات</button></div>
       <div id="sellerProducts" class="products"></div>
       <div class="section-title"><h3>📦 الطلبات الواردة</h3><button class="add" onclick="showPage(&quot;sellerOrders&quot;)">فتح الأوردرات</button></div><div id="sellerOrdersPreview"></div>
@@ -1375,13 +1396,24 @@ function openShop(id){
  renderShopDetail();
 }
 function renderShopDetail(){
- const detail=document.getElementById('shopDetail'), list=document.getElementById('shopProducts');
+ const detail=document.getElementById('shopDetail'),list=document.getElementById('shopProducts');
  if(!detail||!list||!selectedShop)return;
- const loc=shopLocationInfo(selectedShop);
- detail.innerHTML=`<div class="shop-detail-identity">${selectedShop.image_url?`<img class="shop-detail-image" src="${esc(selectedShop.image_url)}" alt="${esc(selectedShop.name)}" onerror="this.style.display='none'">`:'<div style="font-size:38px">🏪</div>'}<div class="name" style="font-size:23px">${esc(selectedShop.name)}</div></div><div class="muted">${esc(selectedShop.category||'متجر')}</div>${loc.g||loc.a?`<div class="muted" style="margin-top:8px">📍 ${esc([loc.g,loc.a].filter(Boolean).join(' • '))}</div>`:''}${selectedShop.address?`<div class="muted" style="margin-top:5px">العنوان: ${esc(selectedShop.address)}</div>`:''}${selectedShop.phone?`<div style="margin-top:10px"><a href="tel:${esc(selectedShop.phone)}" class="add" style="display:inline-block;text-decoration:none">📞 اتصال بالمحل</a></div>`:''}`;
- const shopProducts=products.filter(p=>String(p.shop_id)===String(selectedShop.id));
- renderProducts(shopProducts,'shopProducts');
+ const shop=selectedShop,loc=shopLocationInfo(shop),name=esc(shop.name);
+ const cover=shop.cover_image_url?'<div class="sq-shop-cover"><img src="'+esc(shop.cover_image_url)+'" alt="غلاف '+name+'"></div>':'<div class="sq-shop-cover sq-shop-cover-empty"></div>';
+ detail.innerHTML='<div class="sq-shop-profile">'+cover+'<div class="sq-shop-profile-body"><div class="sq-shop-brand-row">'+(shop.image_url?'<img class="sq-shop-avatar" src="'+esc(shop.image_url)+'" alt="'+name+'">':'<div class="sq-shop-avatar sq-shop-avatar-empty">🏪</div>')+'<div class="sq-shop-heading"><h2>'+name+'</h2><div class="sq-shop-category">'+esc(shop.category||'متجر')+'</div><span id="sqShopVerifiedBadge" class="sq-shop-badge sq-shop-badge-pending">جاري التحقق من التوثيق…</span></div></div><div class="sq-shop-location">'+(loc.g||loc.a?'📍 '+esc([loc.g,loc.a].filter(Boolean).join(' • ')):'')+(shop.address?'<span>'+esc(shop.address)+'</span>':'')+'</div><div class="sq-shop-metrics" id="sqShopMetrics"><div><b id="sqShopFollowersCount">—</b><small>متابع</small></div><div><b id="sqShopViewsCount">—</b><small>مشاهدة</small></div></div><div class="sq-shop-follow-row"><button id="sqShopFollowBtn" type="button" class="sq-shop-action" onclick="souqnaToggleShopFollow()">＋ متابعة المحل</button><span id="sqShopMetricsMessage" class="muted"></span></div><div class="sq-shop-actions">'+(shop.phone?'<a class="sq-shop-action sq-shop-call" href="tel:'+esc(shop.phone)+'">☎ اتصال</a>':(shop.second_phone?'<a class="sq-shop-action sq-shop-call" href="tel:'+esc(shop.second_phone)+'">☎ اتصال</a>':''))+'<button class="sq-shop-action" type="button" onclick="souqnaShareShop()">↗ مشاركة</button></div></div></div><nav class="sq-shop-tabs"><button class="active" type="button" onclick="souqnaShopTab(\'ads\',this)">الإعلانات ('+products.filter(p=>String(p.shop_id)===String(shop.id)).length+')</button><button type="button" onclick="souqnaShopTab(\'info\',this)">المعلومات</button><button type="button" onclick="souqnaShopTab(\'reviews\',this)">التقييمات</button></nav><section id="sqShopAds" class="sq-shop-tab-panel"><div class="sq-shop-section-title">منتجات وإعلانات المحل</div><div id="sqShopProductMount"></div></section><section id="sqShopInfo" class="sq-shop-tab-panel" hidden><div class="sq-shop-info-card"><b>معلومات المحل</b><p>'+esc(shop.description||'لم يضف المحل وصفًا حتى الآن.')+'</p><div>التصنيف: '+esc(shop.category||'غير محدد')+'</div>'+(shop.phone?'<div>الهاتف: '+esc(shop.phone)+'</div>':'')+(shop.second_phone?'<div>هاتف إضافي: '+esc(shop.second_phone)+'</div>':'')+(shop.address?'<div>العنوان: '+esc(shop.address)+'</div>':'')+'</div></section><section id="sqShopReviews" class="sq-shop-tab-panel" hidden><div class="sq-shop-info-card">التقييمات غير متاحة حاليًا. لن نعرض تقييمات أو أرقامًا غير حقيقية.</div></section>';
+ const mount=document.getElementById('sqShopProductMount');if(mount)mount.id='shopProducts';
+ renderProducts(products.filter(p=>String(p.shop_id)===String(shop.id)),'shopProducts');
+ loadSouqnaShopEngagement(shop.id,true);
+ fetch(SUPABASE_URL+'/rest/v1/rpc/souqna_is_shop_verified',{method:'POST',headers:{apikey:SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_shop_id:shop.id})}).then(async r=>{if(!r.ok)throw new Error(await r.text());return r.json()}).then(v=>{if(String(selectedShop?.id)!==String(shop.id))return;const badge=document.getElementById('sqShopVerifiedBadge');if(!badge)return;const ok=v===true;badge.className='sq-shop-badge '+(ok?'sq-shop-badge-verified':'sq-shop-badge-unverified');badge.textContent=ok?'✓ نشاط تجاري موثق':'غير موثق';}).catch(()=>{const badge=document.getElementById('sqShopVerifiedBadge');if(badge){badge.className='sq-shop-badge sq-shop-badge-error';badge.textContent='تعذر التحقق من حالة التوثيق';}});
 }
+let souqnaEngagementShopId=null;
+function souqnaVisitorKey(){let key=localStorage.getItem('souqna_shop_visitor_key');if(!key){key=(crypto?.randomUUID?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==='x'?r:(r&3|8)).toString(16)}));localStorage.setItem('souqna_shop_visitor_key',key)}return key}
+async function loadSouqnaSellerShopMetrics(shopId){const f=document.getElementById('sqSellerFollowersCount'),v=document.getElementById('sqSellerViewsCount'),badge=document.getElementById('sqSellerVerifiedBadge');if(!f&&!v&&!badge)return;try{const r=await fetch(SUPABASE_URL+'/rest/v1/rpc/souqna_shop_engagement_summary',{method:'POST',headers:{apikey:SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_shop_id:shopId})});if(!r.ok)throw new Error(await r.text());const m=await r.json();if(String(currentSellerShop?.id)!==String(shopId))return;if(f)f.textContent=Number(m?.followers||0).toLocaleString('ar-EG');if(v)v.textContent=Number(m?.views||0).toLocaleString('ar-EG');}catch(e){if(f)f.textContent='—';if(v)v.textContent='—';console.warn('Seller shop metrics unavailable',e)}try{const r=await fetch(SUPABASE_URL+'/rest/v1/rpc/souqna_is_shop_verified',{method:'POST',headers:{apikey:SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_shop_id:shopId})});if(!r.ok)throw new Error(await r.text());const ok=(await r.json())===true;if(String(currentSellerShop?.id)!==String(shopId))return;if(badge){badge.className='sq-shop-badge '+(ok?'sq-shop-badge-verified':'sq-shop-badge-unverified');badge.textContent=ok?'✓ نشاط تجاري موثق':'غير موثق';}}catch(e){if(badge){badge.className='sq-shop-badge sq-shop-badge-error';badge.textContent='تعذر التحقق من التوثيق'}}}
+function souqnaSetShopMetrics(m){const f=document.getElementById('sqShopFollowersCount'),v=document.getElementById('sqShopViewsCount');if(f)f.textContent=Number(m?.followers||0).toLocaleString('ar-EG');if(v)v.textContent=Number(m?.views||0).toLocaleString('ar-EG')}
+async function loadSouqnaShopEngagement(shopId,registerView=false){souqnaEngagementShopId=String(shopId);const msg=document.getElementById('sqShopMetricsMessage');try{if(registerView){await fetch(SUPABASE_URL+'/rest/v1/rpc/souqna_shop_register_view',{method:'POST',headers:{apikey:SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_shop_id:shopId,p_visitor_key:souqnaVisitorKey()})}).then(async r=>{if(!r.ok)throw new Error(await r.text());return r.json()})}const r=await fetch(SUPABASE_URL+'/rest/v1/rpc/souqna_shop_engagement_summary',{method:'POST',headers:{apikey:SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_shop_id:shopId})});if(!r.ok)throw new Error(await r.text());const data=await r.json();if(String(selectedShop?.id)===String(shopId)&&souqnaEngagementShopId===String(shopId))souqnaSetShopMetrics(data)}catch(e){if(msg)msg.textContent='تعذر تحديث الأرقام الآن'}}
+async function souqnaToggleShopFollow(){const shop=selectedShop,btn=document.getElementById('sqShopFollowBtn'),msg=document.getElementById('sqShopMetricsMessage'),s=souqnaUnifiedSession();if(!shop?.id)return;if(!s?.access_token){if(msg)msg.textContent='سجّل الدخول لمتابعة المحل.';return}if(btn)btn.disabled=true;try{const r=await fetch(SUPABASE_URL+'/rest/v1/rpc/souqna_shop_follow_toggle',{method:'POST',headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+s.access_token,'Content-Type':'application/json'},body:JSON.stringify({p_shop_id:shop.id})});const raw=await r.text();if(!r.ok)throw new Error(raw);const data=raw?JSON.parse(raw):{};souqnaSetShopMetrics(data.metrics);if(btn)btn.textContent=data.following?'✓ تتابع المحل':'＋ متابعة المحل';if(msg)msg.textContent='تم تحديث المتابعة.'}catch(e){if(msg)msg.textContent='تعذرت المتابعة: '+e.message}finally{if(btn)btn.disabled=false}}
+function souqnaShopTab(tab,button){document.querySelectorAll('.sq-shop-tabs button').forEach(x=>x.classList.toggle('active',x===button));['ads','info','reviews'].forEach(x=>{const el=document.getElementById('sqShop'+x.charAt(0).toUpperCase()+x.slice(1));if(el)el.hidden=x!==tab;});}
+function souqnaShareShop(){if(!selectedShop)return;const url=location.href.split('#')[0]+'#shop-'+encodeURIComponent(selectedShop.id);if(navigator.share)navigator.share({title:selectedShop.name,text:'شاهد المحل على سوقنا برق',url}).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(url).then(()=>showToast('تم نسخ الرابط','شارك رابط المحل مع الآخرين.')).catch(()=>showToast('رابط المحل',url));else showToast('رابط المحل',url)}
 function clearShop(){selectedShop=null;applyLocationFilter()}
 async function addToCart(id){const p=products.find(x=>String(x.id)===String(id));if(!p)return;const sellerKey=p.shop_id?'shop:'+p.shop_id:'owner:'+(p.owner_id||'');if(!p.shop_id&&!p.owner_id){alert('هذا الإعلان لا يحتوي على بيانات صاحب الإعلان اللازمة لاستقبال الطلب.');return;}const differentSeller=cart.length&&cart.some(x=>(x.shop_id?'shop:'+x.shop_id:'owner:'+(x.owner_id||''))!==sellerKey);if(differentSeller){if(!confirm('السلة تحتوي منتجات من بائع آخر. هل تريد تفريغها وإضافة هذا المنتج؟'))return;cart=[];}const old=cart.find(x=>String(x.id)===String(id));if(old){old.qty++;if(!old.image_url&&p.image_url)old.image_url=p.image_url;}else cart.push({id:p.id,name:p.name,price:Number(p.price)||0,image_url:p.image_url||'',shop_id:p.shop_id||null,owner_id:p.owner_id||null,phone:p.phone||'',qty:1});saveCart();showPage('cart');}
 function saveCart(){localStorage.setItem('souqna_cart',JSON.stringify(cart));updateCart();}
@@ -1944,6 +1976,7 @@ function sellerAuthHeaders(extra={}){
   const token=sellerSession?.access_token;
   return token?{apikey:SUPABASE_KEY,Authorization:`Bearer ${token}`,...extra}:{apikey:SUPABASE_KEY,...extra};
 }
+function toggleSellerProductForm(force){const p=document.getElementById("sellerProductFormPanel"),b=document.getElementById("openSellerProductForm");if(!p)return;const open=typeof force==="boolean"?force:p.classList.contains("hidden");p.classList.toggle("hidden",!open);if(b)b.textContent=open?"إغلاق نموذج المنتج":"إضافة منتج";}
 async function addSellerProduct(){
  const name=(document.getElementById('sellerProductName')?.value||'').trim();
  const price=Number(document.getElementById('sellerProductPrice')?.value);
@@ -2467,6 +2500,9 @@ async function uploadShopImage(fileOverride=null){
  if(!r.ok)throw new Error('تعذر رفع صورة المحل: '+await r.text());
  return SUPABASE_URL+'/storage/v1/object/public/souqna-listing-images/'+path;
 }
+async function updateCurrentShopCover(input){
+ const file=input?.files?.[0],u=souqnaCurrentIdentity();if(!file)return;if(!u||!currentSellerShop?.id){showToast('تعذر رفع الغلاف','سجّل الدخول إلى حساب المحل أولاً.');input.value='';return;}if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>5*1024*1024){showToast('صورة غير صالحة','استخدم JPG أو PNG أو WEBP بحجم لا يتجاوز 5 ميجابايت.');input.value='';return;}try{showToast('جاري رفع الغلاف','انتظر حتى يكتمل الرفع...');const cover_image_url=await souqnaUploadProductImage(file,'shop-covers');const r=await fetch(SUPABASE_URL+'/rest/v1/shops?id=eq.'+encodeURIComponent(currentSellerShop.id)+'&owner_id=eq.'+encodeURIComponent(u.id),{method:'PATCH',headers:souqnaAuthHeaders({'Content-Type':'application/json',Prefer:'return=representation'}),body:JSON.stringify({cover_image_url})});const raw=await r.text();if(!r.ok)throw new Error(raw);const rows=raw?JSON.parse(raw):[];if(!rows.length)throw new Error('لم يتم حفظ الغلاف للمحل.');Object.assign(currentSellerShop,rows[0]);souqnaOwnedShops=souqnaOwnedShops.map(x=>String(x.id)===String(currentSellerShop.id)?{...x,...rows[0]}:x);renderSeller();if(selectedShop&&String(selectedShop.id)===String(currentSellerShop.id)){Object.assign(selectedShop,rows[0]);renderShopDetail();}showToast('تم تحديث الغلاف','تم حفظ صورة غلاف المحل.');}catch(e){showToast('تعذر تحديث الغلاف',e.message||'حدث خطأ غير متوقع.');}finally{input.value='';}
+}
 async function updateCurrentShopImage(input){
  const file=input?.files?.[0];if(!file)return;
  if(!currentSellerShop?.id){showToast('صورة المحل','اختار المحل أولًا.');input.value='';return;}
@@ -2516,8 +2552,10 @@ function renderSeller(){
  if(!souqnaOwnedShops.length){document.getElementById('sellerShopSwitcher').innerHTML='<div class="notice">لسه مفيش محل مربوط بحسابك. أنشئ أول محل.</div>';return;}
  document.getElementById('sellerShopSwitcher').innerHTML='<label>محلاتك<select id="ownedShopSelect" onchange="switchOwnedShop(this.value)">'+souqnaOwnedShops.map(x=>'<option value="'+esc(x.id)+'" '+(String(x.id)===String(currentSellerShop?.id)?'selected':'')+'>'+esc(x.name)+'</option>').join('')+'</select></label>';
  const shop=currentSellerShop;if(!shop)return;
- const type=SOUQNA_SHOP_TYPES.find(x=>x[0]===shop.category);
- document.getElementById('sellerShopIdentity').innerHTML='<div style="display:flex;gap:12px;align-items:center">'+(shop.image_url?'<img src="'+esc(shop.image_url)+'" style="width:72px;height:72px;object-fit:cover;border-radius:14px">':'<div style="font-size:38px">'+(type?.[1]||'🏪')+'</div>')+'<div><b>'+esc(shop.name)+'</b><div class="muted">'+esc(type?.[2]||shop.category||'محل')+'</div><div class="muted">'+esc(shop.phone||'')+' • '+esc(shop.area||'')+'</div></div></div>';
+  const cover=document.getElementById('sellerShopCoverPreview');if(cover)cover.innerHTML=shop.cover_image_url?'<img src=\"'+esc(shop.cover_image_url)+'\" alt=\"غلاف المحل\" style=\"width:100%;height:145px;object-fit:cover;border-radius:14px\">':'<div class=\"notice\">لم تتم إضافة غلاف للمحل بعد.</div>';
+  const type=SOUQNA_SHOP_TYPES.find(x=>x[0]===shop.category);
+ document.getElementById('sellerShopIdentity').innerHTML='<div class="sq-shop-profile sq-seller-profile">'+(shop.cover_image_url?'<div class="sq-shop-cover"><img src="'+esc(shop.cover_image_url)+'" alt="غلاف المحل"></div>':'<div class="sq-shop-cover sq-shop-cover-empty"></div>')+'<div class="sq-shop-profile-body"><div class="sq-shop-brand-row">'+(shop.image_url?'<img class="sq-shop-avatar" src="'+esc(shop.image_url)+'" alt="'+esc(shop.name)+'">':'<div class="sq-shop-avatar sq-shop-avatar-empty">'+(type?.[1]||'🏪')+'</div>')+'<div class="sq-shop-heading"><h2>'+esc(shop.name)+'</h2><div class="sq-shop-category">'+esc(type?.[2]||shop.category||'محل')+'</div><span id="sqSellerVerifiedBadge" class="sq-shop-badge sq-shop-badge-pending">جارٍ تحميل حالة التوثيق…</span></div></div><div class="sq-shop-location">'+(shop.governorate?'<span>📍 '+esc(shop.governorate)+'</span>':'')+(shop.area?'<span>'+esc(shop.area)+'</span>':'')+(shop.address?'<span>'+esc(shop.address)+'</span>':'')+(shop.phone?'<span>☎ '+esc(shop.phone)+'</span>':'')+(shop.second_phone?'<span>☎ '+esc(shop.second_phone)+'</span>':'')+'</div><div class="sq-shop-metrics"><div><b id="sqSellerFollowersCount">—</b><small>متابع</small></div><div><b id="sqSellerViewsCount">—</b><small>مشاهدة</small></div></div></div></div>';
+ loadSouqnaSellerShopMetrics(shop.id);
  renderShopTypeFields();
  renderSellerProducts();
 }
@@ -2546,14 +2584,38 @@ async function createSellerShop(){
   closeShopSetup();await loadSellerShop();showToast('تم إنشاء المحل','لوحة المحل جاهزة. ابدأ بإضافة المنتجات والخدمات.');
  }catch(e){if(msg)msg.textContent='تعذر إنشاء المحل: '+e.message;}
 }
-async function editCurrentShop(){
- if(!currentSellerShop)return;
- const name=prompt('اسم المحل:',currentSellerShop.name||'');if(name===null)return;
- const phone=prompt('رقم الهاتف:',currentSellerShop.phone||'');if(phone===null)return;
- const address=prompt('العنوان:',currentSellerShop.address||'');if(address===null)return;
- const r=await fetch(SUPABASE_URL+'/rest/v1/shops?id=eq.'+encodeURIComponent(currentSellerShop.id),{method:'PATCH',headers:sellerAuthHeaders({'Content-Type':'application/json',Prefer:'return=representation'}),body:JSON.stringify({name:name.trim(),phone:phone.trim(),address:address.trim()})});
- const raw=await r.text();if(!r.ok){showToast('تعديل المحل','تعذر الحفظ: '+raw);return;}
- Object.assign(currentSellerShop,(raw?JSON.parse(raw)[0]:{}));renderSeller();
+function editCurrentShop(){
+ const shop=currentSellerShop;if(!shop)return;
+ const page=document.getElementById('sellerShopEditPage');if(!page)return;
+ document.getElementById('editShopName').value=shop.name||'';
+ document.getElementById('editShopAddress').value=shop.address||'';
+ document.getElementById('editShopPhone').value=shop.phone||'';
+ document.getElementById('editShopSecondPhone').value=shop.second_phone||'';
+ document.getElementById('editShopImage').value='';document.getElementById('editShopCover').value='';
+ document.getElementById('sellerShopEditMessage').textContent='';
+ page.classList.remove('hidden');page.scrollIntoView({behavior:'smooth',block:'start'});
+}
+function closeCurrentShopEdit(){document.getElementById('sellerShopEditPage')?.classList.add('hidden');}
+async function saveCurrentShopEdits(){
+ const shop=currentSellerShop,u=souqnaUnifiedSession(),msg=document.getElementById('sellerShopEditMessage'),btn=document.getElementById('saveSellerShopEdit');
+ if(!shop?.id||!u?.access_token){if(msg)msg.textContent='سجّل الدخول إلى حساب المحل أولًا.';return;}
+ const name=document.getElementById('editShopName').value.trim(),address=document.getElementById('editShopAddress').value.trim(),phone=document.getElementById('editShopPhone').value.trim(),second_phone=document.getElementById('editShopSecondPhone').value.trim();
+ if(!name){msg.textContent='اكتب اسم المحل.';return;}
+ btn.disabled=true;msg.textContent='جاري حفظ البيانات والصور...';
+ try{
+  const patch={name,address,phone,second_phone};
+  const image=document.getElementById('editShopImage').files[0],cover=document.getElementById('editShopCover').files[0];
+  for(const f of [image,cover])if(f&&(!['image/jpeg','image/png','image/webp'].includes(f.type)||f.size>5*1024*1024))throw new Error('الصور يجب أن تكون JPG أو PNG أو WEBP وبحد أقصى 5 ميجابايت.');
+  if(image)patch.image_url=await uploadShopImage(image);
+  if(cover)patch.cover_image_url=await souqnaUploadProductImage(cover,'shop-covers');
+  const r=await fetch(SUPABASE_URL+'/rest/v1/shops?id=eq.'+encodeURIComponent(shop.id)+'&owner_id=eq.'+encodeURIComponent(u.user_id),{method:'PATCH',headers:sellerAuthHeaders({'Content-Type':'application/json',Prefer:'return=representation'}),body:JSON.stringify(patch)});
+  const raw=await r.text();if(!r.ok)throw new Error(raw);const rows=raw?JSON.parse(raw):[];if(!rows.length)throw new Error('لم يتم حفظ التعديلات. تحقق من صلاحية المحل.');
+  Object.assign(shop,rows[0]);souqnaOwnedShops=souqnaOwnedShops.map(x=>String(x.id)===String(shop.id)?{...x,...rows[0]}:x);
+  if(selectedShop&&String(selectedShop.id)===String(shop.id))Object.assign(selectedShop,rows[0]);
+  closeCurrentShopEdit();renderSeller();if(selectedShop&&String(selectedShop.id)===String(shop.id))renderShopDetail();
+  showToast('تم حفظ التعديلات','تم تحديث بيانات المحل والصور بنجاح.');
+ }catch(e){msg.textContent='تعذر الحفظ: '+(e.message||e);showToast('تعديل المحل',e.message||'تعذر حفظ التعديلات.');}
+ finally{btn.disabled=false;}
 }
 async function addSellerProduct(){
  const name=document.getElementById('sellerProductName')?.value.trim(),price=Number(document.getElementById('sellerProductPrice')?.value),shop=currentSellerShop,msg=document.getElementById('sellerProductMsg');
@@ -2567,7 +2629,7 @@ async function addSellerProduct(){
   const raw=await r.text();if(!r.ok)throw new Error(raw);
   const created=JSON.parse(raw)[0];products.push(created);
   ['sellerProductName','sellerProductPrice','sellerProductCategory','sellerProductDetails','sellerProductImage'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
-  if(msg)msg.textContent='تمت إضافة المنتج ✓';renderSellerProducts();
+  if(msg)msg.textContent='تمت إضافة المنتج ✓';renderSellerProducts();toggleSellerProductForm(false);
   if(created?.id&&document.getElementById('promoEnable_product')?.checked)await beginPromotionForPublishedAd('product',created.id,Number(document.getElementById('promoAmount_product')?.value||50),Number(document.getElementById('promoDays_product')?.value||1),document.getElementById('promoMethod_product')?.value||'wallet',msg);
  }catch(e){if(msg)msg.textContent='تعذر إضافة المنتج: '+e.message;}
 }
@@ -3836,5 +3898,46 @@ renderProducts=function(data,targetId='products'){souqnaRenderProductsBeforeCars
 })();
 </script>
 
+<script>
+(function(){
+ const $=id=>document.getElementById(id),bucket='souqna-shop-stories';
+ const sess=()=>typeof souqnaUnifiedSession==='function'?souqnaUnifiedSession():null;
+ const headers=s=>({apikey:SUPABASE_KEY,Authorization:'Bearer '+s.access_token,'Content-Type':'application/json'});
+ async function api(path,s,opts={}){const r=await fetch(SUPABASE_URL+'/rest/v1/'+path,{...opts,headers:{...headers(s),...(opts.headers||{})}});const t=await r.text();if(!r.ok)throw Error(t);try{return t?JSON.parse(t):[]}catch(_){return []}}
+ async function status(){const s=sess(),shop=currentSellerShop;if(!s?.access_token||!shop)return;try{const rows=await api('souqna_shop_verification_requests?select=status,subscription_expires_at&shop_id=eq.'+shop.id+'&order=created_at.desc&limit=1',s);const x=rows[0],box=$('souqnaShopSubscription');if(!x)box.textContent='المحل غير موثّق — يمكنك طلب التوثيق مقابل 100 جنيه.';else if(x.status==='approved'&&x.subscription_expires_at&&new Date(x.subscription_expires_at)>new Date())box.textContent='✓ محل موثّق — ينتهي '+new Date(x.subscription_expires_at).toLocaleDateString('ar-EG');else box.textContent=x.status==='pending'?'طلب التوثيق قيد المراجعة.':x.status==='rejected'?'تم الرفض ورد الرسوم.':'انتهى التوثيق؛ يمكنك التجديد.'}catch(e){$('souqnaVerifyMessage').textContent='تعذر تحميل الحالة: '+e.message}}
+ async function submit(){const msg=$('souqnaVerifyMessage'),b=$('souqnaVerifySubmit');const s=sess(),shop=currentSellerShop;if(!s?.access_token){msg.textContent='انتهت جلسة الدخول أو لم يتم تسجيل الدخول. سجّل الدخول ثم أعد المحاولة.';return}if(!shop?.id){msg.textContent='لم يتم تحميل بيانات المحل. افتح إدارة المحل وانتظر تحميل بياناته ثم أعد المحاولة.';return}const name=$('souqnaVerifyName').value.trim(),phone=$('souqnaVerifyPhone').value.trim(),address=$('souqnaVerifyAddress').value.trim(),email=$('souqnaVerifyEmail').value.trim();if(!name||!phone||!address){msg.textContent='أكمل الاسم ورقم الهاتف وعنوان المحل قبل الإرسال.';return}if(!confirm('سيتم خصم 100 جنيه من المحفظة لإرسال طلب توثيق المحل لمدة شهر. هل تريد المتابعة؟'))return;b.disabled=true;msg.textContent='جاري إرسال طلب التوثيق والتحقق من المحفظة...';try{const r=await fetch(SUPABASE_URL+'/rest/v1/rpc/souqna_submit_shop_verification_request',{method:'POST',headers:headers(s),body:JSON.stringify({p_shop_id:shop.id,p_full_name:name,p_phone:phone,p_email:email,p_address:address})});const raw=await r.text();let data=null;try{data=raw?JSON.parse(raw):null}catch(_){}if(!r.ok)throw Error(data?.message||data?.hint||raw||('HTTP '+r.status));msg.textContent='تم إرسال طلب التوثيق بنجاح وخصم 100 جنيه. الطلب الآن قيد مراجعة الإدارة.';await status();}catch(e){msg.textContent='لم يتم إرسال الطلب: '+(e.message||'خطأ غير معروف');}finally{b.disabled=false}}
+ async function upload(){const s=sess(),shop=currentSellerShop,f=$('souqnaStoryFile').files[0],m=$('souqnaStoryMessage');if(!s?.access_token||!shop){m.textContent='سجّل الدخول وافتح إدارة المحل أولًا.';return}if(!f){m.textContent='اختر صورة أو فيديو.';return}if(!['image/jpeg','image/png','image/webp','video/mp4','video/webm'].includes(f.type)||f.size>50*1024*1024){m.textContent='صيغة غير مدعومة أو الملف أكبر من 50 ميجابايت.';return}const uid=s.user_id||s.user?.id,path=uid+'/'+shop.id+'/'+Date.now()+'_'+f.name.replace(/[^a-zA-Z0-9._-]/g,'_'),b=$('souqnaStoryUpload');b.disabled=true;m.textContent='جاري رفع القصة...';try{const r=await fetch(SUPABASE_URL+'/storage/v1/object/'+bucket+'/'+path,{method:'POST',headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+s.access_token,'Content-Type':f.type,'x-upsert':'false'},body:f});if(!r.ok)throw Error(await r.text());const inserted=await api('souqna_shop_stories',s,{method:'POST',headers:{Prefer:'return=representation'},body:JSON.stringify({shop_id:shop.id,owner_id:uid,media_path:path,media_type:f.type.startsWith('video/')?'video':'image',caption:$('souqnaStoryCaption').value.trim()||null})});if(!Array.isArray(inserted)||!inserted.length)throw Error('لم يتم تأكيد حفظ القصة في قاعدة البيانات.');m.textContent='تم نشر القصة وستنتهي بعد 24 ساعة.';$('souqnaStoryFile').value='';await sellerStories()}catch(e){m.textContent='تعذر النشر: '+e.message}finally{b.disabled=false}}
+ async function sellerStories(){const s=sess(),shop=currentSellerShop,h=$('souqnaSellerStories');if(!s?.access_token||!shop||!h)return;try{const rows=await api('souqna_shop_stories?select=id,media_path,media_type,caption&shop_id=eq.'+shop.id+'&is_active=eq.true&expires_at=gt.'+encodeURIComponent(new Date().toISOString()),s);let counts={};try{const c=await api('rpc/souqna_shop_story_owner_views',s,{method:'POST',body:JSON.stringify({p_shop_id:shop.id})});counts=Object.fromEntries((Array.isArray(c)?c:[]).map(x=>[x.story_id,Number(x.views||0)]))}catch(e){console.warn('Story views unavailable',e)}h.innerHTML=rows.map(x=>{const u=SUPABASE_URL+'/storage/v1/object/public/souqna-shop-stories/'+x.media_path;return '<button type="button" class="sq-story-bubble" data-story-url="'+esc(u)+'" data-story-type="'+esc(x.media_type)+'" data-story-id="'+esc(x.id)+'">'+(x.media_type==='video'?'<span>▶</span>':'<img src="'+esc(u)+'">')+'<small>'+esc(x.caption||'قصة المحل')+'</small><small>👁 '+(counts[x.id]??0)+' مشاهدة</small></button>'}).join('');h.querySelectorAll('[data-story-url]').forEach(b=>b.addEventListener('click',()=>window.souqnaOpenStory(b.dataset.storyUrl,b.dataset.storyType,b.dataset.storyId)))}catch(e){h.textContent='تعذر تحميل القصص: '+e.message}}
+ async function publicStories(){
+  const shop=selectedShop,host=$('shopDetail');if(!shop||!host)return;
+  try{
+   const r=await fetch(SUPABASE_URL+'/rest/v1/souqna_shop_stories?select=id,media_path,media_type,caption&shop_id=eq.'+shop.id+'&is_active=eq.true&expires_at=gt.'+encodeURIComponent(new Date().toISOString()),{headers:{apikey:SUPABASE_KEY}});
+   if(!r.ok)return;const rows=await r.json();if(String(selectedShop?.id)!==String(shop.id))return;
+   document.getElementById('souqnaPublicShopStories')?.remove();const nav=host.querySelector('.sq-shop-tabs');if(!nav)return;
+   const strip=document.createElement('div');strip.id='souqnaPublicShopStories';strip.className='sq-story-strip';
+   rows.forEach(x=>{const u=SUPABASE_URL+'/storage/v1/object/public/souqna-shop-stories/'+x.media_path;const b=document.createElement('button');b.type='button';b.className='sq-story-bubble';b.dataset.storyUrl=u;b.dataset.storyType=x.media_type;
+    if(x.media_type==='video'){const v=document.createElement('span');v.textContent='▶';b.appendChild(v)}else{const img=document.createElement('img');img.src=u;b.appendChild(img)}
+    const label=document.createElement('small');label.textContent=x.caption||'قصة المحل';b.appendChild(label);b.addEventListener('click',()=>window.souqnaOpenStory(u,x.media_type,x.id));strip.appendChild(b);
+   });nav.insertAdjacentElement('afterend',strip);
+  }catch(e){console.warn(e)}
+ }
+ const oldShop=window.renderShopDetail;if(typeof oldShop==='function')window.renderShopDetail=function(){oldShop.apply(this,arguments);publicStories()};
+ const oldSeller=window.renderSeller;if(typeof oldSeller==='function')window.renderSeller=function(){oldSeller.apply(this,arguments);status();sellerStories()};
+ window.openShopVerification=function(){const panel=$('souqnaVerifyPanel');if(panel){panel.classList.toggle('hidden');if(!panel.classList.contains('hidden'))panel.scrollIntoView({behavior:'smooth',block:'center'});}};
+ window.souqnaOpenStory=async function(url,type,storyId){const layer=document.createElement('div');layer.style.cssText='position:fixed;inset:0;z-index:99999;background:#071b12;display:grid;place-items:center;padding:18px';layer.onclick=()=>layer.remove();layer.innerHTML=type==='video'?'<video controls autoplay playsinline style="max-width:100%;max-height:90vh" src="'+url+'"></video>':'<img style="max-width:100%;max-height:90vh;object-fit:contain" src="'+url+'">';document.body.appendChild(layer);if(storyId){try{let key=localStorage.getItem('souqna_story_visitor_key');if(!key){key=crypto.randomUUID();localStorage.setItem('souqna_story_visitor_key',key)}await fetch(SUPABASE_URL+'/rest/v1/rpc/souqna_shop_story_register_view',{method:'POST',headers:{apikey:SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_story_id:storyId,p_visitor_key:key})})}catch(e){console.warn('Story view registration failed',e)}}};
+ $('souqnaVerifySubmit')?.addEventListener('click',submit);$('souqnaStoryUpload')?.addEventListener('click',upload);$('souqnaStoryFile')?.addEventListener('change',()=>{if($('souqnaStoryFile').files[0]){$('souqnaStoryCaption').value=prompt('وصف القصة (اختياري):','')||'';upload();}});
+})();
+</script>
+<style>
+.sq-story-strip{display:flex;direction:rtl;align-items:flex-start;gap:13px;overflow-x:auto;padding:12px 10px;margin:8px 0;background:#fff;border:1px solid #edf0ed;border-radius:16px}
+.sq-story-items{display:flex;direction:rtl;gap:13px;align-items:flex-start}
+.sq-story-add,.sq-story-bubble{flex:0 0 72px;width:72px;display:flex;flex-direction:column;align-items:center;gap:5px;border:0;background:transparent;color:#263b2e;font:inherit;padding:0}
+.sq-story-add span,.sq-story-bubble img,.sq-story-bubble>span{width:62px;height:62px;border-radius:50%;display:grid;place-items:center;object-fit:cover;border:2px solid #087f5b;background:#f3f7f4;font-size:32px}
+.sq-story-bubble small,.sq-story-add small{font-size:11px;max-width:72px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#sellerShopEditPage{border:1px solid #dce7df;border-radius:16px;padding:14px}
+#sellerShopEditPage label{display:block;font-weight:700}
+#sellerShopEditPage input{width:100%;box-sizing:border-box;margin-top:7px;padding:13px;border:1px solid #d5dfd7;border-radius:12px;font:inherit;background:#fff}
+#souqnaShopSubscription{font-weight:800}
+</style>
 </body>
 </html>
