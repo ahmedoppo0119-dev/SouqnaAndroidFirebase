@@ -5,14 +5,14 @@ plugins {
 
 android {
     namespace 'com.souqna.app'
-    compileSdk 35
+    compileSdk 36
 
     defaultConfig {
-        applicationId 'com.souqna.app'
+        applicationId 'com.souqna.barq'
         minSdk 24
-        targetSdk 35
-        versionCode 112
-        versionName '1.1.2'
+        targetSdk 36
+        versionCode 122
+        versionName '1.2.2'
     }
 
     signingConfigs {
@@ -47,3 +47,5 @@ dependencies {
     implementation 'androidx.appcompat:appcompat:1.7.1'
     implementation 'androidx.webkit:webkit:1.14.0'
 }
+
+

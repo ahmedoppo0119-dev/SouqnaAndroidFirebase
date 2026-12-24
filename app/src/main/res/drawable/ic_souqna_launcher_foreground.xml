@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- White shopping cart body -->
+    <path android:fillColor="#00000000" android:strokeColor="#FFFFFF"
+        android:strokeWidth="4.5" android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M20,43h8l8,37h39l9,-27H34"/>
+    <path android:fillColor="#FFFFFF" android:pathData="M39,55h38l-5,15H42z"/>
+    <path android:fillColor="#FFFFFF" android:pathData="M43,83a5,5 0,1 0,10 0a5,5 0,1 0,-10 0"/>
+    <path android:fillColor="#FFFFFF" android:pathData="M69,83a5,5 0,1 0,10 0a5,5 0,1 0,-10 0"/>
+    <!-- Store canopy -->
+    <path android:fillColor="#E9B949" android:pathData="M27,31L34,19H82L89,31z"/>
+    <path android:fillColor="#FFFFFF" android:pathData="M39,19h12v13H35z"/>
+    <path android:fillColor="#FFFFFF" android:pathData="M63,19h12l7,13H63z"/>
+    <!-- Gold lightning bolt -->
+    <path android:fillColor="#FFD86B" android:strokeColor="#E9B949" android:strokeWidth="1"
+        android:pathData="M62,34L43,59H56L48,78L76,48H62L70,34z"/>
+    <!-- Motion orbit -->
+    <path android:fillColor="#00000000" android:strokeColor="#E9B949"
+        android:strokeWidth="2.8" android:strokeLineCap="round"
+        android:pathData="M20,68C12,49 22,28 43,17M66,91C86,86 98,68 94,49"/>
+</vector>
