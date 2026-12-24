@@ -14,7 +14,8 @@ create unique index if not exists ad_promotions_request_key_uidx
   on public.ad_promotions(request_key) where request_key is not null;
 
 -- Prevent client-side creation/approval; all paid promotion requests go through RPC.
-revoke insert, update, delete on public.ad_promotions from anon, authenticated;
+revoke insert, delete on public.ad_promotions from anon, authenticated;
+grant update (review_status, review_note, reviewed_by, reviewed_at) on public.ad_promotions to authenticated;
 
 create or replace function public.souqna_submit_wallet_promotion(
  p_target_type text,
@@ -131,4 +132,11 @@ drop policy if exists "Public view active paid promotions" on public.ad_promotio
 create policy "Public view active approved paid promotions"
 on public.ad_promotions for select to anon,authenticated
 using (review_status='approved' and payment_status='paid' and starts_at<=now() and ends_at>now());
+
+drop policy if exists "souqna admins review promotions" on public.ad_promotions;
+create policy "souqna admins review promotions"
+on public.ad_promotions for update to authenticated
+using (public.souqna_is_admin())
+with check (public.souqna_is_admin());
+
 
