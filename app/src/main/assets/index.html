@@ -2338,9 +2338,16 @@ function setupSouqnaPromotionFields(){
 }
 async function beginPromotionForPublishedAd(type,id,amount,days,method,msg){
  if(amount<50||amount>5000||!Number.isFinite(amount)){msg.textContent='ميزانية الترويج يجب أن تكون من 50 إلى 5000 جنيه.';return;}
- const s=type==='product'?sellerSession:(localStorage.getItem('souqna_ad_publishing_role')==='merchant'?sellerSession:customerSession);
- if(!s?.access_token){msg.textContent='الإعلان اتنشر، لكن يلزم تسجيل الدخول مرة أخرى لبدء الترويج.';return;}
- try{if(jwtNeedsRefresh(s.access_token))await refreshSouqnaSession(s,s===customerSession?'souqna_customer_session':'souqna_seller_session');msg.textContent='تم النشر. جاري تجهيز دفع الترويج...';const r=await callSouqnaFunction('souqna-ad-promotion-start',{target_type:type,target_id:Number(id),amount_egp:amount,duration_days:days,payment_method:method},s.access_token);openPromotionPayment(r.session_url,r.payment_reference);msg.textContent='تم نشر الإعلان. أكمل الدفع لتفعيل الترويج.';}catch(e){msg.textContent='تم نشر الإعلان، لكن تعذر تجهيز الترويج: '+(e.message||'');}
+ const s=typeof souqnaUnifiedSession==='function'?souqnaUnifiedSession():(customerSession||sellerSession);
+ if(!s?.access_token){msg.textContent='سجّل الدخول أولًا لاستخدام محفظتك.';return;}
+ try{
+  if(jwtNeedsRefresh(s.access_token))await refreshSouqnaSession(s,s===customerSession?'souqna_customer_session':'souqna_seller_session');
+  msg.textContent='جارٍ خصم المبلغ من محفظتك وإرسال الطلب للمراجعة...';
+  const r=await fetch(SUPABASE_URL+'/rest/v1/rpc/souqna_submit_wallet_promotion',{method:'POST',headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+s.access_token,'Content-Type':'application/json'},body:JSON.stringify({p_target_type:type,p_target_id:Number(id),p_amount_egp:amount,p_duration_days:days,p_request_key:crypto.randomUUID()})});
+  const raw=await r.text();let data={};try{data=raw?JSON.parse(raw):{};}catch(_){}
+  if(!r.ok)throw new Error(data.message||raw||'تعذر إرسال طلب الترويج');
+  msg.textContent='تم خصم '+Number(data.amount_egp||amount).toFixed(2)+' جنيه من محفظتك. طلب الترويج قيد مراجعة الإدارة، ولن يظهر «ممول» قبل الموافقة.';
+ }catch(e){msg.textContent='تعذر الترويج: '+(e.message||'تأكد من رصيد محفظتك.');}
 }
 document.addEventListener('DOMContentLoaded',setupSouqnaPromotionFields);
 setTimeout(setupSouqnaPromotionFields,900);
