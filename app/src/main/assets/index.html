@@ -3850,7 +3850,7 @@ renderProducts=function(data,targetId='products'){souqnaRenderProductsBeforeCars
  const session=()=>typeof souqnaUnifiedSession==='function'?souqnaUnifiedSession():(customerSession||sellerSession||null);
  const headers=t=>({apikey:SUPABASE_KEY,Authorization:'Bearer '+t,'Content-Type':'application/json'});
  async function get(path,t){const r=await fetch(SUPABASE_URL+'/rest/v1/'+path,{headers:headers(t),cache:'no-store'});const raw=await r.text();if(!r.ok)throw Error(raw);return raw?JSON.parse(raw):[];}
- function ui(){return '<section id="souqnaShopWalletCard" class="card" style="margin:12px 0"><h3>⭐ توثيق المحل</h3><div id="souqnaUnifiedWalletBalance" class="notice">جارٍ تحميل رصيد محفظتك...</div><div id="souqnaVerifyState" class="notice" style="margin-top:10px">جارٍ تحميل حالة التوثيق...</div><div id="souqnaVerifyChoices" style="margin-top:12px"></div><button type="button" class="add" style="margin-top:10px" onclick="showPage('payments')">اشحن محفظتك</button></section>';}
+ function ui(){return '<section id="souqnaShopWalletCard" class="card" style="margin:12px 0"><h3>⭐ توثيق المحل</h3><div id="souqnaUnifiedWalletBalance" class="notice">جارٍ تحميل رصيد محفظتك...</div><div id="souqnaVerifyState" class="notice" style="margin-top:10px">جارٍ تحميل حالة التوثيق...</div><div id="souqnaVerifyChoices" style="margin-top:12px"></div><button type="button" class="add" style="margin-top:10px" onclick="showPage(&quot;payments&quot;)">اشحن محفظتك</button></section>';}
  async function load(){
   const s=session(),shop=window.currentSellerShop,box=document.getElementById('souqnaShopWalletCard');if(!box||!s?.access_token||!shop?.id)return;
   try{
