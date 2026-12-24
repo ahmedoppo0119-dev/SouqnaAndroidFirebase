@@ -937,7 +937,7 @@ body:not(.home-header-visible) .souqna-header{
 <style id="souqna-home-header-emerald-gold-v2">
 /* Home-only emerald and gold ornamental header; existing controls/content remain unchanged. */
 body.home-header-visible .souqna-header{
-  position:sticky!important;top:0!important;z-index:1000!important;
+  position:relative!important;top:auto!important;z-index:1000!important;
   isolation:isolate;overflow:hidden;
   padding:12px 14px 15px!important;
   background:
@@ -971,7 +971,7 @@ body.home-header-visible .souqna-header .search{
 body.home-header-visible .souqna-header .search button{
   background:linear-gradient(135deg,#f4d04e,#dcae22)!important;color:#003d2a!important;
 }
-body:not(.home-header-visible) .souqna-header{position:sticky!important;top:0!important}
+body:not(.home-header-visible) .souqna-header{position:relative!important;top:auto!important}
 @media(prefers-reduced-motion:reduce){body.home-header-visible .souqna-header{scroll-behavior:auto}}
 </style>
 </head>
