@@ -110,7 +110,7 @@ as $$
 declare
   v_owner uuid := auth.uid();
   v_shop public.shops%rowtype;
-  v_wallet public.souqna_shop_wallet_accounts%rowtype;
+  v_wallet public.souqna_user_wallet_accounts%rowtype;
   v_subscription public.souqna_shop_verification_subscriptions%rowtype;
   v_amount numeric(12,2);
   v_request public.souqna_shop_verification_requests%rowtype;
@@ -176,8 +176,8 @@ begin
   if p_plan_code = 'verified' then p_whatsapp_phone := null; end if;
 
   select * into v_wallet
-    from public.souqna_shop_wallet_accounts
-   where shop_id = p_shop_id and owner_id = v_owner
+    from public.souqna_user_wallet_accounts
+   where owner_id = v_owner
    for update;
   if not found then
     raise exception 'لا توجد محفظة مرتبطة بالمحل. اشحن المحفظة أو تواصل مع الإدارة.' using errcode = 'P0001';
@@ -191,7 +191,7 @@ begin
   v_email := coalesce(nullif(btrim((select email from auth.users where id = v_owner)), ''), 'غير مسجل');
   v_address := coalesce(nullif(btrim(v_shop.address), ''), nullif(btrim(v_shop.name), ''), 'عنوان المحل');
 
-  update public.souqna_shop_wallet_accounts
+  update public.souqna_user_wallet_accounts
      set balance_egp = balance_egp - v_amount, updated_at = now()
    where id = v_wallet.id;
 
@@ -203,14 +203,14 @@ begin
      p_plan_code, p_whatsapp_phone, v_amount, p_request_key, 'pending')
   returning * into v_request;
 
-  insert into public.souqna_shop_wallet_transactions
-    (wallet_id, shop_id, owner_id, transaction_type, amount_egp,
-     balance_after_egp, reference_code, note)
+  insert into public.souqna_user_wallet_transactions
+    (wallet_id, owner_id, transaction_type, amount_egp,
+     balance_after_egp, reference_code, note, created_by)
   values
-    (v_wallet.id, p_shop_id, v_owner, 'subscription_charge', -v_amount,
+    (v_wallet.id, v_owner, 'subscription_charge', -v_amount,
      v_wallet.balance_egp - v_amount,
      'SQV-' || upper(substr(replace(v_request.id::text, '-', ''), 1, 12)),
-     case when v_subscription.id is null then 'اشتراك توثيق المحل' else 'تجديد اشتراك توثيق المحل' end);
+     case when v_subscription.id is null then 'اشتراك توثيق المحل' else 'تجديد اشتراك توثيق المحل' end, v_owner);
 
   return jsonb_build_object('request_id', v_request.id, 'status', 'pending',
                             'amount_egp', v_amount, 'balance_after_egp', v_wallet.balance_egp - v_amount,
