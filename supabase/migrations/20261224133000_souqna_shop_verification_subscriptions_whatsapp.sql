@@ -173,10 +173,15 @@ begin
     raise exception 'رصيد المحفظة غير كافٍ. اشحن المحفظة ثم أعد المحاولة.' using errcode = 'P0001';
   end if;
 
-  v_full_name := coalesce(nullif(btrim(v_shop.name), ''), 'صاحب المحل');
-  v_phone := coalesce(nullif(btrim(v_shop.phone), ''), 'غير مسجل');
-  v_email := coalesce(nullif(btrim((select email from auth.users where id = v_owner)), ''), 'غير مسجل');
-  v_address := coalesce(nullif(btrim(v_shop.address), ''), nullif(btrim(v_shop.name), ''), 'عنوان المحل');
+  v_full_name := left(coalesce(nullif(btrim(v_shop.name), ''), 'صاحب المحل'), 120);
+  if char_length(v_full_name) < 2 then v_full_name := 'صاحب المحل'; end if;
+  v_phone := left(coalesce(nullif(btrim(v_shop.phone), ''), 'غير مسجل'), 30);
+  if char_length(v_phone) < 7 then v_phone := 'غير مسجل'; end if;
+  v_email := left(coalesce(nullif(btrim((select email from auth.users where id = v_owner)), ''), 'غير مسجل'), 254);
+  if char_length(v_email) < 5 then v_email := 'غير مسجل'; end if;
+  v_address := left(case when char_length(btrim(coalesce(v_shop.address, ''))) >= 5 then btrim(v_shop.address)
+                         when char_length(btrim(coalesce(v_shop.name, ''))) >= 5 then btrim(v_shop.name)
+                         else 'عنوان المحل' end, 500);
 
   update public.souqna_user_wallet_accounts
      set balance_egp = balance_egp - v_amount, updated_at = now()
