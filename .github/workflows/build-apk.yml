@@ -11,6 +11,8 @@ on:
       - souqna-fix-account-switch-order-identity
       - release/souqna-barq-v120-forced-update
       - fix/checkout-session-shape-178
+      - work/souqna-shop-profile-verification-20261224
+      - work/souqna-combined-wallet-verification-20261224
   pull_request:
     branches:
       - main
