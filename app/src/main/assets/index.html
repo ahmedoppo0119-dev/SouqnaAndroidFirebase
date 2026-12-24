@@ -934,6 +934,46 @@ body:not(.home-header-visible) .souqna-header{
 }
 </style>
 </style>
+<style id="souqna-home-header-emerald-gold-v2">
+/* Home-only emerald and gold ornamental header; existing controls/content remain unchanged. */
+body.home-header-visible .souqna-header{
+  position:sticky!important;top:0!important;z-index:1000!important;
+  isolation:isolate;overflow:hidden;
+  padding:12px 14px 15px!important;
+  background:
+    radial-gradient(ellipse at 4% 0%,rgba(0,255,125,.30),transparent 34%),
+    radial-gradient(ellipse at 98% 22%,rgba(0,190,105,.22),transparent 37%),
+    radial-gradient(ellipse at 50% 115%,rgba(0,20,15,.55),transparent 62%),
+    repeating-radial-gradient(ellipse at 50% -42%,transparent 0 26px,rgba(226,190,57,.13) 27px 29px,transparent 30px 52px),
+    linear-gradient(135deg,#002b20 0%,#00452f 48%,#002b20 100%)!important;
+  border-bottom:2px solid #d9b83e!important;
+  box-shadow:0 7px 22px rgba(0,30,20,.25)!important;
+}
+body.home-header-visible .souqna-header:before{
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  border:1px solid rgba(237,201,73,.55);
+  border-radius:0 0 22px 22px;
+  background:
+    radial-gradient(ellipse at 0% 50%,transparent 45%,rgba(241,199,58,.20) 46%,transparent 48%),
+    radial-gradient(ellipse at 100% 50%,transparent 45%,rgba(241,199,58,.17) 46%,transparent 48%);
+}
+body.home-header-visible .souqna-header .brand-wrap .tag{color:#fff!important;text-shadow:0 1px 5px #002719!important}
+body.home-header-visible .souqna-header .top-icon{background:#f8e7a2!important;color:#06452f!important;border:2px solid #d8b83e!important}
+body.home-header-visible .souqna-header .location select{
+  border:2px solid #d8b83e!important;border-radius:28px!important;
+  background:linear-gradient(180deg,#fff 0%,#edf0ed 100%)!important;
+  box-shadow:0 3px 10px rgba(0,0,0,.18)!important;
+}
+body.home-header-visible .souqna-header .search{
+  border:3px solid #e0bd43!important;border-radius:24px!important;
+  box-shadow:0 5px 14px rgba(0,0,0,.24)!important;
+}
+body.home-header-visible .souqna-header .search button{
+  background:linear-gradient(135deg,#f4d04e,#dcae22)!important;color:#003d2a!important;
+}
+body:not(.home-header-visible) .souqna-header{position:sticky!important;top:0!important}
+@media(prefers-reduced-motion:reduce){body.home-header-visible .souqna-header{scroll-behavior:auto}}
+</style>
 </head>
 <body class="auth-locked home-header-visible">
 <header class="souqna-header">
