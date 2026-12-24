@@ -894,6 +894,25 @@ body:not(.home-header-visible) .souqna-header{max-height:0;opacity:0;transform:t
 @media(prefers-reduced-motion:reduce){.souqna-header{transition:none!important}}
 </style>
 
+<style id="souqna-unified-home-top-background">
+/* Unified background behind the existing home header and hero only.
+   Keep all controls, hero content, categories and lower sections unchanged. */
+body.home-header-visible{
+  background-color:#f7faf8;
+  background-image:
+    radial-gradient(ellipse at 12% 12%,rgba(18,145,91,.34) 0,transparent 34%),
+    radial-gradient(ellipse at 88% 38%,rgba(224,184,62,.13) 0,transparent 30%),
+    linear-gradient(135deg,#002f22 0%,#00452f 48%,#003323 100%);
+  background-repeat:no-repeat;
+  background-size:100% 760px;
+}
+body.home-header-visible .souqna-header{
+  background:transparent!important;
+  border-bottom-color:transparent!important;
+  box-shadow:none!important;
+}
+body.home-header-visible main{background:transparent!important}
+</style>
 </head>
 <body class="auth-locked home-header-visible">
 <header class="souqna-header">
