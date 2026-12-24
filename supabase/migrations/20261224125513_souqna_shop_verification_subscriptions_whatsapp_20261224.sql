@@ -59,6 +59,10 @@ using (owner_id = (select auth.uid()));
 create or replace function public.souqna_apply_shop_verification_review()
 returns trigger language plpgsql security definer set search_path = ''
 as $$
+declare
+  v_wallet public.souqna_user_wallet_accounts%rowtype;
+  v_ref text;
+  v_amount numeric(12,2);
 begin
   if new.status = 'approved' and old.status is distinct from new.status then
     insert into public.souqna_shop_verification_subscriptions
@@ -72,27 +76,22 @@ begin
     update public.souqna_shop_verification_subscriptions
        set status=case when ends_at>now() then 'active' else 'rejected' end,updated_at=now()
      where shop_id=new.shop_id and last_request_id=new.id;
-    -- Return the original charge once when the administrator rejects the request.
     if new.refunded_at is null and coalesce(new.charged_amount_egp,new.monthly_price_egp,0)>0 then
-      declare
-        v_wallet public.souqna_user_wallet_accounts%rowtype;
-        v_ref text := 'SQV-R-' || upper(substr(replace(new.id::text, '-', ''), 1, 20));
-        v_amount numeric(12,2) := coalesce(new.charged_amount_egp,new.monthly_price_egp);
-      begin
-        if not exists(select 1 from public.souqna_user_wallet_transactions where reference_code=v_ref) then
-          select * into v_wallet from public.souqna_user_wallet_accounts where owner_id=new.owner_id for update;
-          if not found then raise exception 'تعذر رد مبلغ التوثيق: محفظة العميل غير موجودة'; end if;
-          update public.souqna_user_wallet_accounts set balance_egp=balance_egp+v_amount,updated_at=now() where id=v_wallet.id;
-          insert into public.souqna_user_wallet_transactions(wallet_id,owner_id,transaction_type,amount_egp,balance_after_egp,reference_code,note,created_by)
-          values(v_wallet.id,new.owner_id,'refund',v_amount,v_wallet.balance_egp+v_amount,v_ref,'استرداد قيمة طلب توثيق مرفوض #'||new.id,new.reviewed_by);
-        end if;
-        update public.souqna_shop_verification_requests set refunded_at=now() where id=new.id and refunded_at is null;
-      end;
+      v_ref := 'SQV-R-' || upper(substr(replace(new.id::text, '-', ''), 1, 20));
+      v_amount := coalesce(new.charged_amount_egp,new.monthly_price_egp);
+      if not exists(select 1 from public.souqna_user_wallet_transactions where reference_code=v_ref) then
+        select * into v_wallet from public.souqna_user_wallet_accounts where owner_id=new.owner_id for update;
+        if not found then raise exception 'تعذر رد مبلغ التوثيق: محفظة العميل غير موجودة'; end if;
+        update public.souqna_user_wallet_accounts set balance_egp=balance_egp+v_amount,updated_at=now() where id=v_wallet.id;
+        insert into public.souqna_user_wallet_transactions(wallet_id,owner_id,transaction_type,amount_egp,balance_after_egp,reference_code,note,created_by)
+        values(v_wallet.id,new.owner_id,'refund',v_amount,v_wallet.balance_egp+v_amount,v_ref,'استرداد قيمة طلب توثيق مرفوض #'||new.id,new.reviewed_by);
+      end if;
+      update public.souqna_shop_verification_requests set refunded_at=now() where id=new.id and refunded_at is null;
     end if;
   end if;
   return new;
 end;
-$;
+$$;
 
 drop trigger if exists souqna_shop_verification_review_sync
   on public.souqna_shop_verification_requests;
