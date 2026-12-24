@@ -3815,205 +3815,56 @@ renderProducts=function(data,targetId='products'){souqnaRenderProductsBeforeCars
 </script>
 
 <script>
-/* Souqna shop wallet and verification request UI — manual review only; no automatic charging. */
+/* Unified account wallet: verification is charged to the same wallet used by every account. */
 (function(){
-  const table='souqna_shop_wallet_accounts';
-  const topups='souqna_shop_wallet_topup_requests';
-  const verifications='souqna_shop_verification_requests';
-  function activeSession(){
-    try{return typeof souqnaUnifiedSession==='function'?souqnaUnifiedSession():customerSession||sellerSession||null;}catch(_){return customerSession||sellerSession||null;}
-  }
-  function authHeaders(token,prefer){
-    const h={apikey:SUPABASE_KEY,Authorization:'Bearer '+token,'Content-Type':'application/json'};
-    if(prefer)h.Prefer=prefer;return h;
-  }
-  async function api(path,token,options){
-    const r=await fetch(SUPABASE_URL+'/rest/v1/'+path,{cache:'no-store',headers:authHeaders(token,options?.prefer),...options});
-    const raw=await r.text();let data=[];try{data=raw?JSON.parse(raw):[];}catch(_){}
-    if(!r.ok)throw new Error(raw||'تعذر الاتصال بقاعدة البيانات');
-    return data;
-  }
-  function walletMarkup(){
-    return '<section id="souqnaShopWalletCard" class="card" style="margin:12px 0">'
-      +'<h3>💳 محفظة المحل والتوثيق</h3>'
-      +'<div class="notice" id="souqnaWalletBalance">جارٍ تحميل رصيد المحفظة...</div>'
-      +'<h4 style="margin:14px 0 8px">طلب شحن المحفظة</h4>'
-      +'<div class="form"><label>مبلغ الشحن (من 100 إلى 10,000 جنيه)<input id="souqnaTopupAmount" type="number" min="100" max="10000" step="1" value="100"></label>'
-      +'<label>طريقة الدفع<select id="souqnaTopupMethod"><option value="mobile_wallet">محفظة إلكترونية</option><option value="card">بطاقة بنكية</option></select></label>'
-      +'<button class="add" type="button" id="souqnaTopupSubmit">إنشاء طلب شحن</button><div id="souqnaTopupStatus" class="muted" role="status"></div></div>'
-      +'<hr style="border:0;border-top:1px solid #e6eee9;margin:16px 0">'
-      +'<h4>🏅 طلب توثيق المحل</h4><div class="notice">يبدأ الاشتراك من 100 جنيه شهريًا. الطلب للمراجعة فقط، ولن يتم خصم أي مبلغ أو تفعيل الاشتراك تلقائيًا.</div>'
-      +'<div class="form" style="margin-top:10px"><label>الاسم بالكامل<input id="souqnaVerifyName" maxlength="120"></label>'
-      +'<label>رقم الهاتف<input id="souqnaVerifyPhone" type="tel" maxlength="30"></label>'
-      +'<label>البريد الإلكتروني<input id="souqnaVerifyEmail" type="email" maxlength="254"></label>'
-      +'<label>عنوان المحل بالتفصيل<textarea id="souqnaVerifyAddress" rows="2" maxlength="500"></textarea></label>'
-      +'<button class="add" type="button" id="souqnaVerifySubmit">إرسال طلب التوثيق</button><div id="souqnaVerifyStatus" class="muted" role="status"></div></div>'
-      +'<div id="souqnaWalletHistory" class="muted" style="margin-top:12px"></div></section>';
-  }
-  async function loadWallet(){
-    const box=document.getElementById('souqnaShopWalletCard');
-    if(!box)return;
-    const session=activeSession(),shop=window.currentSellerShop;
-    if(!session?.access_token||!shop?.id)return;
-    const token=session.access_token;
-    try{
-      const rows=await api(table+'?select=id,balance_egp&shop_id=eq.'+encodeURIComponent(shop.id)+'&limit=1',token);
-      const balance=document.getElementById('souqnaWalletBalance');
-      if(balance)balance.textContent=rows.length?'رصيد المحفظة: '+Number(rows[0].balance_egp||0).toFixed(2)+' جنيه':'لم تُنشأ محفظة لهذا المحل بعد. تواصل مع الإدارة لإنشائها.';
-      const tx=rows.length?await api('souqna_shop_wallet_transactions?select=transaction_type,amount_egp,created_at&shop_id=eq.'+encodeURIComponent(shop.id)+'&order=created_at.desc&limit=5',token):[];
-      const history=document.getElementById('souqnaWalletHistory');
-      if(history)history.innerHTML=tx.length?'<b>آخر الحركات</b><br>'+tx.map(x=>esc(x.transaction_type)+' — '+Number(x.amount_egp).toFixed(2)+' جنيه').join('<br>'):'لا توجد حركات مسجلة حتى الآن.';
-    }catch(e){const balance=document.getElementById('souqnaWalletBalance');if(balance)balance.textContent='تعذر تحميل المحفظة: '+(e.message||'خطأ غير معروف');}
-  }
-  async function submitTopup(){
-    const status=document.getElementById('souqnaTopupStatus'),session=activeSession(),shop=window.currentSellerShop;
-    const amount=Number(document.getElementById('souqnaTopupAmount')?.value),method=document.getElementById('souqnaTopupMethod')?.value;
-    if(!session?.access_token||!shop?.id){status.textContent='تعذر تحديد جلسة الحساب أو المحل.';return;}
-    if(!Number.isFinite(amount)||amount<100||amount>10000){status.textContent='قيمة الشحن يجب أن تكون بين 100 و10,000 جنيه.';return;}
-    const reference='SQT-'+Date.now().toString(36).toUpperCase()+'-'+Math.random().toString(36).slice(2,7).toUpperCase();
-    try{
-      const data=await api(topups,session.access_token,{method:'POST',prefer:'return=representation',body:JSON.stringify({shop_id:shop.id,owner_id:session.user_id||session.user?.id,amount_egp:amount,payment_method:method,reference_code:reference})});
-      status.textContent='تم إنشاء طلب الشحن للمراجعة. رقم المرجع: '+(data[0]?.reference_code||reference)+'. ستضيف الإدارة الرصيد بعد تأكيد استلام المبلغ.';
-    }catch(e){status.textContent='تعذر إنشاء الطلب: '+(e.message||'خطأ غير معروف');}
-  }
-  async function submitVerification(){
-    const status=document.getElementById('souqnaVerifyStatus'),session=activeSession(),shop=window.currentSellerShop;
-    const value=id=>(document.getElementById(id)?.value||'').trim();
-    const full_name=value('souqnaVerifyName'),phone=value('souqnaVerifyPhone'),email=value('souqnaVerifyEmail'),address=value('souqnaVerifyAddress');
-    if(!session?.access_token||!shop?.id){status.textContent='تعذر تحديد جلسة الحساب أو المحل.';return;}
-    if(full_name.length<2||phone.length<7||!email.includes('@')||address.length<5){status.textContent='أكمل الاسم والهاتف والبريد والعنوان بصورة صحيحة.';return;}
-    try{
-      await api(verifications,session.access_token,{method:'POST',prefer:'return=representation',body:JSON.stringify({shop_id:shop.id,owner_id:session.user_id||session.user?.id,full_name,phone,email,address,monthly_price_egp:100})});
-      status.textContent='تم إرسال طلب التوثيق للمراجعة. لم يتم خصم أي مبلغ أو تفعيل الشارة.';
-    }catch(e){status.textContent='تعذر إرسال الطلب: '+(e.message||'خطأ غير معروف');}
-  }
-  const previousRender=window.renderSeller;
-  window.renderSeller=function(){
-    if(typeof previousRender==='function')previousRender.apply(this,arguments);
-    const panel=document.getElementById('sellerPanel');
-    if(!panel||!window.currentSellerShop)return;
-    if(!document.getElementById('souqnaShopWalletCard'))panel.insertAdjacentHTML('beforeend',walletMarkup());
-    const topup=document.getElementById('souqnaTopupSubmit'),verify=document.getElementById('souqnaVerifySubmit');
-    if(topup&&!topup.dataset.bound){topup.dataset.bound='1';topup.addEventListener('click',submitTopup);}
-    if(verify&&!verify.dataset.bound){verify.dataset.bound='1';verify.addEventListener('click',submitVerification);}
-    loadWallet();
-  };
-  const previousLoad=window.loadSellerShop;
-  if(typeof previousLoad==='function')window.loadSellerShop=async function(){const result=await previousLoad.apply(this,arguments);window.renderSeller?.();return result;};
-})();
-</script>
-
-<script>
-/* Souqna paid verification + WhatsApp subscription UI. Isolated to the shop verification flow. */
-(function(){
- const rpc='souqna_submit_shop_verification';
- const table='souqna_shop_verification_subscriptions';
- const requests='souqna_shop_verification_requests';
- const wallet='souqna_shop_wallet_accounts';
- let requestBusy=false;
- const session=()=>{try{return typeof souqnaUnifiedSession==='function'?souqnaUnifiedSession():customerSession||sellerSession||null;}catch(_){return customerSession||sellerSession||null;}};
- const headers=(token)=>({apikey:SUPABASE_KEY,Authorization:'Bearer '+token,'Content-Type':'application/json'});
- async function api(path,token,options={}){
-  const r=await fetch(SUPABASE_URL+'/rest/v1/'+path,{cache:'no-store',headers:headers(token),...options});
-  const raw=await r.text();let data=[];try{data=raw?JSON.parse(raw):[];}catch(_){}
-  if(!r.ok)throw new Error(raw||'تعذر الاتصال بقاعدة البيانات');return data;
- }
- function markup(){
-  return '<section id="souqnaShopWalletCard" class="card" style="margin:12px 0">'
-   +'<h3>💳 محفظة المحل والتوثيق</h3><div class="notice" id="souqnaWalletBalance">جارٍ تحميل رصيد المحفظة...</div>'
-   +'<div id="souqnaVerificationState" class="notice" style="margin-top:10px">جارٍ التحقق من حالة الاشتراك...</div>'
-   +'<div id="souqnaVerificationChoices" style="margin-top:12px"></div>'
-   +'<div id="souqnaWalletTopup" style="margin-top:14px"><h4>طلب شحن المحفظة</h4>'
-   +'<div class="form"><label>مبلغ الشحن (من 100 إلى 10,000 جنيه)<input id="souqnaTopupAmount" type="number" min="100" max="10000" step="1" value="100"></label>'
-   +'<label>طريقة الدفع<select id="souqnaTopupMethod"><option value="mobile_wallet">محفظة إلكترونية</option><option value="card">بطاقة بنكية</option></select></label>'
-   +'<button class="add" type="button" id="souqnaTopupSubmit">إنشاء طلب شحن</button><div id="souqnaTopupStatus" class="muted" role="status"></div></div></div>'
-   +'<div id="souqnaWalletHistory" class="muted" style="margin-top:12px"></div></section>';
- }
- function requestKey(){return crypto?.randomUUID?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==='x'?r:(r&3|8)).toString(16);});}
+ const rpc='souqna_submit_shop_verification',subs='souqna_shop_verification_subscriptions',reqs='souqna_shop_verification_requests';
+ let busy=false;
+ const session=()=>typeof souqnaUnifiedSession==='function'?souqnaUnifiedSession():(customerSession||sellerSession||null);
+ const headers=t=>({apikey:SUPABASE_KEY,Authorization:'Bearer '+t,'Content-Type':'application/json'});
+ async function get(path,t){const r=await fetch(SUPABASE_URL+'/rest/v1/'+path,{headers:headers(t),cache:'no-store'});const raw=await r.text();if(!r.ok)throw Error(raw);return raw?JSON.parse(raw):[];}
+ function ui(){return '<section id="souqnaShopWalletCard" class="card" style="margin:12px 0"><h3>⭐ توثيق المحل</h3><div id="souqnaUnifiedWalletBalance" class="notice">جارٍ تحميل رصيد محفظتك...</div><div id="souqnaVerifyState" class="notice" style="margin-top:10px">جارٍ تحميل حالة التوثيق...</div><div id="souqnaVerifyChoices" style="margin-top:12px"></div><button type="button" class="add" style="margin-top:10px" onclick="showPage('payments')">اشحن محفظتك</button></section>';}
  async function load(){
-  const box=document.getElementById('souqnaShopWalletCard'),s=session(),shop=window.currentSellerShop;
-  if(!box||!s?.access_token||!shop?.id)return;
-  const token=s.access_token,owner=s.user_id||s.user?.id;
+  const s=session(),shop=window.currentSellerShop,box=document.getElementById('souqnaShopWalletCard');if(!box||!s?.access_token||!shop?.id)return;
   try{
-   const [w,sub,req,tx]=await Promise.all([
-    api(wallet+'?select=id,balance_egp&shop_id=eq.'+encodeURIComponent(shop.id)+'&limit=1',token),
-    api(table+'?select=plan_code,whatsapp_phone,status,starts_at,ends_at&shop_id=eq.'+encodeURIComponent(shop.id)+'&limit=1',token),
-    api(requests+'?select=status,charged_amount_egp,created_at&shop_id=eq.'+encodeURIComponent(shop.id)+'&order=created_at.desc&limit=1',token),
-    api('souqna_shop_wallet_transactions?select=transaction_type,amount_egp,created_at&shop_id=eq.'+encodeURIComponent(shop.id)+'&order=created_at.desc&limit=5',token)
+   const [w,sub,req]=await Promise.all([
+    get('souqna_user_wallet_accounts?select=balance_egp&owner_id=eq.'+encodeURIComponent(s.user_id||s.user?.id)+'&limit=1',s.access_token),
+    get(subs+'?select=plan_code,whatsapp_phone,status,starts_at,ends_at&shop_id=eq.'+encodeURIComponent(shop.id)+'&limit=1',s.access_token),
+    get(reqs+'?select=status,charged_amount_egp,created_at&shop_id=eq.'+encodeURIComponent(shop.id)+'&order=created_at.desc&limit=1',s.access_token)
    ]);
-   const balance=Number(w[0]?.balance_egp||0),b=document.getElementById('souqnaWalletBalance');
-   if(b)b.textContent='رصيد المحفظة: '+balance.toFixed(2)+' جنيه';
-   const h=document.getElementById('souqnaWalletHistory');
-   if(h)h.innerHTML=tx.length?'<b>آخر الحركات</b><br>'+tx.map(x=>esc(x.transaction_type)+' — '+Number(x.amount_egp).toFixed(2)+' جنيه').join('<br>'):'لا توجد حركات مسجلة حتى الآن.';
-   const state=document.getElementById('souqnaVerificationState'),choices=document.getElementById('souqnaVerificationChoices');
-   if(!state||!choices)return;
-   const active=sub[0]&&sub[0].status==='active'&&new Date(sub[0].ends_at)>new Date();
-   const pending=req[0]?.status==='pending';
-   if(pending){state.innerHTML='<b>⏳ طلبك قيد مراجعة الإدارة</b><br>المبلغ المسجل: '+Number(req[0].charged_amount_egp||0).toFixed(2)+' جنيه. لن يظهر التوثيق أو زر واتساب قبل الموافقة.';choices.innerHTML='';return;}
-   if(active){
-    const end=new Date(sub[0].ends_at).toLocaleDateString('ar-EG');
-    state.innerHTML='<b>✅ أنت مشترك في توثيق المحل</b><br>تاريخ الانتهاء: '+end+(sub[0].plan_code==='verified_whatsapp'?'<br>ميزة زر واتساب مفعّلة للرقم: '+esc(sub[0].whatsapp_phone||''):'<br>بدون ميزة واتساب') ;
-    choices.innerHTML='';return;
-   }
-   const expired=!!sub[0];
-   state.textContent=expired?'انتهى اشتراكك. يمكنك تجديده مقابل 150 جنيهًا شهريًا.':'اختر نوع الاشتراك المناسب لمحلّك.';
+   const bal=Number(w[0]?.balance_egp||0);document.getElementById('souqnaUnifiedWalletBalance').textContent='رصيد محفظتك الموحدة: '+bal.toFixed(2)+' جنيه';
+   const state=document.getElementById('souqnaVerifyState'),choices=document.getElementById('souqnaVerifyChoices');
+   const active=sub[0]?.status==='active'&&new Date(sub[0].ends_at)>new Date(),pending=req[0]?.status==='pending';
+   if(pending){state.textContent='طلب التوثيق قيد مراجعة الإدارة. تم تسجيل الخصم من محفظتك، ولن تظهر الشارة قبل الموافقة.';choices.innerHTML='';return;}
+   if(active){state.innerHTML='<b>✓ أنت مشترك في توثيق المحل</b><br>ينتهي الاشتراك: '+new Date(sub[0].ends_at).toLocaleDateString('ar-EG')+(sub[0].plan_code==='verified_whatsapp'?'<br>واتساب: '+esc(sub[0].whatsapp_phone||''):'');choices.innerHTML='';return;}
+   const expired=!!sub[0];state.textContent=expired?'انتهى اشتراك التوثيق. جدد بنفس سعر باقتك السابقة.':'اختر باقة التوثيق المناسبة.';
    if(expired){
-    choices.innerHTML='<button class="checkout" id="souqnaVerifyRenew">🔄 تجديد الاشتراك — 150 جنيه شهريًا</button><div class="muted" id="souqnaVerifyMsg" role="status"></div>';
-    document.getElementById('souqnaVerifyRenew').onclick=()=>submit(sub[0].plan_code,sub[0].whatsapp_phone||'',150);
+    const price=sub[0].plan_code==='verified_whatsapp'?250:100;
+    choices.innerHTML='<button class="checkout" id="souqnaVerifyRenew">تجديد الاشتراك — '+price+' جنيه شهريًا</button><div id="souqnaVerifyMsg" class="muted" role="status"></div>';
+    document.getElementById('souqnaVerifyRenew').onclick=()=>submit(sub[0].plan_code,sub[0].whatsapp_phone||'',price);
    }else{
-    choices.innerHTML='<div class="card"><b>⭐ توثيق المحل — 100 جنيه شهريًا</b><button class="checkout" id="souqnaVerifyBasic">اشتراك توثيق المحل</button></div>'
-     +'<div class="card" style="margin-top:10px"><b>⭐ توثيق + زر واتساب — 250 جنيه شهريًا</b>'
-     +'<input id="souqnaVerifyWhatsapp" type="tel" inputmode="tel" placeholder="رقم واتساب مع مفتاح الدولة" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin:10px 0">'
-     +'<button class="checkout" id="souqnaVerifyWhatsappPlan">اشتراك توثيق وواتساب</button></div><div class="muted" id="souqnaVerifyMsg" role="status"></div>';
+    choices.innerHTML='<div class="card"><b>توثيق المحل — 100 جنيه شهريًا</b><button class="checkout" id="souqnaVerifyBasic">اشتراك</button></div><div class="card" style="margin-top:10px"><b>توثيق + زر واتساب — 250 جنيه شهريًا</b><input id="souqnaVerifyWhatsapp" type="tel" inputmode="tel" placeholder="رقم واتساب بمفتاح الدولة" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin:10px 0"><button class="checkout" id="souqnaVerifyWhats">اشتراك</button></div><div id="souqnaVerifyMsg" class="muted" role="status"></div>';
     document.getElementById('souqnaVerifyBasic').onclick=()=>submit('verified','',100);
-    document.getElementById('souqnaVerifyWhatsappPlan').onclick=()=>submit('verified_whatsapp',document.getElementById('souqnaVerifyWhatsapp')?.value.trim()||'',250);
+    document.getElementById('souqnaVerifyWhats').onclick=()=>submit('verified_whatsapp',document.getElementById('souqnaVerifyWhatsapp').value.trim(),250);
    }
-  }catch(e){const b=document.getElementById('souqnaWalletBalance');if(b)b.textContent='تعذر تحميل بيانات الاشتراك: '+(e.message||'خطأ غير معروف');}
+  }catch(e){document.getElementById('souqnaUnifiedWalletBalance').textContent='تعذر تحميل المحفظة أو حالة التوثيق: '+e.message;}
  }
- async function submit(plan,whatsapp,shownAmount){
-  if(requestBusy)return;requestBusy=true;
-  const msg=document.getElementById('souqnaVerifyMsg'),s=session(),shop=window.currentSellerShop;
-  const set=t=>{if(msg)msg.textContent=t;};
-  if(!s?.access_token||!shop?.id){set('تعذر تحديد جلسة الحساب أو المحل.');requestBusy=false;return;}
-  if(plan==='verified_whatsapp'&&(!whatsapp||whatsapp.replace(/\D/g,'').length<7)){set('أدخل رقم واتساب صحيحًا مع مفتاح الدولة.');requestBusy=false;return;}
-  const buttons=document.querySelectorAll('#souqnaVerificationChoices button');buttons.forEach(b=>b.disabled=true);
+ async function submit(plan,phone,price){
+  if(busy)return;busy=true;const s=session(),shop=window.currentSellerShop,msg=document.getElementById('souqnaVerifyMsg');const set=t=>{if(msg)msg.textContent=t;};
+  if(!s?.access_token||!shop?.id){set('تعذر تحديد الحساب أو المحل.');busy=false;return;}
+  if(plan==='verified_whatsapp'&&phone.replace(/\D/g,'').length<7){set('أدخل رقم واتساب صحيحًا.');busy=false;return;}
+  const buttons=document.querySelectorAll('#souqnaVerifyChoices button');buttons.forEach(x=>x.disabled=true);
   try{
-   const r=await fetch(SUPABASE_URL+'/rest/v1/rpc/'+rpc,{method:'POST',headers:headers(s.access_token),body:JSON.stringify({p_shop_id:shop.id,p_plan_code:plan,p_whatsapp_phone:whatsapp||null,p_request_key:requestKey()})});
+   const r=await fetch(SUPABASE_URL+'/rest/v1/rpc/'+rpc,{method:'POST',headers:headers(s.access_token),body:JSON.stringify({p_shop_id:shop.id,p_plan_code:plan,p_whatsapp_phone:phone||null,p_request_key:crypto.randomUUID()})});
    const raw=await r.text();let data={};try{data=raw?JSON.parse(raw):{};}catch(_){}
-   if(!r.ok)throw new Error(data.message||raw||'تعذر إرسال طلب الاشتراك');
-   set('تم خصم '+Number(data.amount_egp||shownAmount).toFixed(2)+' جنيه من المحفظة. طلبك الآن قيد مراجعة الإدارة، ولن يتم تفعيل التوثيق قبل الموافقة.');
+   if(!r.ok)throw Error(data.message||raw||'تعذر إرسال الطلب');
+   set('تم خصم '+Number(data.amount_egp||price).toFixed(2)+' جنيه من محفظتك الموحدة. طلبك قيد مراجعة الإدارة.');
    await load();
-  }catch(e){
-   const message=e.message||'تعذر تنفيذ الاشتراك';
-   set(message.includes('رصيد المحفظة غير كافٍ')||message.includes('لا توجد محفظة')?message+' ':'تعذر الاشتراك: '+message);
-   if(message.includes('رصيد المحفظة غير كافٍ')||message.includes('لا توجد محفظة')){
-    const top=document.getElementById('souqnaWalletTopup');if(top){top.scrollIntoView({behavior:'smooth',block:'center'});document.getElementById('souqnaTopupAmount')?.focus();}
-    set(message+' استخدم نموذج شحن المحفظة الموجود بالأسفل.');
-   }
-   buttons.forEach(b=>b.disabled=false);
-  }finally{requestBusy=false;}
+  }catch(e){set((e.message||'تعذر الاشتراك')+' — يمكنك شحن المحفظة من زر الشحن.');buttons.forEach(x=>x.disabled=false);}
+  finally{busy=false;}
  }
- async function submitTopup(){
-  const status=document.getElementById('souqnaTopupStatus'),s=session(),shop=window.currentSellerShop;
-  const amount=Number(document.getElementById('souqnaTopupAmount')?.value),method=document.getElementById('souqnaTopupMethod')?.value;
-  if(!s?.access_token||!shop?.id){status.textContent='تعذر تحديد جلسة الحساب أو المحل.';return;}
-  if(!Number.isFinite(amount)||amount<100||amount>10000){status.textContent='قيمة الشحن يجب أن تكون بين 100 و10,000 جنيه.';return;}
-  const reference='SQT-'+Date.now().toString(36).toUpperCase()+'-'+Math.random().toString(36).slice(2,7).toUpperCase();
-  try{const data=await api('souqna_shop_wallet_topup_requests',s.access_token,{method:'POST',headers:{...headers(s.access_token),Prefer:'return=representation'},body:JSON.stringify({shop_id:shop.id,owner_id:s.user_id||s.user?.id,amount_egp:amount,payment_method:method,reference_code:reference})});status.textContent='تم إنشاء طلب الشحن للمراجعة. رقم المرجع: '+(data[0]?.reference_code||reference)+'.';}
-  catch(e){status.textContent='تعذر إنشاء الطلب: '+(e.message||'خطأ غير معروف');}
- }
- const oldRender=window.renderSeller;
- window.renderSeller=function(){
-  if(typeof oldRender==='function')oldRender.apply(this,arguments);
-  const panel=document.getElementById('sellerPanel');if(!panel||!window.currentSellerShop)return;
-  let card=document.getElementById('souqnaShopWalletCard');
-  if(!card){panel.insertAdjacentHTML('beforeend',markup());card=document.getElementById('souqnaShopWalletCard');}
-  else card.outerHTML=markup();
-  const topup=document.getElementById('souqnaTopupSubmit');if(topup)topup.onclick=submitTopup;
-  load();
- };
- const oldLoad=window.loadSellerShop;
- if(typeof oldLoad==='function')window.loadSellerShop=async function(){const result=await oldLoad.apply(this,arguments);window.renderSeller?.();return result;};
+ const old=window.renderSeller;
+ window.renderSeller=function(){if(typeof old==='function')old.apply(this,arguments);const p=document.getElementById('sellerPanel');if(!p||!window.currentSellerShop)return;let c=document.getElementById('souqnaShopWalletCard');if(!c)p.insertAdjacentHTML('beforeend',ui());else c.outerHTML=ui();load();};
+ const prev=window.loadSellerShop;if(typeof prev==='function')window.loadSellerShop=async function(){const r=await prev.apply(this,arguments);window.renderSeller?.();return r;};
 })();
 </script>
 <script>
