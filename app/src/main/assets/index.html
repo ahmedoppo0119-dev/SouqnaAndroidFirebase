@@ -877,7 +877,8 @@ body.auth-locked .souqna-header .brand-wrap .tag{text-align:center!important;wid
 .souqna-header .search{min-height:39px!important;height:39px!important}
 .souqna-header .search input{padding-top:6px!important;padding-bottom:6px!important}
 @media(max-width:430px){.souqna-header{padding-top:max(9px,env(safe-area-inset-top))!important;padding-bottom:5px!important}.souqna-header .topbar{padding-top:4px!important;min-height:48px!important}.souqna-header .brand-wrap{transform:translateY(2px)!important}.souqna-header .location select{height:34px!important;min-height:34px!important}.souqna-header .search{height:38px!important;min-height:38px!important}}
-.shop-card-identity{display:flex;align-items:center;gap:10px;min-width:0}.shop-card-image{width:58px;height:58px;flex:0 0 58px;object-fit:cover;border-radius:13px;background:#f0f5f2}.shop-card-title{min-width:0}.shop-card-title .name{margin:0 0 4px}.product-shop-name{display:flex;align-items:center;gap:6px;min-width:0}.product-shop-image{width:22px;height:22px;flex:0 0 22px;object-fit:cover;border-radius:50%;background:#f0f5f2}.shop-detail-identity{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.shop-detail-image{width:76px;height:76px;object-fit:cover;border-radius:16px;background:#f0f5f2}
+.shop-card-identity{display:flex;align-items:center;gap:10px;min-width:0}.shop-card-image{width:58px;height:58px;flex:0 0 58px;object-fit:cover;border-radius:13px;background:#f0f5f2}.shop-card-title{min-width:0}.shop-card-title .name{margin:0 0 4px}.product-shop-name{display:flex;align-items:center;gap:6px;min-width:0}.product-shop-image{width:22px;height:22px;flex:0 0 22px;object-fit:cover;border-radius:50%;background:#f0f5f2}.shop-detail-identity{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.souqna-verified-badge{display:inline-flex;align-items:center;gap:5px;background:#18a83b;color:#fff;border-radius:6px;padding:4px 9px;font-size:12px;font-weight:800;line-height:1.4;white-space:nowrap;box-shadow:0 1px 3px #0002}.souqna-verified-badge svg{width:14px;height:14px;fill:currentColor}.shop-detail-image{width:76px;height:76px;object-fit:cover;border-radius:16px;background:#f0f5f2}
 .souqna-official-logo{display:block;width:min(190px,52vw);height:56px;object-fit:contain;margin:0 auto 2px}
 .souqna-header .brand-wrap{display:flex;flex-direction:column;align-items:center;justify-content:center}
 @media(max-width:430px){.souqna-official-logo{width:min(164px,48vw);height:48px}}
@@ -1283,6 +1284,9 @@ function nearbyShopsOnly(data){
  if(!selectedGovernorate) return [];
  return sortShopsByLocation(data).filter(s=>nearbyShopScore(s)<2);
 }
+let souqnaVerifiedShopIds=new Set();
+function souqnaVerifiedBadge(shopId){return souqnaVerifiedShopIds.has(String(shopId))?'<span class="souqna-verified-badge">✓ نشاط تجاري موثق</span>':'';}
+async function loadSouqnaVerifiedShops(){try{const url=SUPABASE_URL+'/rest/v1/souqna_shop_verification_subscriptions?select=shop_id,plan_code,ends_at&status=eq.active&ends_at=gt.'+encodeURIComponent(new Date().toISOString());const r=await fetch(url,{headers:{apikey:SUPABASE_KEY,Accept:'application/json'},cache:'no-store'});if(!r.ok)throw new Error(await r.text());const rows=await r.json();souqnaVerifiedShopIds=new Set(rows.filter(x=>new Date(x.ends_at)>new Date()).map(x=>String(x.shop_id)));}catch(e){souqnaVerifiedShopIds=new Set();console.warn('Verified shop badges unavailable',e);}}
 function applyLocationFilter(){
  const ordered=sortShopsByLocation(shops);
  const nearby=nearbyShopsOnly(shops);
@@ -1309,6 +1313,7 @@ async function load(){
   let shopError=null, productError=null;
   try{ shops=await api('shops','?select=*'); }catch(e){ shopError=e; shops=[]; }
   try{ products=await api('products','?select=id,name,price,shop_id,category,description,image_url,image_urls,owner_id,phone,created_at&order=created_at.desc'); products=products.map(p=>({...p,image_urls:Array.isArray(p.image_urls)?p.image_urls.filter(Boolean):[],image_url:(Array.isArray(p.image_urls)&&p.image_urls.find(Boolean))||p.image_url||''})); }catch(e){ productError=e; products=[]; }
+  await loadSouqnaVerifiedShops();
   applyLocationFilter();updateCart();
   if(shopError){
    status.textContent='تعذر تحميل المحلات من قاعدة البيانات. '+shopError.message;
@@ -1331,7 +1336,7 @@ async function load(){
 function renderShops(data,targetId='shops',emptyText='لا توجد محلات مضافة حتى الآن'){
  const el=document.getElementById(targetId); if(!el)return;
  if(!data.length){el.innerHTML=`<div class="empty">${esc(emptyText)}</div>`;return}
- el.innerHTML=data.map(s=>`<div class="card shop" onclick="openShop('${esc(s.id)}')"><div class="shop-card-identity">${s.image_url?`<img class="shop-card-image" src="${esc(s.image_url)}" alt="${esc(s.name)}" loading="lazy" onerror="this.style.display='none'">`:'<div class="icon">🏪</div>'}<div class="shop-card-title"><div class="name">${esc(s.name)}</div><div class="muted">${esc(s.category||'متجر')}</div></div></div><div class="muted">${s.address?esc(s.address):''}</div>${s.phone?`<div class="muted">📞 ${esc(s.phone)}</div>`:''}</div>`).join('');
+ el.innerHTML=data.map(s=>`<div class="card shop" onclick="openShop('${esc(s.id)}')"><div class="shop-card-identity">${s.image_url?`<img class="shop-card-image" src="${esc(s.image_url)}" alt="${esc(s.name)}" loading="lazy" onerror="this.style.display='none'">`:'<div class="icon">🏪</div>'}<div class="shop-card-title"><div class="name">${esc(s.name)} ${souqnaVerifiedBadge(s.id)}</div><div class="muted">${esc(s.category||'متجر')}</div></div></div><div class="muted">${s.address?esc(s.address):''}</div>${s.phone?`<div class="muted">📞 ${esc(s.phone)}</div>`:''}</div>`).join('');
 }
 function renderProducts(data,targetId='products'){
  const el=document.getElementById(targetId); if(!el)return;
@@ -1345,7 +1350,7 @@ function renderProducts(data,targetId='products'){
   </div>
   <div class="product-info">
    <div class="name" title="${esc(p.name)}">${esc(p.name)}</div>
-   <div class="muted product-shop-name">${shops.find(s=>String(s.id)===String(p.shop_id))?.image_url?`<img class="product-shop-image" src="${esc(shops.find(s=>String(s.id)===String(p.shop_id)).image_url)}" alt="" loading="lazy" onerror="this.style.display='none'">`:''}<span>${esc(map[p.shop_id]||'إعلان مباشر')}</span></div>
+   <div class="muted product-shop-name">${shops.find(s=>String(s.id)===String(p.shop_id))?.image_url?`<img class="product-shop-image" src="${esc(shops.find(s=>String(s.id)===String(p.shop_id)).image_url)}" alt="" loading="lazy" onerror="this.style.display='none'">`:''}<span>${esc(map[p.shop_id]||'إعلان مباشر')} ${souqnaVerifiedBadge(p.shop_id)}</span></div>
    <div class="price">${money(p.price)}</div>
   </div>
  </article>`).join('');
@@ -1375,7 +1380,7 @@ function renderShopDetail(){
  const detail=document.getElementById('shopDetail'), list=document.getElementById('shopProducts');
  if(!detail||!list||!selectedShop)return;
  const loc=shopLocationInfo(selectedShop);
- detail.innerHTML=`<div class="shop-detail-identity">${selectedShop.image_url?`<img class="shop-detail-image" src="${esc(selectedShop.image_url)}" alt="${esc(selectedShop.name)}" onerror="this.style.display='none'">`:'<div style="font-size:38px">🏪</div>'}<div class="name" style="font-size:23px">${esc(selectedShop.name)}</div></div><div class="muted">${esc(selectedShop.category||'متجر')}</div>${loc.g||loc.a?`<div class="muted" style="margin-top:8px">📍 ${esc([loc.g,loc.a].filter(Boolean).join(' • '))}</div>`:''}${selectedShop.address?`<div class="muted" style="margin-top:5px">العنوان: ${esc(selectedShop.address)}</div>`:''}${selectedShop.phone?`<div style="margin-top:10px"><a href="tel:${esc(selectedShop.phone)}" class="add" style="display:inline-block;text-decoration:none">📞 اتصال بالمحل</a></div>`:''}`;
+ detail.innerHTML=`<div class="shop-detail-identity">${selectedShop.image_url?`<img class="shop-detail-image" src="${esc(selectedShop.image_url)}" alt="${esc(selectedShop.name)}" onerror="this.style.display='none'">`:'<div style="font-size:38px">🏪</div>'}<div class="name" style="font-size:23px">${esc(selectedShop.name)} ${souqnaVerifiedBadge(selectedShop.id)}</div></div><div class="muted">${esc(selectedShop.category||'متجر')}</div>${loc.g||loc.a?`<div class="muted" style="margin-top:8px">📍 ${esc([loc.g,loc.a].filter(Boolean).join(' • '))}</div>`:''}${selectedShop.address?`<div class="muted" style="margin-top:5px">العنوان: ${esc(selectedShop.address)}</div>`:''}${selectedShop.phone?`<div style="margin-top:10px"><a href="tel:${esc(selectedShop.phone)}" class="add" style="display:inline-block;text-decoration:none">📞 اتصال بالمحل</a></div>`:''}`;
  const shopProducts=products.filter(p=>String(p.shop_id)===String(selectedShop.id));
  renderProducts(shopProducts,'shopProducts');
 }
