@@ -40,6 +40,9 @@ alter table public.souqna_shop_verification_subscriptions enable row level secur
 revoke all on public.souqna_shop_verification_subscriptions from anon, authenticated;
 grant select on public.souqna_shop_verification_subscriptions to anon, authenticated;
 
+-- New requests must go through the atomic wallet-charge RPC, never direct REST inserts.
+revoke insert on public.souqna_shop_verification_requests from authenticated;
+
 create policy "public can view active shop verification badges"
 on public.souqna_shop_verification_subscriptions
 for select to anon, authenticated
