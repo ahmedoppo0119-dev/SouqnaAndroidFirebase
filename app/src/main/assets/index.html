@@ -4053,16 +4053,21 @@ document.addEventListener('DOMContentLoaded',async()=>{await Promise.all([loadSo
 </html>
 
 
-<style id="souqna-home-top-panel-only-v2">
-/* Emerald/gold panel ends after the home section heading; lower content stays light. */
+<style id="souqna-home-top-panel-only-v3">
+/* Premium emerald-and-gold illuminated frame inspired by the supplied SOUQNA BARQ artwork.
+   Scope remains the top panel only: header, live search controls, hero and section heading. */
 body.home-header-visible{
   background-color:#f7faf8!important;
   background-image:
-    radial-gradient(ellipse at 8% 8%,rgba(0,235,118,.25) 0,transparent 34%),
-    radial-gradient(ellipse at 92% 24%,rgba(0,172,104,.20) 0,transparent 38%),
-    radial-gradient(ellipse at 50% 88%,rgba(0,15,10,.42) 0,transparent 52%),
-    repeating-radial-gradient(ellipse at 50% -10%,transparent 0 35px,rgba(225,190,61,.11) 36px 38px,transparent 39px 72px),
-    linear-gradient(135deg,#002b20 0%,#00452f 48%,#002b20 100%)!important;
+    radial-gradient(ellipse at 1% 18%,rgba(0,255,132,.34) 0,rgba(0,255,132,.10) 23%,transparent 43%),
+    radial-gradient(ellipse at 99% 18%,rgba(0,255,132,.30) 0,rgba(0,255,132,.08) 24%,transparent 44%),
+    radial-gradient(ellipse at 50% 55%,rgba(0,93,57,.96) 0,rgba(0,57,37,.98) 52%,rgba(0,24,17,1) 100%),
+    radial-gradient(ellipse at 50% -38%,transparent 0 52%,rgba(17,255,133,.42) 52.4%,rgba(0,255,130,.08) 53.2%,transparent 54.2%),
+    radial-gradient(ellipse at 50% -38%,transparent 0 64%,rgba(234,190,55,.72) 64.3%,rgba(255,214,88,.15) 64.9%,transparent 66%),
+    radial-gradient(ellipse at -12% 54%,transparent 0 70%,rgba(255,210,72,.78) 70.3%,rgba(0,255,136,.30) 71%,transparent 72.4%),
+    radial-gradient(ellipse at 112% 54%,transparent 0 70%,rgba(255,210,72,.72) 70.3%,rgba(0,255,136,.28) 71%,transparent 72.4%),
+    repeating-radial-gradient(ellipse at 50% -28%,transparent 0 38px,rgba(0,255,146,.10) 39px 41px,transparent 42px 70px),
+    linear-gradient(145deg,#00291e 0%,#005638 48%,#00271c 100%)!important;
   background-repeat:no-repeat!important;
   background-size:100% 54vh!important;
   background-position:top center!important;
@@ -4070,36 +4075,13 @@ body.home-header-visible{
 }
 body.home-header-visible .souqna-header,
 body.home-header-visible main,
-body.home-header-visible #homePage{
-  background:transparent!important;
-}
-body.home-header-visible .souqna-header{
-  border-bottom:0!important;
-  box-shadow:none!important;
-}
-body.home-header-visible .souqna-header:before{
-  content:none!important;
-  display:none!important;
-}
-body.home-header-visible #homePage .barq-approved-hero{
-  background:transparent!important;
-  border:0!important;
-  border-radius:0!important;
-  box-shadow:none!important;
-}
+body.home-header-visible #homePage{background:transparent!important}
+body.home-header-visible .souqna-header{border-bottom:0!important;box-shadow:none!important}
+body.home-header-visible .souqna-header:before{content:none!important;display:none!important}
+body.home-header-visible #homePage .barq-approved-hero{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important}
 body.home-header-visible #homePage .barq-approved-hero:before,
-body.home-header-visible #homePage .barq-approved-hero:after{
-  content:none!important;
-  display:none!important;
-}
-body.home-header-visible #homePage .home-section-head h2{
-  color:#fff!important;
-  text-shadow:0 1px 5px rgba(0,20,13,.55)!important;
-}
-body.home-header-visible #homePage .home-section-head .section-hint{
-  color:#d8eadf!important;
-}
-@media(max-width:430px){
-  body.home-header-visible{background-size:100% 54vh!important}
-}
+body.home-header-visible #homePage .barq-approved-hero:after{content:none!important;display:none!important}
+body.home-header-visible #homePage .home-section-head h2{color:#fff!important;text-shadow:0 1px 7px rgba(0,20,13,.75)!important}
+body.home-header-visible #homePage .home-section-head .section-hint{color:#e4f5e9!important;text-shadow:0 1px 5px rgba(0,20,13,.65)!important}
+@media(max-width:430px){body.home-header-visible{background-size:100% 54vh!important}}
 </style>
