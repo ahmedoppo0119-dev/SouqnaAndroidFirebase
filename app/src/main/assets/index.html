@@ -974,26 +974,32 @@ body.home-header-visible .souqna-header .search button{
 body:not(.home-header-visible) .souqna-header{position:relative!important;top:auto!important}
 @media(prefers-reduced-motion:reduce){body.home-header-visible .souqna-header{scroll-behavior:auto}}
 </style>
-<style id="souqna-ornate-hero-frame-final">
-/* One continuous ornate hero backdrop: no lantern decorations; realistic cart is embedded in the frame artwork. */
-body{position:relative!important;background:#f7f8f4!important}
-body:not(.auth-locked)::before{content:"";position:absolute;z-index:0;pointer-events:none;top:0;left:0;width:100%;height:430px;background-image:url("souqna-home-frame.webp");background-position:center top;background-size:100% 100%;background-repeat:no-repeat}
-.souqna-header,header{position:relative!important;z-index:1!important;background:transparent!important;border-bottom:0!important;box-shadow:none!important;color:#fff!important}
-.souqna-header .brand-wrap .logo,.souqna-header .brand-wrap .tag{color:#fff!important}
-main{position:relative!important;z-index:1!important}
+<style id="souqna-exact-ornate-hero">
+body{position:relative!important;background:#f8f8f4!important}
+body::before{content:"";position:absolute;z-index:0;pointer-events:none;top:0;left:0;width:100%;height:112vw;min-height:390px;max-height:450px;background-image:url("souqna-home-frame.webp");background-position:center top;background-size:100% 100%;background-repeat:no-repeat}
+.souqna-header{position:relative!important;z-index:4!important;background:transparent!important;border:0!important;box-shadow:none!important}
+.souqna-header:before,.souqna-header:after{display:none!important;content:none!important}
+main{position:relative!important;z-index:2!important;background:transparent!important}
 #homePage{background:transparent!important}
-#homePage .barq-approved-hero{position:relative!important;display:block!important;min-height:190px!important;height:190px!important;margin:0 0 18px!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;overflow:visible!important}
+#homePage .barq-approved-hero{position:relative!important;display:block!important;height:205px!important;min-height:205px!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;overflow:visible!important}
 #homePage .barq-approved-hero:before,#homePage .barq-approved-hero:after{display:none!important;content:none!important}
 #homePage .barq-hero-art{display:none!important}
-#homePage .barq-hero-copy{position:absolute!important;left:4%!important;right:auto!important;top:34%!important;width:49%!important;max-width:49%!important;grid-column:auto!important;grid-row:auto!important;text-align:center!important;z-index:4!important}
-#homePage .barq-hero-title{font-size:clamp(24px,6.7vw,34px)!important}
-#homePage .barq-hero-en{font-size:clamp(11px,3vw,15px)!important}
-#homePage .barq-hero-copy p{white-space:normal!important;font-size:clamp(11px,3vw,14px)!important}
-#homePage .home-section-head{margin-top:16px!important}
+#homePage .barq-hero-copy{position:absolute!important;left:4%!important;right:auto!important;top:36%!important;width:47%!important;max-width:47%!important;z-index:5!important;text-align:center!important}
+#homePage .barq-hero-title{font-size:clamp(25px,7vw,36px)!important;white-space:nowrap!important}
+#homePage .barq-hero-en{font-size:clamp(12px,3.2vw,16px)!important}
+#homePage .barq-hero-copy p{font-size:clamp(11px,3.1vw,15px)!important;white-space:normal!important;margin:7px 0 10px!important}
+#homePage .barq-hero-cta{font-size:clamp(12px,3.4vw,16px)!important;padding:8px 17px!important}
+#homePage .home-section-head{margin-top:8px!important}
+#homePage .home-section-head h2{color:#06452e!important;text-shadow:none!important}
+#homePage .home-section-head .section-hint{color:#315f49!important;text-shadow:none!important}
 @media(max-width:430px){
- body:not(.auth-locked)::before{height:410px;background-size:100% 100%}
- #homePage .barq-approved-hero{height:180px!important;min-height:180px!important;margin-bottom:14px!important}
- #homePage .barq-hero-copy{top:35%!important;width:48%!important;max-width:48%!important;left:3%!important}
+ body::before{height:112vw;min-height:405px;max-height:440px}
+ #homePage .barq-approved-hero{height:190px!important;min-height:190px!important}
+ #homePage .barq-hero-copy{left:4%!important;top:37%!important;width:46%!important;max-width:46%!important}
+ #homePage .barq-hero-title{font-size:clamp(23px,6.5vw,29px)!important}
+ #homePage .barq-hero-en{font-size:11px!important;letter-spacing:.7px!important}
+ #homePage .barq-hero-copy p{font-size:11px!important}
+ #homePage .barq-hero-cta{padding:7px 12px!important;font-size:12px!important}
 }
 </style>
 </head>
@@ -4082,9 +4088,4 @@ body.home-header-visible #homePage .home-section-head h2{color:#fff!important;te
 body.home-header-visible #homePage .home-section-head .section-hint{color:#e7f8ed!important;text-shadow:0 1px 6px rgba(0,15,10,.8)!important}
 </style>
 
-<style id="souqna-cart-final-refinement-v8">
-body.home-header-visible #homePage .barq-hero-art .barq-real-cart{width:100%!important;height:100%!important;inset:0!important;filter:drop-shadow(0 10px 10px #00150eaa)!important}
-body.home-header-visible #homePage .barq-hero-art .barq-lightning,
-body.home-header-visible #homePage .barq-hero-art .barq-bags{display:none!important}
-</style>
 <style id="souqna-final-real-assets-v2">body.home-header-visible #homePage .barq-hero-art .barq-real-cart{display:block!important;width:100%!important;height:100%!important;object-fit:contain!important;object-position:center!important;filter:drop-shadow(0 8px 9px #00150e99)!important}</style>
