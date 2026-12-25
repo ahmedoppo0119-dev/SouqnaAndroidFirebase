@@ -2355,7 +2355,7 @@ function applyAppPreferences(){let p={language:'ar',theme:'light'};try{p=Object.
 function openSouqnaHelp(){const prior=document.getElementById('souqnaSupportDialog');if(prior)prior.remove();const m=document.createElement('div');m.id='souqnaSupportDialog';m.style.cssText='position:fixed;inset:0;z-index:3200;background:#10251bd9;display:grid;place-items:center;padding:14px';m.innerHTML='<section class="card" style="width:min(520px,100%);max-height:90vh;overflow:auto"><h3>مركز مساعدة سوقنا</h3><p class="muted">اكتب استفسارك وسيصل إلى لوحة إدارة سوقنا.</p><label>موضوع الطلب<input id="supportTopic" maxlength="120" value="استفسار عام"></label><label>رسالتك<textarea id="supportBody" rows="4" maxlength="5000" placeholder="اكتب تفاصيل المشكلة أو الاستفسار"></textarea></label><button class="checkout" onclick="sendSouqnaSupport()">إرسال إلى الإدارة</button><div id="supportMsg" class="muted"></div><div id="supportTicketList"></div><button class="add" style="background:#666" onclick="document.getElementById(&quot;souqnaSupportDialog&quot;).remove()">إغلاق</button></section>';document.body.appendChild(m);loadSouqnaSupportTickets();}
 async function sendSouqnaSupport(){const u=activeUser(),topic=document.getElementById('supportTopic').value.trim(),body=document.getElementById('supportBody').value.trim(),msg=document.getElementById('supportMsg');if(!u){msg.textContent='سجّل الدخول أولًا.';return;}if(!body){msg.textContent='اكتب رسالتك أولًا.';return;}try{const r=await sessionFetch(SUPABASE_URL+'/rest/v1/support_tickets',{method:'POST',headers:{'Content-Type':'application/json',Prefer:'return=representation'},body:JSON.stringify({user_id:u.id,topic:topic||'استفسار عام'})});const raw=await r.text();if(!r.ok)throw Error(raw);const ticket=JSON.parse(raw)[0];const mr=await sessionFetch(SUPABASE_URL+'/rest/v1/support_messages',{method:'POST',headers:{'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({ticket_id:ticket.id,sender_id:u.id,sender_role:'customer',body})});const mt=await mr.text();if(!mr.ok)throw Error(mt);document.getElementById('supportBody').value='';msg.textContent='تم إرسال طلبك إلى إدارة سوقنا ✓';loadSouqnaSupportTickets();}catch(e){msg.textContent='تعذر إرسال الطلب: '+e.message;}}
 async function loadSouqnaSupportTickets(){const box=document.getElementById('supportTicketList'),u=activeUser();if(!box||!u)return;try{const r=await sessionFetch(SUPABASE_URL+'/rest/v1/support_tickets?select=id,topic,status,created_at&user_id=eq.'+encodeURIComponent(u.id)+'&order=created_at.desc&limit=20',{method:'GET',headers:{Accept:'application/json'}});const raw=await r.text();if(!r.ok)throw Error(raw);const rows=raw?JSON.parse(raw):[];box.innerHTML='<h4>طلبات الدعم السابقة</h4>'+(rows.length?rows.map(x=>'<div class="order"><b>#'+x.id+' - '+esc(x.topic)+'</b><div class="muted">'+(x.status==='resolved'?'تم الحل':x.status==='in_progress'?'قيد المتابعة':'مفتوح')+' • '+new Date(x.created_at).toLocaleString('ar-EG')+'</div></div>').join(''):'<div class="muted">لا توجد طلبات سابقة.</div>');}catch(e){box.textContent='تعذر تحميل طلبات الدعم: '+e.message;}}
-function showAuthGate(){document.body.classList.add('auth-locked');document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='accountPage'));renderCustomerAccount();}
+function showAuthGate(){document.body.classList.remove('home-header-visible');document.body.classList.add('auth-locked');document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='accountPage'));renderCustomerAccount();}
 function applyAuthGate(){if(customerSession?.access_token){document.body.classList.remove('auth-locked');return true;}showAuthGate();return false;}
 async function bootCustomerSession(){if(!customerSession?.access_token){applyAuthGate();return;}try{if(jwtNeedsRefresh(customerSession.access_token))await refreshSouqnaSession(customerSession,'souqna_customer_session');const r=await fetch(SUPABASE_URL+'/auth/v1/user',{cache:'no-store',headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+customerSession.access_token}});if(!r.ok)throw new Error('انتهت الجلسة');applyAuthGate();await loadAccount();showPage('home');}catch(e){customerSession=null;localStorage.removeItem('souqna_customer_session');applyAuthGate();}}
 function showPage(page){if(!customerSession?.access_token&&page!=='account'){showAuthGate();return;}document.body.classList.toggle('home-header-visible',page==='home');['home','shop','cart','orders','account','settings','payments','seller','sellerOrders','wallet','used','crafts','couriers','cars','materials','realestate','electronics','pharmacy','searchResults','addAd'].forEach(x=>{const el=document.getElementById(x+'Page');if(el)el.classList.toggle('active',x===page);const n=document.getElementById('nav'+x.charAt(0).toUpperCase()+x.slice(1));if(n)n.classList.toggle('active',x===page)});if(page==='cart')renderCart();if(page==='orders')renderOrders();if(page==='wallet'){const m=document.getElementById('souqnaWalletMount');if(m)m.innerHTML='<div class="notice">جاري تحميل المحفظة...</div>';if(!souqnaUnifiedSession()?.access_token){if(m)m.textContent='سجّل الدخول أولًا.';return;}if(typeof renderSouqnaWalletPage==='function')renderSouqnaWalletPage();}if(page==='sellerOrders'){if(!souqnaUnifiedSession()?.access_token){showAuthGate();return;}loadSellerShop().then(()=>syncOrdersFromDB()).then(()=>renderSellerOrders());}if(page==='account'){renderCustomerAccount();}if(page==='settings'){loadAccount();renderCustomerAccount();applyAppPreferences();loadPromotions();}if(page==='payments'){souqnaOpenPaymentsCenter();}if(page==='addAd'){loadMyAds();}if(page==='home')applyLocationFilter();if(page==='shop')renderShopDetail();if(page==='seller'){renderSellerAccount();if(sellerUnlocked)loadSellerShop().then(()=>syncOrdersFromDB());else renderSeller();}if(page==='used')loadFeature('used');if(page==='crafts')loadFeature('crafts');if(page==='couriers')loadFeature('couriers');if(page==='cars')loadFeature('cars');if(page==='materials')loadFeature('materials');if(page==='realestate')loadFeature('realestate');}
@@ -4093,33 +4093,49 @@ body.home-header-visible #homePage .home-section-head .section-hint{color:#e7f8e
 
 
 
-<style id="souqna-integrated-shield-bottom-v5">
-/* Use the original combined ornate artwork so the real cart stays visible. */
+<style id="souqna-integrated-shield-bottom-v6">
+/* Home only: use the original combined emerald-and-gold frame artwork. */
+body::before{display:none!important;content:none!important}
 body.home-header-visible{
+ background:#f8f8f4!important;
  background-image:none!important;
- background-color:#f8f8f4!important;
 }
 body.home-header-visible::before{
  content:""!important;display:block!important;position:absolute!important;
  z-index:0!important;pointer-events:none!important;top:0!important;left:0!important;
- width:100%!important;height:100vw!important;min-height:370px!important;max-height:410px!important;
+ width:100%!important;height:92vw!important;min-height:340px!important;max-height:390px!important;
  background-image:url("souqna-home-frame.webp")!important;
  background-position:center top!important;background-size:100% 100%!important;
  background-repeat:no-repeat!important;clip-path:none!important;
 }
 body.home-header-visible::after{display:none!important;content:none!important}
 body.auth-locked::before,body.auth-locked::after{display:none!important;content:none!important}
-body.auth-locked{background-image:none!important;background-color:#f8f8f4!important}
+body.auth-locked{background:#f8f8f4!important;background-image:none!important}
 body.home-header-visible .souqna-header,
 body.home-header-visible main,
 body.home-header-visible #homePage{background:transparent!important}
 body.home-header-visible #homePage .barq-approved-hero{
- background:transparent!important;border:0!important;border-radius:0!important;
- box-shadow:none!important;overflow:visible!important;
+ position:relative!important;display:block!important;
+ height:180px!important;min-height:180px!important;
+ margin:0!important;padding:0!important;border:0!important;border-radius:0!important;
+ background:transparent!important;box-shadow:none!important;overflow:visible!important;
 }
 body.home-header-visible #homePage .barq-approved-hero:before,
 body.home-header-visible #homePage .barq-approved-hero:after{display:none!important;content:none!important}
+body.home-header-visible #homePage .barq-hero-art{display:none!important}
 body.home-header-visible #homePage .barq-hero-copy{
- position:relative!important;z-index:4!important;top:0!important;
+ position:absolute!important;left:5%!important;right:auto!important;
+ top:34%!important;width:43%!important;max-width:43%!important;
+ z-index:5!important;text-align:center!important;transform:none!important;
 }
+body.home-header-visible #homePage .barq-hero-title{white-space:nowrap!important;font-size:clamp(23px,6.5vw,31px)!important}
+body.home-header-visible #homePage .barq-hero-en{font-size:clamp(11px,3vw,15px)!important}
+body.home-header-visible #homePage .barq-hero-copy p{
+ white-space:normal!important;font-size:clamp(11px,3vw,14px)!important;
+ margin:6px 0 9px!important;
+}
+body.home-header-visible #homePage .barq-hero-cta{padding:7px 13px!important;font-size:12px!important}
+body.home-header-visible #homePage .home-section-head{margin-top:8px!important}
+body.home-header-visible #homePage .home-section-head h2{color:#06452e!important;text-shadow:none!important}
+body.home-header-visible #homePage .home-section-head .section-hint{color:#315f49!important;text-shadow:none!important}
 </style>
