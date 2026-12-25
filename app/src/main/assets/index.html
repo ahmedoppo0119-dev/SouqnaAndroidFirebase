@@ -974,6 +974,28 @@ body.home-header-visible .souqna-header .search button{
 body:not(.home-header-visible) .souqna-header{position:relative!important;top:auto!important}
 @media(prefers-reduced-motion:reduce){body.home-header-visible .souqna-header{scroll-behavior:auto}}
 </style>
+<style id="souqna-ornate-hero-frame-final">
+/* One continuous ornate hero backdrop: no lantern decorations; realistic cart is embedded in the frame artwork. */
+body{position:relative!important;background:#f7f8f4!important}
+body:not(.auth-locked)::before{content:"";position:absolute;z-index:0;pointer-events:none;top:0;left:0;width:100%;height:430px;background-image:url("souqna-home-frame.webp");background-position:center top;background-size:100% 100%;background-repeat:no-repeat}
+.souqna-header,header{position:relative!important;z-index:1!important;background:transparent!important;border-bottom:0!important;box-shadow:none!important;color:#fff!important}
+.souqna-header .brand-wrap .logo,.souqna-header .brand-wrap .tag{color:#fff!important}
+main{position:relative!important;z-index:1!important}
+#homePage{background:transparent!important}
+#homePage .barq-approved-hero{position:relative!important;display:block!important;min-height:190px!important;height:190px!important;margin:0 0 18px!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;overflow:visible!important}
+#homePage .barq-approved-hero:before,#homePage .barq-approved-hero:after{display:none!important;content:none!important}
+#homePage .barq-hero-art{display:none!important}
+#homePage .barq-hero-copy{position:absolute!important;left:4%!important;right:auto!important;top:34%!important;width:49%!important;max-width:49%!important;grid-column:auto!important;grid-row:auto!important;text-align:center!important;z-index:4!important}
+#homePage .barq-hero-title{font-size:clamp(24px,6.7vw,34px)!important}
+#homePage .barq-hero-en{font-size:clamp(11px,3vw,15px)!important}
+#homePage .barq-hero-copy p{white-space:normal!important;font-size:clamp(11px,3vw,14px)!important}
+#homePage .home-section-head{margin-top:16px!important}
+@media(max-width:430px){
+ body:not(.auth-locked)::before{height:410px;background-size:100% 100%}
+ #homePage .barq-approved-hero{height:180px!important;min-height:180px!important;margin-bottom:14px!important}
+ #homePage .barq-hero-copy{top:35%!important;width:48%!important;max-width:48%!important;left:3%!important}
+}
+</style>
 </head>
 <body class="auth-locked home-header-visible">
 <header class="souqna-header">
@@ -996,8 +1018,7 @@ body:not(.home-header-visible) .souqna-header{position:relative!important;top:au
 
   <section id="homePage" class="page active">
     <div class="welcome-hero barq-approved-hero">
-  <div class="barq-hero-art" aria-hidden="true">
-    <img class="barq-cart barq-real-cart" src="souqna-real-cart.webp" alt="" loading="eager" decoding="async">  </div>
+
   <div class="barq-hero-copy">
     <div class="barq-hero-title">سوقنا <strong>برق</strong></div>
     <div class="barq-hero-en">SOUQNA BARQ</div>
