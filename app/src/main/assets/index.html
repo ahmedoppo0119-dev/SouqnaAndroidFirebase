@@ -4078,10 +4078,22 @@ body.home-header-visible #homePage .barq-approved-hero{
 }
 body.home-header-visible #homePage .barq-approved-hero:before,
 body.home-header-visible #homePage .barq-approved-hero:after{content:none!important;display:none!important}
-body.home-header-visible #homePage .barq-hero-art{display:none!important}
+/* Add only the existing cart artwork on the right; keep the approved frame untouched. */
+body.home-header-visible #homePage .barq-hero-art{
+ display:flex!important;position:absolute!important;
+ left:auto!important;right:3%!important;top:5%!important;
+ width:49%!important;height:160px!important;
+ z-index:3!important;align-items:center!important;justify-content:center!important;
+}
+body.home-header-visible #homePage .barq-hero-art .barq-cart{
+ display:block!important;position:relative!important;
+ width:100%!important;height:100%!important;inset:auto!important;
+}
+body.home-header-visible #homePage .barq-hero-art .barq-lightning,
+body.home-header-visible #homePage .barq-hero-art .barq-bags{display:none!important}
 body.home-header-visible #homePage .barq-hero-copy{
  position:absolute!important;left:5%!important;right:auto!important;
- top:34%!important;width:43%!important;max-width:43%!important;
+ top:18%!important;width:43%!important;max-width:43%!important;
  z-index:5!important;text-align:center!important;transform:none!important;
 }
 body.home-header-visible #homePage .barq-hero-title{
