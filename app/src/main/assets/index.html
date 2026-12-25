@@ -974,6 +974,35 @@ body.home-header-visible .souqna-header .search button{
 body:not(.home-header-visible) .souqna-header{position:relative!important;top:auto!important}
 @media(prefers-reduced-motion:reduce){body.home-header-visible .souqna-header{scroll-behavior:auto}}
 </style>
+<style id="souqna-exact-ornate-hero">
+body{position:relative!important;background:#f8f8f4!important;overflow-x:hidden!important}
+body::before{content:"";position:absolute;z-index:0;pointer-events:none;top:0;left:0;width:100%;height:100vw;min-height:370px;max-height:410px;background-image:url("souqna-home-frame.webp");background-position:center top;background-size:100% 100%;background-repeat:no-repeat}
+.souqna-header{position:relative!important;z-index:4!important;background:transparent!important;border:0!important;box-shadow:none!important}
+.souqna-header:before,.souqna-header:after{display:none!important;content:none!important}
+main{position:relative!important;z-index:2!important;background:transparent!important}
+#homePage{background:transparent!important}
+#homePage .barq-approved-hero{position:relative!important;display:block!important;height:205px!important;min-height:205px!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;overflow:visible!important}
+#homePage .barq-approved-hero:before,#homePage .barq-approved-hero:after{display:none!important;content:none!important}
+#homePage .barq-hero-art{display:none!important}
+#homePage .barq-hero-copy{position:absolute!important;left:4%!important;right:auto!important;top:36%!important;width:47%!important;max-width:47%!important;z-index:5!important;text-align:center!important}
+#homePage .barq-hero-title{font-size:clamp(25px,7vw,36px)!important;white-space:nowrap!important}
+#homePage .barq-hero-en{font-size:clamp(12px,3.2vw,16px)!important}
+#homePage .barq-hero-copy p{font-size:clamp(11px,3.1vw,15px)!important;white-space:normal!important;margin:7px 0 10px!important}
+#homePage .barq-hero-cta{font-size:clamp(12px,3.4vw,16px)!important;padding:8px 17px!important}
+#homePage .home-section-head{margin-top:8px!important}
+#homePage .home-section-head h2{color:#06452e!important;text-shadow:none!important}
+#homePage .home-section-head .section-hint{color:#315f49!important;text-shadow:none!important}
+@media(max-width:430px){
+ body::before{height:100vw;min-height:370px;max-height:400px}
+ #homePage .barq-approved-hero{height:180px!important;min-height:180px!important}
+ body::after{top:calc(100vw - 22px)!important;height:24px!important}
+ #homePage .barq-hero-copy{left:4%!important;top:37%!important;width:46%!important;max-width:46%!important}
+ #homePage .barq-hero-title{font-size:clamp(23px,6.5vw,29px)!important}
+ #homePage .barq-hero-en{font-size:11px!important;letter-spacing:.7px!important}
+ #homePage .barq-hero-copy p{font-size:11px!important}
+ #homePage .barq-hero-cta{padding:7px 12px!important;font-size:12px!important}
+}
+</style>
 </head>
 <body class="auth-locked home-header-visible">
 <header class="souqna-header">
@@ -996,22 +1025,7 @@ body:not(.home-header-visible) .souqna-header{position:relative!important;top:au
 
   <section id="homePage" class="page active">
     <div class="welcome-hero barq-approved-hero">
-  <div class="barq-hero-art" aria-hidden="true">
-    <div class="barq-lightning">⚡</div>
-    <div class="barq-bags"><span class="bag bag-gold"></span><span class="bag bag-green"></span></div>
-    <svg class="barq-cart" viewBox="0 0 360 250" role="img" aria-label="">
-      <defs>
-        <linearGradient id="barqGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0a1"/><stop offset=".45" stop-color="#f6c33d"/><stop offset="1" stop-color="#b87908"/></linearGradient>
-        <linearGradient id="barqGreen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#08794b"/><stop offset="1" stop-color="#003b2a"/></linearGradient>
-      </defs>
-      <path d="M28 35h35l28 137q5 20 27 20h164" fill="none" stroke="url(#barqGold)" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
-      <path d="M80 75h252l-31 99H103z" fill="url(#barqGreen)" stroke="url(#barqGold)" stroke-width="10" stroke-linejoin="round"/>
-      <path d="M105 92h205M112 118h184M120 145h168" stroke="#e9bd43" stroke-width="5" opacity=".85"/>
-      <circle cx="133" cy="211" r="20" fill="#f3c43e" stroke="#fff0a1" stroke-width="7"/><circle cx="274" cy="211" r="20" fill="#f3c43e" stroke="#fff0a1" stroke-width="7"/>
-      <path d="M165 91l18 0 12 36-18 0zM221 91h18l-8 36h-18z" fill="#f5ca4b"/>
-      <path d="M186 135l-14 28h18l-7 24 34-39h-20l9-13z" fill="#ffd84d" stroke="#fff0a1" stroke-width="2"/>
-    </svg>
-  </div>
+
   <div class="barq-hero-copy">
     <div class="barq-hero-title">سوقنا <strong>برق</strong></div>
     <div class="barq-hero-en">SOUQNA BARQ</div>
@@ -4057,7 +4071,7 @@ document.addEventListener('DOMContentLoaded',async()=>{await Promise.all([loadSo
 /* Reference-matched ornate panel image. Keep live app controls layered above it. */
 body.home-header-visible{
  background-color:#f7faf8!important;
- background-image:url("souqna-home-frame.webp")!important;
+ background-image:url("data:image/webp;base64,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")!important;
  background-repeat:no-repeat!important;
  background-size:100% 46vh!important;
  background-position:top center!important;
@@ -4073,4 +4087,39 @@ body.home-header-visible #homePage .barq-approved-hero:before,
 body.home-header-visible #homePage .barq-approved-hero:after{content:none!important;display:none!important}
 body.home-header-visible #homePage .home-section-head h2{color:#fff!important;text-shadow:0 1px 8px rgba(0,15,10,.85)!important}
 body.home-header-visible #homePage .home-section-head .section-hint{color:#e7f8ed!important;text-shadow:0 1px 6px rgba(0,15,10,.8)!important}
+</style>
+
+<style id="souqna-final-real-assets-v2">body.home-header-visible #homePage .barq-hero-art .barq-real-cart{display:block!important;width:100%!important;height:100%!important;object-fit:contain!important;object-position:center!important;filter:drop-shadow(0 8px 9px #00150e99)!important}</style>
+
+
+
+<style id="souqna-integrated-shield-bottom-v5">
+/* Use the original combined ornate artwork so the real cart stays visible. */
+body.home-header-visible{
+ background-image:none!important;
+ background-color:#f8f8f4!important;
+}
+body.home-header-visible::before{
+ content:""!important;display:block!important;position:absolute!important;
+ z-index:0!important;pointer-events:none!important;top:0!important;left:0!important;
+ width:100%!important;height:100vw!important;min-height:370px!important;max-height:410px!important;
+ background-image:url("souqna-home-frame.webp")!important;
+ background-position:center top!important;background-size:100% 100%!important;
+ background-repeat:no-repeat!important;clip-path:none!important;
+}
+body.home-header-visible::after{display:none!important;content:none!important}
+body.auth-locked::before,body.auth-locked::after{display:none!important;content:none!important}
+body.auth-locked{background-image:none!important;background-color:#f8f8f4!important}
+body.home-header-visible .souqna-header,
+body.home-header-visible main,
+body.home-header-visible #homePage{background:transparent!important}
+body.home-header-visible #homePage .barq-approved-hero{
+ background:transparent!important;border:0!important;border-radius:0!important;
+ box-shadow:none!important;overflow:visible!important;
+}
+body.home-header-visible #homePage .barq-approved-hero:before,
+body.home-header-visible #homePage .barq-approved-hero:after{display:none!important;content:none!important}
+body.home-header-visible #homePage .barq-hero-copy{
+ position:relative!important;z-index:4!important;top:0!important;
+}
 </style>
