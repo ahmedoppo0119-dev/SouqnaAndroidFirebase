@@ -1054,7 +1054,7 @@ body:not(.home-header-visible) .souqna-header{position:relative!important;top:au
   </section>
 
   <section id="cartPage" class="page">
-    <h2>🛒 السلة</h2><div id="cart"></div>
+    <h2>🛒 العربة</h2><div id="cart"></div>
   </section>
 
   <section id="ordersPage" class="page">
@@ -1275,7 +1275,7 @@ body:not(.home-header-visible) .souqna-header{position:relative!important;top:au
 
 <footer>
  <button id="navHome" class="active" onclick="showPage('home')"><span class="ico">🏠</span>الرئيسية</button>
- <button id="navCart" onclick="showPage('cart')"><span class="ico">🛒<span id="cartBadge" class="badge hidden">0</span></span>السلة</button>
+ <button id="navCart" onclick="showPage('cart')"><span class="ico">🛒<span id="cartBadge" class="badge hidden">0</span></span>العربة</button>
  <button id="navOrders" onclick="showPage('orders')"><span class="ico">📦</span>طلباتي</button>
  <button id="navSeller" onclick="showPage('seller')"><span class="ico">🏪</span>إدارة المحل</button>
  <button id="navSellerOrders" onclick="showPage('sellerOrders')"><span class="ico">📥<span id="sellerOrdersBadge" class="badge hidden">0</span></span>أوردرات</button>
@@ -1493,12 +1493,12 @@ async function souqnaSubmitShopReview(){const shop=selectedShop,btn=document.get
 function souqnaShopTab(tab,button){document.querySelectorAll('.sq-shop-tabs button').forEach(x=>x.classList.toggle('active',x===button));['ads','info','reviews'].forEach(x=>{const el=document.getElementById('sqShop'+x.charAt(0).toUpperCase()+x.slice(1));if(el)el.hidden=x!==tab;});}
 function souqnaShareShop(){if(!selectedShop)return;const url=location.href.split('#')[0]+'#shop-'+encodeURIComponent(selectedShop.id);if(navigator.share)navigator.share({title:selectedShop.name,text:'شاهد المحل على سوقنا برق',url}).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(url).then(()=>showToast('تم نسخ الرابط','شارك رابط المحل مع الآخرين.')).catch(()=>showToast('رابط المحل',url));else showToast('رابط المحل',url)}
 function clearShop(){selectedShop=null;applyLocationFilter()}
-async function addToCart(id){const p=products.find(x=>String(x.id)===String(id));if(!p)return;const sellerKey=p.shop_id?'shop:'+p.shop_id:'owner:'+(p.owner_id||'');if(!p.shop_id&&!p.owner_id){alert('هذا الإعلان لا يحتوي على بيانات صاحب الإعلان اللازمة لاستقبال الطلب.');return;}const differentSeller=cart.length&&cart.some(x=>(x.shop_id?'shop:'+x.shop_id:'owner:'+(x.owner_id||''))!==sellerKey);if(differentSeller){if(!confirm('السلة تحتوي منتجات من بائع آخر. هل تريد تفريغها وإضافة هذا المنتج؟'))return;cart=[];}const old=cart.find(x=>String(x.id)===String(id));if(old){old.qty++;if(!old.image_url&&p.image_url)old.image_url=p.image_url;}else cart.push({id:p.id,name:p.name,price:Number(p.price)||0,image_url:p.image_url||'',shop_id:p.shop_id||null,owner_id:p.owner_id||null,phone:p.phone||'',qty:1});saveCart();showPage('cart');}
+async function addToCart(id){const p=products.find(x=>String(x.id)===String(id));if(!p)return;const sellerKey=p.shop_id?'shop:'+p.shop_id:'owner:'+(p.owner_id||'');if(!p.shop_id&&!p.owner_id){alert('هذا الإعلان لا يحتوي على بيانات صاحب الإعلان اللازمة لاستقبال الطلب.');return;}const differentSeller=cart.length&&cart.some(x=>(x.shop_id?'shop:'+x.shop_id:'owner:'+(x.owner_id||''))!==sellerKey);if(differentSeller){if(!confirm('العربة تحتوي منتجات من بائع آخر. هل تريد تفريغها وإضافة هذا المنتج؟'))return;cart=[];}const old=cart.find(x=>String(x.id)===String(id));if(old){old.qty++;if(!old.image_url&&p.image_url)old.image_url=p.image_url;}else cart.push({id:p.id,name:p.name,price:Number(p.price)||0,image_url:p.image_url||'',shop_id:p.shop_id||null,owner_id:p.owner_id||null,phone:p.phone||'',qty:1});saveCart();showPage('cart');}
 function saveCart(){localStorage.setItem('souqna_cart',JSON.stringify(cart));updateCart();}
 function updateCart(){const n=cart.reduce((a,x)=>a+x.qty,0);const b=document.getElementById('cartBadge');b.textContent=n;b.classList.toggle('hidden',n===0);renderCart();}
 function renderCart(){
  const el=document.getElementById('cart');if(!el)return;
- if(!cart.length){el.innerHTML='<div class="empty" style="margin-top:12px">السلة فارغة 🛒<br><button class="add" onclick="showPage(\'home\')">ابدأ التسوق</button></div>';return;}
+ if(!cart.length){el.innerHTML='<div class="empty" style="margin-top:12px">العربة فارغة 🛒<br><button class="add" onclick="showPage(\'home\')">ابدأ التسوق</button></div>';return;}
  const total=cart.reduce((a,x)=>a+x.price*x.qty,0);
  el.innerHTML=cart.map((x,i)=>`<div class="cart-row"><div style="display:flex;align-items:center;gap:10px;min-width:0">${x.image_url?`<img src="${esc(x.image_url)}" alt="${esc(x.name)}" loading="lazy" style="width:64px;height:64px;object-fit:cover;border-radius:10px;background:#f2f2f2" onerror="this.style.display='none'">`:'<div style="width:64px;height:64px;display:grid;place-items:center;border-radius:10px;background:#f2f2f2">📦</div>'}<div><b>${esc(x.name)}</b><div class="muted">${money(x.price)}</div></div></div><div class="qty"><button onclick="changeQty(${i},-1)">−</button>${x.qty}<button onclick="changeQty(${i},1)">+</button></div></div>`).join('')+
  `<div class="total">الإجمالي: ${money(total)}</div>
@@ -1508,7 +1508,7 @@ function renderCart(){
  <input id="checkoutAddress" autocomplete="street-address" placeholder="العنوان بالتفصيل" value="${esc(account.address||'')}">
  </div></div>
  <div class="card" style="margin-top:12px;border:1px solid #b9e3ca;background:#f4fbf6"><b>💳 وسيلة الدفع</b><label style="display:flex;gap:8px;align-items:center;margin-top:12px"><input type="radio" name="paymentMethod" value="cash_on_delivery" checked onchange="updatePaymentHelp()"> 💵 الدفع عند الاستلام</label><label style="display:flex;gap:8px;align-items:center;margin-top:12px"><input type="radio" name="paymentMethod" value="wallet" onchange="updatePaymentHelp()"> 📱 الدفع بالمحفظة الإلكترونية</label><label style="display:flex;gap:8px;align-items:center;margin-top:12px"><input type="radio" name="paymentMethod" value="bank_card" onchange="updatePaymentHelp()"> 💳 الدفع بالبطاقة البنكية</label><div id="paymentHelp" class="muted" style="margin-top:10px;line-height:1.8">هتدفع للتاجر عند استلام الطلب. حالة الدفع تفضل «غير مدفوع» لحد تحصيل المبلغ.</div></div>
- <button class="checkout" onclick="placeOrder()">تأكيد الطلب</button><button class="add" style="background:#777;width:100%;margin-top:8px" onclick="cart=[];saveCart()">تفريغ السلة</button>`;
+ <button class="checkout" onclick="placeOrder()">تأكيد الطلب</button><button class="add" style="background:#777;width:100%;margin-top:8px" onclick="cart=[];saveCart()">تفريغ العربة</button>`;
 }
 function updatePaymentHelp(){
  const method=document.querySelector('input[name="paymentMethod"]:checked')?.value;
@@ -1659,7 +1659,7 @@ function installKashierMessageListener(){
 installKashierMessageListener();
 
 async function placeOrder(){
- if(!cart.length)return alert('السلة فارغة');
+ if(!cart.length)return alert('العربة فارغة');
  const selectedPayment=document.querySelector('input[name="paymentMethod"]:checked')?.value||'cash_on_delivery';
  account={
   name:(document.getElementById('checkoutName')?.value||'').trim(),
@@ -1717,7 +1717,7 @@ async function placeOrder(){
   }
  }catch(e){
   console.error('Souqna payment start failed',e);
-  alert('لم يتم إتمام الطلب.\n\n'+(e.message||'حدث خطأ غير معروف')+'\n\nالسلة ما زالت محفوظة إذا لم يتم إنشاء الطلب.');
+  alert('لم يتم إتمام الطلب.\n\n'+(e.message||'حدث خطأ غير معروف')+'\n\nالعربة ما زالت محفوظة إذا لم يتم إنشاء الطلب.');
  }finally{
   if(button){button.disabled=false;button.textContent='تأكيد الطلب';}
  }
@@ -2384,7 +2384,7 @@ const SOUQNA_EN={
 '👨‍💼 حساب التاجر':'👨‍💼 Merchant account','أنشئ حساب تاجر بالبريد الإلكتروني وكلمة المرور، ثم استخدم إدارة المحل لإدارة الطلبات.':'Create a merchant account with your email and password, then manage your shop and orders.',
 'البريد الإلكتروني للتاجر':'Merchant email','كلمة المرور (6 أحرف على الأقل)':'Password (at least 6 characters)','إنشاء حساب تاجر':'Create merchant account','حساب التاجر':'Merchant account',
 '🏪 إدارة المحل':'🏪 Shop management','دخول لوحة المحل':'Open shop dashboard','➕ إضافة منتج':'➕ Add product','اسم المنتج':'Product name','السعر بالجنيه':'Price in EGP','اختر قسم المنتج':'Choose product category','إضافة المنتج':'Add product',
-'🛍️ منتجات المحل':'🛍️ Shop products','تحديث المنتجات':'Refresh products','📦 طلبات المحل':'📦 Shop orders','الرئيسية':'Home','السلة':'Cart','طلباتي':'My orders','إدارة المحل':'Manage shop',
+'🛍️ منتجات المحل':'🛍️ Shop products','تحديث المنتجات':'Refresh products','📦 طلبات المحل':'📦 Shop orders','الرئيسية':'Home','العربة':'Cart','طلباتي':'My orders','إدارة المحل':'Manage shop',
 'طريقة النشر':'Publishing account','اختار الحساب اللي هتنشر الإعلان باسمه.':'Choose which account will publish this listing.',
 'النشر بحساب العميل':'Publish as customer','إعلان شخصي أو بيع مستعمل':'Personal listing or used-item sale','النشر بحساب التاجر':'Publish as merchant','منتجات ونشاط المحل':'Shop products and business',
 'هتنشر باسم حساب العميل. اختار القسم المناسب من القائمة.':'You will publish using your customer account. Choose a category below.',
@@ -3734,7 +3734,7 @@ renderProducts=function(data,targetId='products'){souqnaRenderProductsBeforeCars
 
   const previousPlaceOrder=window.placeOrder;
   window.placeOrder=async function(){
-    if(!Array.isArray(cart)||!cart.length)return alert('السلة فارغة');
+    if(!Array.isArray(cart)||!cart.length)return alert('العربة فارغة');
     const groupsMap=new Map();
     for(const item of cart){
       const key=sellerKey(item);
@@ -3747,7 +3747,7 @@ renderProducts=function(data,targetId='products'){souqnaRenderProductsBeforeCars
 
     const method=document.querySelector('input[name="paymentMethod"]:checked')?.value||'cash_on_delivery';
     if(method!=='cash_on_delivery'){
-      alert('للدفع الإلكتروني، اختار منتجات بائع واحد فقط في كل عملية دفع. يمكنك الاحتفاظ بمنتجات البائعين المختلفين في السلة، ثم إتمام طلب كل بائع بالدفع عند الاستلام.');
+      alert('للدفع الإلكتروني، اختار منتجات بائع واحد فقط في كل عملية دفع. يمكنك الاحتفاظ بمنتجات البائعين المختلفين في العربة، ثم إتمام طلب كل بائع بالدفع عند الاستلام.');
       return;
     }
 
@@ -3817,8 +3817,8 @@ renderProducts=function(data,targetId='products'){souqnaRenderProductsBeforeCars
       saveCart();
       if(created.length)showPage('orders');
       alert(created.length
-        ? 'تم إنشاء '+created.length+' طلب/طلبات بنجاح، لكن تعذر إرسال بقية طلبات البائعين. احتفظنا بالمنتجات التي لم تُرسل في السلة.\nسبب التوقف: '+(failure?.message||'خطأ غير معروف')
-        : 'لم يتم إنشاء أي طلب. السلة ما زالت محفوظة.\n'+(failure?.message||'خطأ غير معروف'));
+        ? 'تم إنشاء '+created.length+' طلب/طلبات بنجاح، لكن تعذر إرسال بقية طلبات البائعين. احتفظنا بالمنتجات التي لم تُرسل في العربة.\nسبب التوقف: '+(failure?.message||'خطأ غير معروف')
+        : 'لم يتم إنشاء أي طلب. العربة ما زالت محفوظة.\n'+(failure?.message||'خطأ غير معروف'));
       return;
     }
     cart=[];
