@@ -1463,13 +1463,25 @@ function openProductDetails(id){
  const imageUrls=[...new Set([...(Array.isArray(p.image_urls)?p.image_urls:[]),p.image_url].filter(Boolean))].slice(0,8);
  const image=souqnaGalleryMarkup(imageUrls,'souqna-detail-gallery').replace('<img ','<img class="souqna-product-detail-image" ');
  const phone=String(p.phone||shop?.phone||'').trim(),description=String(p.description||'').trim();
- const lines=description.split(new RegExp('\\r?\\n')).map(x=>x.trim()).filter(Boolean);
+ const lines=description.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
  const specs=lines.map(line=>{
   const split=line.indexOf(':');
   if(split>0)return '<div class="souqna-product-spec-row"><b>'+esc(line.slice(0,split).trim())+'</b><span>'+esc(line.slice(split+1).trim())+'</span></div>';
   return '<div class="souqna-product-spec-row"><span style="width:100%;text-align:start">'+esc(line)+'</span></div>';
  }).join('');
- modal.innerHTML='<section class="souqna-product-detail-panel" role="dialog" aria-modal="true" aria-label="تفاصيل المنتج"><div class="souqna-product-detail-head"><b>تفاصيل المنتج</b><button class="souqna-product-detail-close" type="button" aria-label="إغلاق" onclick="document.getElementById(\\'souqnaProductDetail\\')?.remove()">×</button></div>'+image+'<h2 style="margin-top:14px">'+esc(p.name)+'</h2><div class="muted" style="margin-top:7px">'+esc(shop?.name||'إعلان مباشر')+'</div><div class="souqna-product-detail-price">'+money(p.price)+'</div>'+(specs?'<div class="souqna-product-specs">'+specs+'</div>':'<div class="muted" style="margin:10px 0">لم يضف البائع مواصفات تفصيلية لهذا المنتج.</div>')+(p.category?'<div class="muted" style="margin-top:10px">القسم: '+esc(p.category)+'</div>':'')+(phone?'<div style="margin-top:10px">📞 رقم التواصل: <b>'+esc(phone)+'</b></div>':'')+'<div class="souqna-product-detail-actions"><button class="checkout" style="margin-top:0" onclick="document.getElementById(\\'souqnaProductDetail\\')?.remove();addToCart(\\''+esc(p.id)+'\\')">أضف للسلة</button>'+(phone?'<a class="add" style="margin:0;display:grid;place-items:center;text-decoration:none" href="tel:'+esc(phone)+'">اتصال بالبائع</a>':'<button class="add" style="margin:0;background:#65766b" onclick="document.getElementById(\\'souqnaProductDetail\\')?.remove()">إغلاق</button>')+'</div></section>';
+ modal.innerHTML='<section class="souqna-product-detail-panel" role="dialog" aria-modal="true" aria-label="تفاصيل المنتج">'+
+  '<div class="souqna-product-detail-head"><b>تفاصيل المنتج</b><button class="souqna-product-detail-close" type="button" aria-label="إغلاق">×</button></div>'+
+  image+'<h2 style="margin-top:14px">'+esc(p.name)+'</h2>'+
+  '<div class="muted" style="margin-top:7px">'+esc(shop?.name||'إعلان مباشر')+'</div>'+
+  '<div class="souqna-product-detail-price">'+money(p.price)+'</div>'+
+  (specs?'<div class="souqna-product-specs">'+specs+'</div>':'<div class="muted" style="margin:10px 0">لم يضف البائع مواصفات تفصيلية لهذا المنتج.</div>')+
+  (p.category?'<div class="muted" style="margin-top:10px">القسم: '+esc(p.category)+'</div>':'')+
+  (phone?'<div style="margin-top:10px">📞 رقم التواصل: <b>'+esc(phone)+'</b></div>':'')+
+  '<div class="souqna-product-detail-actions"><button class="checkout souqna-detail-add" style="margin-top:0">أضف للسلة</button>'+
+  (phone?'<a class="add" style="margin:0;display:grid;place-items:center;text-decoration:none" href="tel:'+esc(phone)+'">اتصال بالبائع</a>':'<button class="add souqna-detail-close" style="margin:0;background:#65766b">إغلاق</button>')+'</div></section>';
+ modal.querySelector('.souqna-product-detail-close')?.addEventListener('click',()=>modal.remove());
+ modal.querySelector('.souqna-detail-close')?.addEventListener('click',()=>modal.remove());
+ modal.querySelector('.souqna-detail-add')?.addEventListener('click',()=>{modal.remove();addToCart(p.id);});
  souqnaBindGallery(modal);
  modal.addEventListener('click',event=>{const img=event.target.closest('[data-gallery-image]');if(img&&modal.contains(img)){souqnaOpenImageViewer(imageUrls,Number(img.dataset.galleryImage)||0);event.preventDefault();event.stopPropagation();}});
  document.body.appendChild(modal);
