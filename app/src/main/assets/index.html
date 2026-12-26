@@ -1842,7 +1842,7 @@ function renderOrders(){
   if(o.payment_reference&&o.payment_status==='pending'){
    actions='<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:9px"><button class="add" onclick="checkSouqnaPayment(\''+esc(o.payment_reference)+'\')">تحقق من حالة الدفع</button>'+(o.session_url?'<button class="add" style="background:#555" onclick="resumeSouqnaPayment(\''+esc(o.payment_reference)+'\')">استكمال الدفع</button>':'')+'</div>';
   }
-  return '<div class="order"><div><b>طلب #'+esc(o.display_id||o.id)+'</b> <span class="pill">'+esc(o.status||'جديد')+'</span></div><div class="muted">'+esc(o.date||o.created_at||'')+'</div>'+statusSteps(o.status||'جديد')+paymentLine+'<div style="margin-top:7px">'+renderOrderItems(o.items)+'<div class="price" style="margin-top:7px">'+money(o.total_amount??o.total)+'</div>'+actions+'</div>';
+  return '<div class="order" data-souqna-order-id="'+esc(o.db_id||o.id||'')+'"><div><b>طلب #'+esc(o.display_id||o.id)+'</b> <span class="pill">'+esc(o.status||'جديد')+'</span></div><div class="muted">'+esc(o.date||o.created_at||'')+'</div>'+statusSteps(o.status||'جديد')+paymentLine+'<div style="margin-top:7px">'+renderOrderItems(o.items)+'<div class="price" style="margin-top:7px">'+money(o.total_amount??o.total)+'</div>'+actions+'</div>';
  }).join('');
 }
 async function loadAccount(){
@@ -2143,7 +2143,7 @@ function renderSellerOrders(){
   const warning=paymentBlocked?'<div class="notice" style="margin-top:8px">لا تسلّم الطلب قبل تأكيد الدفع من Kashier</div>':'';
   const itemList=renderOrderItems(o.items);
   const amount=money(o.total_amount??o.total);
-  return '<div class="order"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b>طلب #'+esc(o.display_id||o.id)+'</b><span class="pill">'+esc(current)+'</span></div><div class="muted">'+esc(o.date||o.created_at||'')+'</div><div class="muted" style="margin-top:5px">💳 الدفع: '+esc(methodLabel)+' — الحالة: '+esc(paymentLabel)+'</div>'+warning+statusSteps(current)+'<div style="margin-top:8px">👤 '+esc(c.name||'العميل')+'<br>📞 '+esc(c.phone||'')+'<br>📍 '+esc(c.address||'')+'</div><div style="margin-top:8px">'+itemList+'<div class="price" style="margin-top:8px">'+amount+'</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:9px"><button class="add" '+(blocked||current==='جاري التجهيز'?'disabled':'')+' onclick="setOrderStatusById(&quot;'+esc(oid)+'&quot;,&quot;جاري التجهيز&quot;)">قبول الطلب</button><button class="add" style="background:#777" '+(blocked||current==='خرج للتوصيل'?'disabled':'')+' onclick="setOrderStatusById(&quot;'+esc(oid)+'&quot;,&quot;خرج للتوصيل&quot;)">خرج للتوصيل</button></div><button class="add" style="width:100%;margin-top:7px;background:#555" '+(blocked||current==='تم التسليم'?'disabled':'')+' onclick="setOrderStatusById(&quot;'+esc(oid)+'&quot;,&quot;تم التسليم&quot;)">تم التسليم</button></div></div></div>';
+  return '<div class="order" data-souqna-order-id="'+esc(oid)+'"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b>طلب #'+esc(o.display_id||o.id)+'</b><span class="pill">'+esc(current)+'</span></div><div class="muted">'+esc(o.date||o.created_at||'')+'</div><div class="muted" style="margin-top:5px">💳 الدفع: '+esc(methodLabel)+' — الحالة: '+esc(paymentLabel)+'</div>'+warning+statusSteps(current)+'<div style="margin-top:8px">👤 '+esc(c.name||'العميل')+'<br>📞 '+esc(c.phone||'')+'<br>📍 '+esc(c.address||'')+'</div><div style="margin-top:8px">'+itemList+'<div class="price" style="margin-top:8px">'+amount+'</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:9px"><button class="add" '+(blocked||current==='جاري التجهيز'?'disabled':'')+' onclick="setOrderStatusById(&quot;'+esc(oid)+'&quot;,&quot;جاري التجهيز&quot;)">قبول الطلب</button><button class="add" style="background:#777" '+(blocked||current==='خرج للتوصيل'?'disabled':'')+' onclick="setOrderStatusById(&quot;'+esc(oid)+'&quot;,&quot;خرج للتوصيل&quot;)">خرج للتوصيل</button></div><button class="add" style="width:100%;margin-top:7px;background:#555" '+(blocked||current==='تم التسليم'?'disabled':'')+' onclick="setOrderStatusById(&quot;'+esc(oid)+'&quot;,&quot;تم التسليم&quot;)">تم التسليم</button></div></div></div>';
  }).join('');
 }
 
@@ -2568,6 +2568,27 @@ function showAuthGate(){document.body.classList.remove('home-header-visible');do
 function applyAuthGate(){if(customerSession?.access_token){document.body.classList.remove('auth-locked');return true;}showAuthGate();return false;}
 async function bootCustomerSession(){if(!customerSession?.access_token){applyAuthGate();return;}try{if(jwtNeedsRefresh(customerSession.access_token))await refreshSouqnaSession(customerSession,'souqna_customer_session');const r=await fetch(SUPABASE_URL+'/auth/v1/user',{cache:'no-store',headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+customerSession.access_token}});if(!r.ok)throw new Error('انتهت الجلسة');applyAuthGate();await loadAccount();showPage('home');}catch(e){customerSession=null;localStorage.removeItem('souqna_customer_session');applyAuthGate();}}
 function showPage(page){if(!customerSession?.access_token&&page!=='account'){showAuthGate();return;}document.body.classList.toggle('home-header-visible',page==='home');['home','shop','cart','orders','account','settings','payments','seller','sellerOrders','wallet','used','crafts','couriers','cars','materials','realestate','electronics','pharmacy','restaurants','searchResults','addAd'].forEach(x=>{const el=document.getElementById(x+'Page');if(el)el.classList.toggle('active',x===page);const n=document.getElementById('nav'+x.charAt(0).toUpperCase()+x.slice(1));if(n)n.classList.toggle('active',x===page)});if(page==='cart')renderCart();if(page==='orders')renderOrders();if(page==='wallet'){const m=document.getElementById('souqnaWalletMount');if(m)m.innerHTML='<div class="notice">جاري تحميل المحفظة...</div>';if(!souqnaUnifiedSession()?.access_token){if(m)m.textContent='سجّل الدخول أولًا.';return;}if(typeof renderSouqnaWalletPage==='function')renderSouqnaWalletPage();}if(page==='sellerOrders'){if(!souqnaUnifiedSession()?.access_token){showAuthGate();return;}loadSellerShop().then(()=>syncOrdersFromDB()).then(()=>renderSellerOrders());}if(page==='account'){renderCustomerAccount();}if(page==='settings'){loadAccount();renderCustomerAccount();applyAppPreferences();souqnaLoadActivePromotions();}if(page==='payments'){souqnaOpenPaymentsCenter();}if(page==='addAd'){loadMyAds();}if(page==='home')applyLocationFilter();if(page==='restaurants')souqnaRenderRestaurants('');if(page==='shop')renderShopDetail();if(page==='seller'){renderSellerAccount();if(sellerUnlocked)loadSellerShop().then(()=>syncOrdersFromDB());else renderSeller();}if(page==='used')loadFeature('used');if(page==='crafts')loadFeature('crafts');if(page==='couriers')loadFeature('couriers');if(page==='cars')loadFeature('cars');if(page==='materials')loadFeature('materials');if(page==='realestate')loadFeature('realestate');}
+window.souqnaOpenNotificationFromNative=function(raw){
+ let data={};try{data=typeof raw==='string'?JSON.parse(raw):raw||{};}catch(_){}
+ const type=String(data.notification_type||data.type||'orders');
+ const audience=String(data.audience||data.recipient_type||data.role||data.target_role||'').toLowerCase();
+ const orderId=String(data.order_id||data.orderId||data.target_id||data.targetId||'');
+ let page='orders';
+ if(type==='orders'&&['merchant','seller','shop'].includes(audience))page='sellerOrders';
+ else if(type==='promotions')page='settings';
+ else if(type==='account')page='account';
+ else if(type==='new_items')page='home';
+ showPage(page);
+ const focusOrder=()=>{
+  if(!orderId)return;
+  const root=document.getElementById(page==='sellerOrders'?'sellerOrdersList':'orders');
+  if(!root)return;
+  const card=Array.from(root.querySelectorAll('[data-souqna-order-id]')).find(el=>el.getAttribute('data-souqna-order-id')===orderId);
+  if(card){card.scrollIntoView({behavior:'smooth',block:'center'});card.style.outline='3px solid #e9b949';card.style.outlineOffset='3px';}
+ };
+ if(page==='sellerOrders')loadSellerShop().then(()=>syncOrdersFromDB()).then(()=>{renderSellerOrders();focusOrder();}).catch(()=>focusOrder());
+ else {focusOrder();setTimeout(focusOrder,350);}
+};
 setupListingImagePreviews();setupLocations();applyAppPreferences();load();renderOrders();renderCustomerAccount();renderSeller();bootCustomerSession();startDbSync();
 </script>
 
