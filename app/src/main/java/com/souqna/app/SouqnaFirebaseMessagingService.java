@@ -6,6 +6,9 @@ import android.content.Intent;
 import android.os.Build;
 
 import androidx.core.app.NotificationCompat;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.graphics.drawable.Drawable;
 
 import com.google.firebase.messaging.FirebaseMessagingService;
 import com.google.firebase.messaging.RemoteMessage;
@@ -17,6 +20,17 @@ public class SouqnaFirebaseMessagingService extends FirebaseMessagingService {
     public void onNewToken(String token) {
         getSharedPreferences("souqna", MODE_PRIVATE)
                 .edit().putString("fcm_token", token).apply();
+    }
+
+    private Bitmap createSouqnaLargeIcon() {
+        Drawable drawable = androidx.core.content.ContextCompat.getDrawable(this, R.mipmap.ic_launcher);
+        if (drawable == null) return null;
+        int size = Math.round(64 * getResources().getDisplayMetrics().density);
+        Bitmap bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
+        Canvas canvas = new Canvas(bitmap);
+        drawable.setBounds(0, 0, size, size);
+        drawable.draw(canvas);
+        return bitmap;
     }
 
     @Override
@@ -41,10 +55,20 @@ public class SouqnaFirebaseMessagingService extends FirebaseMessagingService {
         String channelId = "souqna_" + type;
 
         Intent intent = new Intent(this, MainActivity.class);
-        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        org.json.JSONObject notificationData = new org.json.JSONObject(message.getData());
+        try {
+            notificationData.put("title", title);
+            notificationData.put("body", body);
+            notificationData.put("notification_type", type);
+        } catch (org.json.JSONException ignored) { }
+        intent.putExtra("souqna_notification_data", notificationData.toString());
+        String notificationKey = message.getData().get("order_id");
+        if (notificationKey == null) notificationKey = message.getData().get("id");
+        int requestCode = notificationKey == null ? (int) System.currentTimeMillis() : notificationKey.hashCode();
         PendingIntent pendingIntent = PendingIntent.getActivity(
-                this, 0, intent,
-                PendingIntent.FLAG_ONE_SHOT | PendingIntent.FLAG_IMMUTABLE
+                this, requestCode, intent,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
         );
 
         NotificationManager manager = getSystemService(NotificationManager.class);
@@ -57,6 +81,7 @@ public class SouqnaFirebaseMessagingService extends FirebaseMessagingService {
 
         NotificationCompat.Builder builder = new NotificationCompat.Builder(this, channelId)
                 .setSmallIcon(R.drawable.ic_souqna_notification)
+                .setLargeIcon(createSouqnaLargeIcon())
                 .setContentTitle(title)
                 .setContentText(body)
                 .setPriority(NotificationCompat.PRIORITY_HIGH)
