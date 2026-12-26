@@ -2738,20 +2738,38 @@ async function saveCurrentShopEdits(){
  finally{btn.disabled=false;}
 }
 async function addSellerProduct(){
- const name=document.getElementById('sellerProductName')?.value.trim(),price=Number(document.getElementById('sellerProductPrice')?.value),shop=currentSellerShop,msg=document.getElementById('sellerProductMsg');
+ const name=(document.getElementById('sellerProductName')?.value||'').trim();
+ const price=Number(document.getElementById('sellerProductPrice')?.value);
+ const shop=currentSellerShop,msg=document.getElementById('sellerProductMsg');
  if(!shop){if(msg)msg.textContent='أنشئ محلًا أولًا.';return;}
  if(!name||!Number.isFinite(price)||price<0){if(msg)msg.textContent='اكتب اسم المنتج وسعرًا صحيحًا.';return;}
- const baseDetails=document.getElementById('sellerProductDetails')?.value.trim()||'',specs=[...document.querySelectorAll('#sellerProductAttributes [data-shop-spec]')].map(el=>el.value.trim()).filter(Boolean),details=[baseDetails,...specs].filter(Boolean).join(' • '),category=document.getElementById('sellerProductCategory')?.value.trim()||shop.category;
  try{
-  const row={name,price,category,description:details,shop_id:shop.id};
-  const imageFiles=Array.from(document.getElementById('sellerProductImage')?.files||[]).slice(0,8),image_urls=[];for(const imageFile of imageFiles)image_urls.push(await souqnaUploadProductImage(imageFile,'products'));if(image_urls.length){row.image_urls=image_urls;row.image_url=image_urls[0];}
+  if(msg)msg.textContent='جاري رفع الصور وحفظ مواصفات المنتج...';
+  const specs=[...document.querySelectorAll('#sellerProductAttributes [data-shop-spec]')].map(input=>{
+   const value=String(input.value||'').trim();
+   const labelElement=input.closest('label');
+   const label=String(labelElement?.firstChild?.textContent||'').replace(/\s+/g,' ').trim();
+   return value?{label:label||'مواصفة',value}:null;
+  }).filter(Boolean);
+  const extraDetails=String(document.getElementById('sellerProductDetails')?.value||'').trim();
+  const description=specs.length||extraDetails?'SOUQNA_PRODUCT_DETAILS_V1:'+JSON.stringify({specs,details:extraDetails}):'';
+  const row={name,price,category:document.getElementById('sellerProductCategory')?.value.trim()||shop.category||'عام',description,shop_id:shop.id};
+  const imageFiles=Array.from(document.getElementById('sellerProductImage')?.files||[]);
+  if(imageFiles.length>8)throw new Error('اختار 8 صور كحد أقصى.');
+  const image_urls=[];
+  for(const imageFile of imageFiles)image_urls.push(await souqnaUploadProductImage(imageFile,'products'));
+  if(image_urls.length){row.image_urls=image_urls;row.image_url=image_urls[0];}
   const r=await fetch(SUPABASE_URL+'/rest/v1/products',{method:'POST',headers:sellerAuthHeaders({'Content-Type':'application/json',Prefer:'return=representation'}),body:JSON.stringify(row)});
   const raw=await r.text();if(!r.ok)throw new Error(raw);
-  const created=JSON.parse(raw)[0];products.push(created);
+  const createdRows=raw?JSON.parse(raw):[],created=Array.isArray(createdRows)?createdRows[0]:createdRows;
+  if(!created?.id)throw new Error('تم إرسال البيانات لكن لم يرجع الخادم المنتج المنشأ.');
+  products.push(created);
   ['sellerProductName','sellerProductPrice','sellerProductCategory','sellerProductDetails','sellerProductImage'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
-  if(msg)msg.textContent='تمت إضافة المنتج ✓';renderSellerProducts();toggleSellerProductForm(false);
-  if(created?.id&&document.getElementById('promoEnable_product')?.checked)await beginPromotionForPublishedAd('product',created.id,Number(document.getElementById('promoAmount_product')?.value||50),Number(document.getElementById('promoDays_product')?.value||1),document.getElementById('promoMethod_product')?.value||'wallet',msg);
- }catch(e){if(msg)msg.textContent='تعذر إضافة المنتج: '+e.message;}
+  document.querySelectorAll('#sellerProductAttributes [data-shop-spec]').forEach(input=>input.value='');
+  if(msg)msg.textContent='تمت إضافة المنتج وحفظ كل المواصفات ✓';
+  renderSellerProducts();applyLocationFilter();toggleSellerProductForm(false);
+  if(created.id&&document.getElementById('promoEnable_product')?.checked)await beginPromotionForPublishedAd('product',created.id,Number(document.getElementById('promoAmount_product')?.value||50),Number(document.getElementById('promoDays_product')?.value||1),document.getElementById('promoMethod_product')?.value||'wallet',msg);
+ }catch(e){if(msg)msg.textContent='تعذر إضافة المنتج: '+(e.message||e);}
 }
 function sellerLogin(){if(!souqnaUnifiedSession()?.access_token){showPage('account');showToast('تسجيل الدخول','سجّل الدخول بحساب سوقنا الموحد.');return;}loadSellerShop();}
 activeUser=function(){const u=souqnaUnifiedSession();return u?.access_token?{id:u.user_id,email:u.email,token:u.access_token}:null;};
