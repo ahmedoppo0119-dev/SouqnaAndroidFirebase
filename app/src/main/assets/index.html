@@ -1479,7 +1479,7 @@ function souqnaFindRelatedProducts(product){
   const score=overlap+(nameOverlap*2)+(sameCategory?2:0);
   const relevant=(sameCategory&&nameOverlap>=1)||(sameCategory&&overlap>=2)||nameOverlap>=2;
   return {product:candidate,score,relevant};
- }).filter(x=>x.relevant).sort((a,b)=>b.score-a.score).slice(0,4).map(x=>x.product);
+ }).filter(x=>x.relevant).sort((a,b)=>b.score-a.score).map(x=>x.product);
 }
 function souqnaRelatedProductsMarkup(product){
  const related=souqnaFindRelatedProducts(product);
