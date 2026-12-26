@@ -3735,19 +3735,27 @@ renderProducts=function(data,targetId='products'){souqnaRenderProductsBeforeCars
   const previousPlaceOrder=window.placeOrder;
   window.placeOrder=async function(){
     if(!Array.isArray(cart)||!cart.length)return alert('العربة فارغة');
-    const groupsMap=new Map();
-    for(const item of cart){
-      const key=sellerKey(item);
-      if(key==='owner:')return alert('يوجد منتج لا يحتوي على بيانات البائع اللازمة لاستقبال الطلب.');
-      if(!groupsMap.has(key))groupsMap.set(key,[]);
-      groupsMap.get(key).push(item);
+
+    // Each distinct product line becomes its own order, even when products
+    // belong to the same shop. Quantity for that product remains in its order.
+    const groups=cart.map(item=>({
+      key:sellerKey(item),
+      items:[item],
+      shop_id:item.shop_id?Number(item.shop_id):null
+    }));
+    for(const group of groups){
+      if(group.key==='owner:')return alert('يوجد منتج لا يحتوي على بيانات البائع اللازمة لاستقبال الطلب.');
+      if(group.shop_id!==null&&(!Number.isSafeInteger(group.shop_id)||group.shop_id<=0))
+        return alert('تعذر تحديد أحد المحلات. أعد اختيار منتجاته.');
     }
-    const groups=[...groupsMap.entries()].map(([key,items])=>({key,items,shop_id:items[0].shop_id?Number(items[0].shop_id):null}));
-    if(groups.length<=1)return previousPlaceOrder.apply(this,arguments);
 
     const method=document.querySelector('input[name="paymentMethod"]:checked')?.value||'cash_on_delivery';
+    // A single electronic payment session can safely cover one product order.
+    // For multiple independent orders, keep all items in the cart and ask the
+    // customer to submit them separately rather than creating unpaid sessions.
+    if(groups.length===1)return previousPlaceOrder.apply(this,arguments);
     if(method!=='cash_on_delivery'){
-      alert('للدفع الإلكتروني، اختار منتجات بائع واحد فقط في كل عملية دفع. يمكنك الاحتفاظ بمنتجات البائعين المختلفين في العربة، ثم إتمام طلب كل بائع بالدفع عند الاستلام.');
+      alert('لإنشاء طلب مستقل لكل منتج، اختر الدفع عند الاستلام عند وجود أكثر من منتج. ويمكنك إتمام الدفع الإلكتروني لكل منتج منفردًا.');
       return;
     }
 
@@ -3773,59 +3781,57 @@ renderProducts=function(data,targetId='products'){souqnaRenderProductsBeforeCars
     }
 
     const button=document.querySelector('#cartPage button.checkout');
-    if(button){button.disabled=true;button.textContent='جارٍ إرسال طلبات المحلات...';}
+    if(button){button.disabled=true;button.textContent='جارٍ إنشاء طلب مستقل لكل منتج...';}
     const created=[];
-    let failedAt=-1;
     let failure=null;
     try{
-      for(let i=0;i<groups.length;i++){
-        const group=groups[i];
-        if(group.shop_id!==null&&(!Number.isSafeInteger(group.shop_id)||group.shop_id<=0))throw new Error('تعذر تحديد أحد المحلات. أعد اختيار منتجاته.');
+      for(const group of groups){
+        const item=group.items[0];
         const payload={
           payment_method:'cash_on_delivery',
           shop_id:group.shop_id,
-          items:group.items.map(x=>({product_id:Number(x.id),quantity:Number(x.qty)})),
+          items:[{product_id:Number(item.id),quantity:Number(item.qty)}],
           customer:{name:account.name,phone:account.phone,address:account.address,email:customerSession?.email||''}
         };
         const result=await callSouqnaFunction('souqna-payment-start',payload,token);
-        if(!result.ok||!result.order_id)throw new Error('لم يستطع الخادم إنشاء طلب أحد البائعين بصورة صحيحة.');
+        if(!result.ok||!result.order_id)
+          throw new Error('لم يستطع الخادم إنشاء طلب مستقل لأحد المنتجات.');
         created.push({
           id:'SQO-'+result.order_id,db_id:result.order_id,
           display_id:'SQ'+String(result.order_id).padStart(6,'0'),
           date:new Date().toLocaleString('ar-EG'),
-          items:group.items.map(x=>({...x,quantity:x.qty,product_name:x.name})),
+          items:[{...item,quantity:item.qty,product_name:item.name}],
           total:Number(result.total_amount||0),total_amount:Number(result.total_amount||0),
           status:'جديد',customer:{...account},shop_id:group.shop_id,
           payment_method:'cash_on_delivery',payment_status:result.payment_status||'pending',
           payment_provider:null,payment_reference:'',session_url:''
         });
       }
-    }catch(e){
-      failedAt=created.length;
-      failure=e;
-    }finally{
+    }catch(e){failure=e;}
+    finally{
       if(button){button.disabled=false;button.textContent='تأكيد الطلب';}
     }
 
     if(created.length){
       orders.unshift(...created.slice().reverse());
       saveLocalOrders();
-    }
-    if(failedAt>=0){
-      const sent=new Set(created.flatMap(o=>o.items.map(x=>String(x.id))));
-      cart=cart.filter(x=>!sent.has(String(x.id)));
+      const sentIds=new Set(created.flatMap(o=>o.items.map(x=>String(x.id))));
+      cart=cart.filter(x=>!sentIds.has(String(x.id)));
       saveCart();
+    }
+    if(failure){
       if(created.length)showPage('orders');
       alert(created.length
-        ? 'تم إنشاء '+created.length+' طلب/طلبات بنجاح، لكن تعذر إرسال بقية طلبات البائعين. احتفظنا بالمنتجات التي لم تُرسل في العربة.\nسبب التوقف: '+(failure?.message||'خطأ غير معروف')
-        : 'لم يتم إنشاء أي طلب. العربة ما زالت محفوظة.\n'+(failure?.message||'خطأ غير معروف'));
+        ? 'تم إنشاء '+created.length+' طلب مستقل، لكن تعذر إرسال بقية المنتجات. المنتجات التي لم تُرسل ما زالت محفوظة في العربة.\nسبب التوقف: '+(failure.message||'خطأ غير معروف')
+        : 'لم يتم إنشاء أي طلب. العربة ما زالت محفوظة.\n'+(failure.message||'خطأ غير معروف'));
       return;
     }
     cart=[];
     saveCart();
     showPage('orders');
-    alert('تم إرسال '+created.length+' طلبات مستقلة بنجاح. كل محل سيستقبل منتجاته فقط، والدفع عند الاستلام.');
+    alert('تم إنشاء '+created.length+' طلبات مستقلة بنجاح. كل منتج له رقم طلب وحالة منفصلة.');
   };
+
 
   function registrationMarkup(){
     return '<div id="souqnaRegistrationGate" style="position:fixed;inset:0;z-index:50000;background:#fff;overflow:auto;padding:18px 14px calc(24px + env(safe-area-inset-bottom));box-sizing:border-box">'
