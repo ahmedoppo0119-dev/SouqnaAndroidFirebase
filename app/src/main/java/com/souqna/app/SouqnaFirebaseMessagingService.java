@@ -41,10 +41,20 @@ public class SouqnaFirebaseMessagingService extends FirebaseMessagingService {
         String channelId = "souqna_" + type;
 
         Intent intent = new Intent(this, MainActivity.class);
-        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        org.json.JSONObject notificationData = new org.json.JSONObject(message.getData());
+        try {
+            notificationData.put("title", title);
+            notificationData.put("body", body);
+            notificationData.put("notification_type", type);
+        } catch (org.json.JSONException ignored) { }
+        intent.putExtra("souqna_notification_data", notificationData.toString());
+        String notificationKey = message.getData().get("order_id");
+        if (notificationKey == null) notificationKey = message.getData().get("id");
+        int requestCode = notificationKey == null ? (int) System.currentTimeMillis() : notificationKey.hashCode();
         PendingIntent pendingIntent = PendingIntent.getActivity(
-                this, 0, intent,
-                PendingIntent.FLAG_ONE_SHOT | PendingIntent.FLAG_IMMUTABLE
+                this, requestCode, intent,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
         );
 
         NotificationManager manager = getSystemService(NotificationManager.class);
