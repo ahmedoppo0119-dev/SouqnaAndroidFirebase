@@ -134,9 +134,22 @@ public class MainActivity extends AppCompatActivity {
     private void queueNotificationIntent(Intent intent) {
         if (intent == null) return;
         String raw = intent.getStringExtra("souqna_notification_data");
-        if (raw == null || raw.isEmpty()) return;
-        try { pendingNotificationData = new JSONObject(raw); }
-        catch (Exception ignored) { pendingNotificationData = null; }
+        try {
+            if (raw != null && !raw.isEmpty()) {
+                pendingNotificationData = new JSONObject(raw);
+                return;
+            }
+            Bundle extras = intent.getExtras();
+            if (extras == null) return;
+            JSONObject data = new JSONObject();
+            for (String key : extras.keySet()) {
+                Object value = extras.get(key);
+                if (value instanceof String && !key.startsWith("google.") && !key.startsWith("gcm.")) {
+                    data.put(key, (String) value);
+                }
+            }
+            if (data.length() > 0) pendingNotificationData = data;
+        } catch (Exception ignored) { pendingNotificationData = null; }
     }
 
     private void dispatchPendingNotification() {
