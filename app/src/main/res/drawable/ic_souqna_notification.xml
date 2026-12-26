@@ -4,8 +4,15 @@
     android:height="24dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <path android:fillColor="#FFFFFFFF" android:pathData="M20,43h8l8,37h39l9,-27H34l5,15h33l5,-10H37z"/>
-    <path android:fillColor="#FFFFFFFF" android:pathData="M39,83a5,5 0,1 0,10 0a5,5 0,1 0,-10 0M69,83a5,5 0,1 0,10 0a5,5 0,1 0,-10 0"/>
-    <path android:fillColor="#FFFFFFFF" android:pathData="M27,31L34,19H82L89,31zM39,19h12v13H35zM63,19h12l7,13H63z"/>
-    <path android:fillColor="#FFFFFFFF" android:pathData="M62,34L43,59H56L48,78L76,48H62L70,34z"/>
+    <!-- Souqna store canopy: no shopping bag/cart silhouette -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M20,36L31,17H77L88,36H20z"/>
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M27,40H81V48H27z"/>
+    <!-- Souqna lightning mark -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M62,43L39,72H54L46,94L76,61H60L69,43z"/>
 </vector>
