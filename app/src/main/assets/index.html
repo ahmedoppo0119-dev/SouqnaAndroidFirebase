@@ -613,12 +613,16 @@ main{padding-top:11px!important}
 }
 
 /* Product detail view */
-.souqna-product-detail{position:fixed;inset:0;z-index:3500;background:#0b2018c9;display:flex;align-items:flex-end;justify-content:center;padding:12px}
-.souqna-product-detail-panel{width:min(560px,100%);max-height:92vh;overflow:auto;background:#fff;border-radius:24px 24px 18px 18px;padding:16px;box-shadow:0 18px 60px #0006}
-.souqna-product-detail-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
-.souqna-product-detail-close{border:0;background:#edf5ef;color:#174b32;border-radius:50%;width:38px;height:38px;font-size:22px}
-.souqna-product-detail-image{width:100%;height:260px;object-fit:contain;border-radius:17px;background:#f1f5f2}
+.souqna-product-detail{position:fixed;inset:0;z-index:3500;background:#0b2018d9;display:flex;align-items:center;justify-content:center;padding:12px;box-sizing:border-box}
+.souqna-product-detail-panel{width:min(560px,100%);max-height:calc(100dvh - 24px);overflow:auto;overscroll-behavior:contain;background:#fff;border-radius:22px;padding:16px;box-shadow:0 18px 60px #0006;box-sizing:border-box}
+.souqna-product-detail-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;position:sticky;top:-16px;background:#fff;padding:4px 0;z-index:2}
+.souqna-product-detail-close{border:0;background:#edf5ef;color:#174b32;border-radius:50%;width:38px;height:38px;font-size:22px;flex:0 0 auto}
+.souqna-product-detail-image,.souqna-detail-gallery img{width:100%;height:clamp(150px,28vh,220px);max-height:220px;object-fit:contain;border-radius:15px;background:#f1f5f2}
 .souqna-product-detail-price{font-size:25px;font-weight:900;color:#bd3434;margin:12px 0}
+.souqna-product-specs{display:grid;gap:8px;margin:12px 0}
+.souqna-product-spec-row{display:flex;justify-content:space-between;gap:12px;padding:10px 12px;border:1px solid #e4eadf;border-radius:11px;background:#f8faf6}
+.souqna-product-spec-row b{color:#174b32;flex:0 0 auto}
+.souqna-product-spec-row span{white-space:pre-wrap;text-align:start;overflow-wrap:anywhere}
 .souqna-product-detail-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:15px}
 .product{cursor:pointer;align-items:stretch;flex-direction:column;justify-content:flex-start}
 .product-media{position:relative;width:100%;height:170px;overflow:hidden;border-radius:13px;background:#eff4f0;display:grid;place-items:center}
@@ -1456,10 +1460,16 @@ function openProductDetails(id){
  document.getElementById('souqnaProductDetail')?.remove();
  const modal=document.createElement('div');modal.id='souqnaProductDetail';modal.className='souqna-product-detail';
  modal.addEventListener('click',e=>{if(e.target===modal)modal.remove();});
-  const imageUrls=[...new Set([...(Array.isArray(p.image_urls)?p.image_urls:[]),p.image_url].filter(Boolean))].slice(0,8);const image=souqnaGalleryMarkup(imageUrls,'souqna-detail-gallery');
- const phone=String(p.phone||shop?.phone||'').trim();
- const description=String(p.description||'').trim();
- modal.innerHTML='<section class="souqna-product-detail-panel" role="dialog" aria-modal="true" aria-label="تفاصيل المنتج"><div class="souqna-product-detail-head"><b>تفاصيل المنتج</b><button class="souqna-product-detail-close" type="button" aria-label="إغلاق" onclick="document.getElementById(\'souqnaProductDetail\')?.remove()">×</button></div>'+image+'<h2 style="margin-top:14px">'+esc(p.name)+'</h2><div class="muted" style="margin-top:7px">'+esc(shop?.name||'إعلان مباشر')+'</div><div class="souqna-product-detail-price">'+money(p.price)+'</div><div style="line-height:1.9;color:#43574b;white-space:pre-wrap">'+esc(description||'لا يوجد وصف إضافي لهذا المنتج.')+'</div>'+(p.category?'<div class="muted" style="margin-top:10px">القسم: '+esc(p.category)+'</div>':'')+(phone?'<div style="margin-top:10px">📞 رقم التواصل: <b>'+esc(phone)+'</b></div>':'')+'<div class="souqna-product-detail-actions"><button class="checkout" style="margin-top:0" onclick="document.getElementById(\'souqnaProductDetail\')?.remove();addToCart(\''+esc(p.id)+'\')">أضف للسلة</button>'+(phone?'<a class="add" style="margin:0;display:grid;place-items:center;text-decoration:none" href="tel:'+esc(phone)+'">اتصال بالبائع</a>':'<button class="add" style="margin:0;background:#65766b" onclick="document.getElementById(\'souqnaProductDetail\')?.remove()">إغلاق</button>')+'</div></section>';
+ const imageUrls=[...new Set([...(Array.isArray(p.image_urls)?p.image_urls:[]),p.image_url].filter(Boolean))].slice(0,8);
+ const image=souqnaGalleryMarkup(imageUrls,'souqna-detail-gallery').replace('<img ','<img class="souqna-product-detail-image" ');
+ const phone=String(p.phone||shop?.phone||'').trim(),description=String(p.description||'').trim();
+ const lines=description.split(new RegExp('\\r?\\n')).map(x=>x.trim()).filter(Boolean);
+ const specs=lines.map(line=>{
+  const split=line.indexOf(':');
+  if(split>0)return '<div class="souqna-product-spec-row"><b>'+esc(line.slice(0,split).trim())+'</b><span>'+esc(line.slice(split+1).trim())+'</span></div>';
+  return '<div class="souqna-product-spec-row"><span style="width:100%;text-align:start">'+esc(line)+'</span></div>';
+ }).join('');
+ modal.innerHTML='<section class="souqna-product-detail-panel" role="dialog" aria-modal="true" aria-label="تفاصيل المنتج"><div class="souqna-product-detail-head"><b>تفاصيل المنتج</b><button class="souqna-product-detail-close" type="button" aria-label="إغلاق" onclick="document.getElementById(\\'souqnaProductDetail\\')?.remove()">×</button></div>'+image+'<h2 style="margin-top:14px">'+esc(p.name)+'</h2><div class="muted" style="margin-top:7px">'+esc(shop?.name||'إعلان مباشر')+'</div><div class="souqna-product-detail-price">'+money(p.price)+'</div>'+(specs?'<div class="souqna-product-specs">'+specs+'</div>':'<div class="muted" style="margin:10px 0">لم يضف البائع مواصفات تفصيلية لهذا المنتج.</div>')+(p.category?'<div class="muted" style="margin-top:10px">القسم: '+esc(p.category)+'</div>':'')+(phone?'<div style="margin-top:10px">📞 رقم التواصل: <b>'+esc(phone)+'</b></div>':'')+'<div class="souqna-product-detail-actions"><button class="checkout" style="margin-top:0" onclick="document.getElementById(\\'souqnaProductDetail\\')?.remove();addToCart(\\''+esc(p.id)+'\\')">أضف للسلة</button>'+(phone?'<a class="add" style="margin:0;display:grid;place-items:center;text-decoration:none" href="tel:'+esc(phone)+'">اتصال بالبائع</a>':'<button class="add" style="margin:0;background:#65766b" onclick="document.getElementById(\\'souqnaProductDetail\\')?.remove()">إغلاق</button>')+'</div></section>';
  souqnaBindGallery(modal);
  modal.addEventListener('click',event=>{const img=event.target.closest('[data-gallery-image]');if(img&&modal.contains(img)){souqnaOpenImageViewer(imageUrls,Number(img.dataset.galleryImage)||0);event.preventDefault();event.stopPropagation();}});
  document.body.appendChild(modal);
@@ -2058,17 +2068,30 @@ function toggleSellerProductForm(force){const p=document.getElementById("sellerP
 async function addSellerProduct(){
  const name=(document.getElementById('sellerProductName')?.value||'').trim();
  const price=Number(document.getElementById('sellerProductPrice')?.value);
- const shop=currentSellerShop;
- const msg=document.getElementById('sellerProductMsg');
+ const shop=currentSellerShop,msg=document.getElementById('sellerProductMsg');
  if(!shop){if(msg)msg.textContent='لا يوجد محل لإضافة المنتج إليه.';return;}
  if(!name||!Number.isFinite(price)||price<0){if(msg)msg.textContent='اكتب اسم المنتج والسعر بشكل صحيح.';return;}
  try{
-  const r=await fetch(`${SUPABASE_URL}/rest/v1/products`,{method:'POST',headers:sellerAuthHeaders({'Content-Type':'application/json',Prefer:'return=representation'}),body:JSON.stringify({name,price,category:document.getElementById('sellerProductCategory')?.value||shop.category||'shops',shop_id:shop.id})});
-  const body=await r.text(); if(!r.ok)throw new Error(body);
-  const created=body?JSON.parse(body):[]; const createdProduct=Array.isArray(created)?created[0]:created; products.push(createdProduct);
-  document.getElementById('sellerProductName').value=''; document.getElementById('sellerProductPrice').value='';document.getElementById('sellerProductCategory').value='';
+  const specLines=[...document.querySelectorAll('#sellerProductAttributes [data-shop-spec]')].map(input=>{
+   const value=String(input.value||'').trim();
+   const label=String(input.closest('label')?.childNodes?.[0]?.textContent||'مواصفة').trim();
+   return value?label+': '+value:'';
+  }).filter(Boolean);
+  const extraDetails=String(document.getElementById('sellerProductDetails')?.value||'').trim();
+  const description=[...specLines,extraDetails].filter(Boolean).join('\n');
+  const payload={name,price,category:document.getElementById('sellerProductCategory')?.value||shop.category||'shops',shop_id:shop.id};
+  if(description)payload.description=description;
+  const r=await fetch(SUPABASE_URL+'/rest/v1/products',{method:'POST',headers:sellerAuthHeaders({'Content-Type':'application/json',Prefer:'return=representation'}),body:JSON.stringify(payload)});
+  const body=await r.text();if(!r.ok)throw new Error(body);
+  const created=body?JSON.parse(body):[],createdProduct=Array.isArray(created)?created[0]:created;
+  products.push(createdProduct);
+  document.getElementById('sellerProductName').value='';
+  document.getElementById('sellerProductPrice').value='';
+  document.getElementById('sellerProductCategory').value='';
+  document.querySelectorAll('#sellerProductAttributes [data-shop-spec]').forEach(input=>input.value='');
+  const detailsInput=document.getElementById('sellerProductDetails');if(detailsInput)detailsInput.value='';
   if(msg)msg.textContent='تمت إضافة المنتج ✓';
-  renderSellerProducts(); applyLocationFilter();
+  renderSellerProducts();applyLocationFilter();
   if(createdProduct?.id&&document.getElementById('promoEnable_product')?.checked){await beginPromotionForPublishedAd('product',createdProduct.id,Number(document.getElementById('promoAmount_product')?.value||50),Number(document.getElementById('promoDays_product')?.value||1),document.getElementById('promoMethod_product')?.value||'wallet',msg);}
  }catch(e){if(msg)msg.textContent='تعذر إضافة المنتج: '+e.message;}
 }
