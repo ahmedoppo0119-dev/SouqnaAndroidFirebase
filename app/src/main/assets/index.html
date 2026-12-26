@@ -1215,6 +1215,9 @@ body:not(.home-header-visible) .souqna-header{position:relative!important;top:au
           <div id="sellerProductAttributes" class="form"></div>
           <label for="sellerProductImage">📷 صورة المنتج</label><input id="sellerProductImage" type="file" accept="image/*" multiple capture="environment" style="display:block;width:100%;padding:10px;border:1px solid #dce8e0;border-radius:10px;background:#fff">
           <textarea id="sellerProductDetails" rows="3" placeholder="التفاصيل والمواصفات والمقاس واللون أو الوحدة"></textarea>
+          <label style="display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid #dce8e0;border-radius:12px;background:#f8fbf8"><input id="sellerProductFreeDelivery" type="checkbox" style="width:20px;height:20px;accent-color:#08753f"> 🚚 توصيل مجاني</label>
+          <label style="display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid #dce8e0;border-radius:12px;background:#f8fbf8"><input id="sellerProductDiscountEnabled" type="checkbox" onchange="toggleSellerProductDiscount()" style="width:20px;height:20px;accent-color:#08753f"> 🏷️ خصم</label>
+          <div id="sellerProductDiscountWrap" class="hidden"><label>نسبة الخصم (%)<input id="sellerProductDiscountPercent" type="number" min="1" max="99" step="1" inputmode="numeric" placeholder="ادخل نسبة الخصم من 1 إلى 99"></label></div>
           <button class="checkout" type="button" onclick="addSellerProduct()">نشر المنتج</button>
         </div>
         <div id="sellerProductMsg" class="muted" style="margin-top:8px"></div>
@@ -2778,7 +2781,10 @@ async function addSellerProduct(){
   const createdRows=raw?JSON.parse(raw):[],created=Array.isArray(createdRows)?createdRows[0]:createdRows;
   if(!created?.id)throw new Error('تم إرسال البيانات لكن لم يرجع الخادم المنتج المنشأ.');
   products.push(created);
-  ['sellerProductName','sellerProductPrice','sellerProductCategory','sellerProductDetails','sellerProductImage'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  ['sellerProductName','sellerProductPrice','sellerProductCategory','sellerProductDetails','sellerProductImage','sellerProductDiscountPercent'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  const freeDeliveryInput=document.getElementById('sellerProductFreeDelivery');if(freeDeliveryInput)freeDeliveryInput.checked=false;
+  const discountInput=document.getElementById('sellerProductDiscountEnabled');if(discountInput)discountInput.checked=false;
+  document.getElementById('sellerProductDiscountWrap')?.classList.add('hidden');
   document.querySelectorAll('#sellerProductAttributes [data-shop-spec]').forEach(input=>input.value='');
   if(msg)msg.textContent='تمت إضافة المنتج وحفظ كل المواصفات ✓';
   renderSellerProducts();applyLocationFilter();toggleSellerProductForm(false);
@@ -3298,6 +3304,30 @@ function souqnaOpenImageViewer(urls,startIndex=0){
  draw();document.body.appendChild(viewer);
 }
 
+function toggleSellerProductDiscount(){
+ const enabled=!!document.getElementById('sellerProductDiscountEnabled')?.checked;
+ document.getElementById('sellerProductDiscountWrap')?.classList.toggle('hidden',!enabled);
+ if(!enabled){const input=document.getElementById('sellerProductDiscountPercent');if(input)input.value='';}
+}
+function souqnaProductOfferInfo(product){
+ const description=String(product?.description||''),marker='SOUQNA_PRODUCT_DETAILS_V1:';
+ let data={};
+ if(description.startsWith(marker)){try{data=JSON.parse(description.slice(marker.length))||{};}catch(e){data={};}}
+ const percent=Math.max(0,Math.min(99,Number(data.discountPercent)||0));
+ const original=Number(data.originalPrice);
+ return {freeDelivery:data.freeDelivery===true,discountPercent:percent,originalPrice:Number.isFinite(original)&&original>0?original:(Number(product?.price)||0)};
+}
+function souqnaProductOfferBadges(product){
+ const offer=souqnaProductOfferInfo(product);
+ return (offer.freeDelivery?'<span style="display:inline-flex;align-items:center;gap:4px;padding:4px 9px;border-radius:20px;background:#e5f7ec;color:#08753f;font-size:12px;font-weight:800;margin:3px">🚚 توصيل مجاني</span>':'')+
+ (offer.discountPercent?'<span style="display:inline-flex;align-items:center;gap:4px;padding:4px 9px;border-radius:20px;background:#fff0ed;color:#b3261e;font-size:12px;font-weight:800;margin:3px">خصم '+offer.discountPercent+'%</span>':'');
+}
+function souqnaProductPriceDisplay(product){
+ const offer=souqnaProductOfferInfo(product),price=Number(product?.price)||0;
+ if(!offer.discountPercent||offer.originalPrice<=price)return money(price);
+ return '<span style="display:inline-flex;align-items:baseline;gap:8px;flex-wrap:wrap"><del style="font-size:.82em;color:#888;font-weight:400">'+money(offer.originalPrice)+'</del><b>'+money(price)+'</b></span>';
+}
+
 renderProducts=function(data,targetId='products'){
  const el=document.getElementById(targetId);if(!el)return;
  const list=targetId==='shopProducts'&&selectedShop?data.filter(p=>String(p.shop_id)===String(selectedShop.id)):data;
@@ -3371,13 +3401,20 @@ addSellerProduct=async function(){
    return value?{label:label||'مواصفة',value}:null;
   }).filter(Boolean);
   const extraDetails=String(document.getElementById('sellerProductDetails')?.value||'').trim();
-  const description=specs.length||extraDetails?'SOUQNA_PRODUCT_DETAILS_V1:'+JSON.stringify({specs,details:extraDetails}):'';
+  const freeDelivery=!!document.getElementById('sellerProductFreeDelivery')?.checked;
+  const discountEnabled=!!document.getElementById('sellerProductDiscountEnabled')?.checked;
+  const discountPercent=discountEnabled?Number(document.getElementById('sellerProductDiscountPercent')?.value):0;
+  if(discountEnabled&&(!Number.isInteger(discountPercent)||discountPercent<1||discountPercent>99))throw new Error('ادخل نسبة خصم صحيحة من 1 إلى 99%.');
+  const originalPrice=price;
+  const finalPrice=discountPercent?Math.round((originalPrice*(100-discountPercent)/100)*100)/100:originalPrice;
+  const hasOffer=freeDelivery||discountPercent>0;
+  const description=specs.length||extraDetails||hasOffer?'SOUQNA_PRODUCT_DETAILS_V1:'+JSON.stringify({specs,details:extraDetails,freeDelivery,discountPercent,originalPrice}):'';
   const files=Array.from(document.getElementById('sellerProductImage')?.files||[]);
   if(files.length>8)throw new Error('اختار 8 صور كحد أقصى.');
   const image_urls=[];
   for(const file of files)image_urls.push(await souqnaUploadProductImage(file));
   const image_url=image_urls[0]||null;
-  const row={owner_id:u.id,shop_id:shop.id,name,price,category:document.getElementById('sellerProductCategory')?.value.trim()||shop.category||'عام',description,image_url,image_urls};
+  const row={owner_id:u.id,shop_id:shop.id,name,price:finalPrice,category:document.getElementById('sellerProductCategory')?.value.trim()||shop.category||'عام',description,image_url,image_urls};
   const r=await fetch(SUPABASE_URL+'/rest/v1/products',{method:'POST',headers:souqnaAuthHeaders({'Content-Type':'application/json',Prefer:'return=representation'}),body:JSON.stringify(row)});
   const raw=await r.text();if(!r.ok)throw new Error(raw);
   const created=JSON.parse(raw)[0];if(!created?.id)throw new Error('لم يرجع الخادم بيانات المنتج بعد النشر.');
