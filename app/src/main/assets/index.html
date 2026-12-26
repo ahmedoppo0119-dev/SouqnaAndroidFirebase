@@ -2531,7 +2531,9 @@ async function souqnaLoadActivePromotions(){
    else if(p.payment_status==='paid'&&p.review_status==='approved')status='نشط';
    return '<article class="souqna-promotion-card"><div class="souqna-promotion-head"><b>'+esc(p.target_type==='product'?'منتج':p.target_type==='used'?'إعلان مستعمل':p.target_type==='crafts'?'خدمة حرفية':p.target_type==='couriers'?'مندوب توصيل':p.target_type==='cars'?'سيارة':p.target_type==='materials'?'مواد بناء':p.target_type==='realestate'?'عقار':p.target_type)+' #'+esc(p.target_id)+'</b><span class="souqna-promotion-status">'+status+'</span></div><div class="souqna-promotion-details"><span>'+money(p.amount_egp)+'</span><span>'+esc(p.duration_days)+' يوم</span>'+(p.ends_at?'<span>ينتهي '+new Date(p.ends_at).toLocaleDateString('ar-EG')+'</span>':'')+'</div>'+(p.review_note?'<div class="souqna-promotion-note">ملاحظة الإدارة: '+esc(p.review_note)+'</div>':'')+'<div class="souqna-promotion-metrics"><div><small>👁 المشاهدات</small><b>'+impressions+'</b></div><div><small>↗ النقرات</small><b>'+clicks+'</b></div><div><small>نسبة النقر</small><b>'+(impressions?Math.round(clicks/impressions*1000)/10:0)+'%</b></div></div></article>';
   }));
-  box.innerHTML=items.join('');
+  box.dataset.promotionsExpanded='false';
+  box.innerHTML=items.join('')+(items.length>5?'<button type="button" class="souqna-promotions-toggle" onclick="souqnaTogglePromotionList()" aria-expanded="false">أظهر الكل ('+items.length+')</button>':'');
+  souqnaApplyPromotionListLimit();
  }catch(e){
   console.error('Could not load account promotions',e);
   box.innerHTML='<div class="notice">تعذر تحميل حملاتك: '+esc(e?.message||'حدث خطأ أثناء تحميل البيانات.')+'<button class="add" style="margin-top:8px" onclick="souqnaLoadActivePromotions()">إعادة المحاولة</button></div>';
@@ -2539,6 +2541,21 @@ async function souqnaLoadActivePromotions(){
   if(controller){try{controller.abort();}catch(_){}}
  }
 }
+
+function souqnaApplyPromotionListLimit(){
+ const box=document.getElementById('activePromotionsList');if(!box)return;
+ const expanded=box.dataset.promotionsExpanded==='true';
+ const cards=box.querySelectorAll('.souqna-promotion-card');
+ cards.forEach((card,index)=>{card.style.setProperty('display',expanded||index<5?'block':'none','important');});
+ const toggle=box.querySelector('.souqna-promotions-toggle');
+ if(toggle){toggle.textContent=expanded?'عرض أقل':'أظهر الكل ('+cards.length+')';toggle.setAttribute('aria-expanded',expanded?'true':'false');}
+}
+function souqnaTogglePromotionList(){
+ const box=document.getElementById('activePromotionsList');if(!box)return;
+ box.dataset.promotionsExpanded=box.dataset.promotionsExpanded==='true'?'false':'true';
+ souqnaApplyPromotionListLimit();
+}
+
 function souqnaChangePreference(key,value){let p={language:'ar',theme:'light'};try{p=Object.assign(p,JSON.parse(localStorage.getItem('souqna_preferences')||'{}'));}catch(e){}if(key==='language')p.language=value;else if(key==='theme')p.theme=value;localStorage.setItem('souqna_preferences',JSON.stringify(p));applyAppPreferences();}
 function applyAppPreferences(){let p={language:'ar',theme:'light'};try{p=Object.assign(p,JSON.parse(localStorage.getItem('souqna_preferences')||'{}'));}catch(e){}const l=document.getElementById('appLanguage'),t=document.getElementById('appTheme');if(l)l.value=p.language;if(t)t.value=p.theme;const dark=p.theme==='dark'||(p.theme==='system'&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches);document.body.classList.toggle('souqna-dark',!!dark);document.documentElement.lang=p.language==='en'?'en':'ar';document.documentElement.dir='rtl';}
 function openSouqnaHelp(){const prior=document.getElementById('souqnaSupportDialog');if(prior)prior.remove();const m=document.createElement('div');m.id='souqnaSupportDialog';m.style.cssText='position:fixed;inset:0;z-index:3200;background:#10251bd9;display:grid;place-items:center;padding:14px';m.innerHTML='<section class="card" style="width:min(520px,100%);max-height:90vh;overflow:auto"><h3>مركز مساعدة سوقنا</h3><p class="muted">اكتب استفسارك وسيصل إلى لوحة إدارة سوقنا.</p><label>موضوع الطلب<input id="supportTopic" maxlength="120" value="استفسار عام"></label><label>رسالتك<textarea id="supportBody" rows="4" maxlength="5000" placeholder="اكتب تفاصيل المشكلة أو الاستفسار"></textarea></label><button class="checkout" onclick="sendSouqnaSupport()">إرسال إلى الإدارة</button><div id="supportMsg" class="muted"></div><div id="supportTicketList"></div><button class="add" style="background:#666" onclick="document.getElementById(&quot;souqnaSupportDialog&quot;).remove()">إغلاق</button></section>';document.body.appendChild(m);loadSouqnaSupportTickets();}
@@ -4538,4 +4555,15 @@ body.souqna-dark #settingsPage .souqna-promotion-metrics>div{background:#203229;
  #settingsPage .souqna-promotion-metrics small{font-size:10px!important}
  #settingsPage .souqna-promotion-metrics b{font-size:15px!important}
 }
+</style>
+
+<style id="souqna-promotions-show-five-toggle">
+#settingsPage .souqna-promotions-toggle{
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ width:100%!important;min-height:46px!important;margin:4px 0 2px!important;padding:10px 16px!important;
+ border:1px solid #d8bd63!important;border-radius:13px!important;
+ background:linear-gradient(110deg,#075b3b,#08764b)!important;color:#fff!important;
+ font:inherit!important;font-size:14px!important;font-weight:800!important;cursor:pointer!important;box-shadow:0 3px 9px #075b3b18!important;
+}
+#settingsPage .souqna-promotions-toggle:active{transform:scale(.99)}
 </style>
