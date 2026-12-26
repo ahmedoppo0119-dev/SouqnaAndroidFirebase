@@ -3356,21 +3356,37 @@ const souqnaOldEditMyAd=editMyAd;const constSouqnaOldDeleteMyAd=deleteMyAd;
 editMyAd=function(type,id){if(type==='product')return souqnaEditOwnedProduct(id).catch(e=>showToast('تعذر التعديل',e.message));return souqnaOldEditMyAd(type,id);};
 deleteMyAd=function(type,id){if(type==='product')return souqnaDeleteOwnedProduct(id);return constSouqnaOldDeleteMyAd(type,id);};
 addSellerProduct=async function(){
- const u=souqnaCurrentIdentity(),shop=currentSellerShop,msg=document.getElementById('sellerProductMsg');
- const name=document.getElementById('sellerProductName')?.value.trim(),price=Number(document.getElementById('sellerProductPrice')?.value);
+ const u=souqnaCurrentIdentity(),shop=currentSellerShop;
+ const name=(document.getElementById('sellerProductName')?.value||'').trim();
+ const price=Number(document.getElementById('sellerProductPrice')?.value);
+ const msg=document.getElementById('sellerProductMsg');
  if(!u||!shop){if(msg)msg.textContent='اختار المحل وسجّل الدخول أولًا.';return;}
  if(!name||!Number.isFinite(price)||price<0){if(msg)msg.textContent='اكتب اسم المنتج وسعرًا صحيحًا.';return;}
  try{
-  if(msg)msg.textContent='جاري رفع صور المنتج وحفظه...';
-  const files=Array.from(document.getElementById('sellerProductImage')?.files||[]);if(files.length>8)throw new Error('اختار 8 صور كحد أقصى.');const image_urls=[];for(const file of files)image_urls.push(await souqnaUploadProductImage(file));const image_url=image_urls[0]||null;
-  const specs=[...document.querySelectorAll('#sellerProductAttributes [data-shop-spec]')].map(x=>x.value.trim()).filter(Boolean);
-  const description=[document.getElementById('sellerProductDetails')?.value.trim(),...specs].filter(Boolean).join(' • ');
+  if(msg)msg.textContent='جاري رفع الصور وحفظ مواصفات المنتج...';
+  const specs=[...document.querySelectorAll('#sellerProductAttributes [data-shop-spec]')].map(input=>{
+   const value=String(input.value||'').trim();
+   const labelElement=input.closest('label');
+   const label=String(labelElement?.firstChild?.textContent||'').replace(/\s+/g,' ').trim();
+   return value?{label:label||'مواصفة',value}:null;
+  }).filter(Boolean);
+  const extraDetails=String(document.getElementById('sellerProductDetails')?.value||'').trim();
+  const description=specs.length||extraDetails?'SOUQNA_PRODUCT_DETAILS_V1:'+JSON.stringify({specs,details:extraDetails}):'';
+  const files=Array.from(document.getElementById('sellerProductImage')?.files||[]);
+  if(files.length>8)throw new Error('اختار 8 صور كحد أقصى.');
+  const image_urls=[];
+  for(const file of files)image_urls.push(await souqnaUploadProductImage(file));
+  const image_url=image_urls[0]||null;
   const row={owner_id:u.id,shop_id:shop.id,name,price,category:document.getElementById('sellerProductCategory')?.value.trim()||shop.category||'عام',description,image_url,image_urls};
-  const r=await fetch(SUPABASE_URL+'/rest/v1/products',{method:'POST',headers:souqnaAuthHeaders({'Content-Type':'application/json',Prefer:'return=representation'}),body:JSON.stringify(row)}),raw=await r.text();if(!r.ok)throw new Error(raw);
-  const created=JSON.parse(raw)[0];if(created)products.unshift(created);
+  const r=await fetch(SUPABASE_URL+'/rest/v1/products',{method:'POST',headers:souqnaAuthHeaders({'Content-Type':'application/json',Prefer:'return=representation'}),body:JSON.stringify(row)});
+  const raw=await r.text();if(!r.ok)throw new Error(raw);
+  const created=JSON.parse(raw)[0];if(!created?.id)throw new Error('لم يرجع الخادم بيانات المنتج بعد النشر.');
+  products.unshift(created);
   ['sellerProductName','sellerProductPrice','sellerProductCategory','sellerProductDetails','sellerProductImage'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
-  if(msg)msg.textContent='تمت إضافة المنتج بنجاح ✓';renderSellerProducts();applyLocationFilter();loadMyAds();
- }catch(e){if(msg)msg.textContent='تعذر إضافة المنتج: '+e.message;}
+  document.querySelectorAll('#sellerProductAttributes [data-shop-spec]').forEach(input=>input.value='');
+  if(msg)msg.textContent='تم نشر المنتج وحفظ كل المواصفات بعناوينها ✓';
+  renderSellerProducts();applyLocationFilter();loadMyAds();
+ }catch(e){if(msg)msg.textContent='تعذر إضافة المنتج: '+(e.message||e);}
 };
 syncOrdersFromDB= (function(original){return async function(){
  const ok=await original();if(ok){dbCustomerOrders=souqnaSortNewest(dbCustomerOrders);dbOrders=souqnaSortNewest(dbOrders);}return ok;
