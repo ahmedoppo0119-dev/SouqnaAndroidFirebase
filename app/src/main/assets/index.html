@@ -4434,3 +4434,27 @@ body.home-header-visible #homePage .barq-hero-art .barq-cart{
 #restaurantsPage .shop-card-image{width:54px;height:54px;object-fit:cover;border-radius:13px}
 #restaurantsPage .products{grid-template-columns:repeat(2,minmax(0,1fr))}
 </style>
+
+<script id="souqna-settings-promotions-trigger">
+(function(){
+ let queued=false;
+ function queuePromotionLoad(){
+  const page=document.getElementById('settingsPage');
+  if(!page||!page.classList.contains('active')||queued)return;
+  queued=true;
+  setTimeout(function(){
+   queued=false;
+   if(!page.classList.contains('active'))return;
+   if(typeof window.souqnaLoadActivePromotions==='function')window.souqnaLoadActivePromotions();
+  },250);
+ }
+ const page=document.getElementById('settingsPage');
+ if(page&&typeof MutationObserver!=='undefined'){
+  const observer=new MutationObserver(queuePromotionLoad);
+  observer.observe(page,{attributes:true,attributeFilter:['class']});
+ }
+ document.getElementById('navSettings')?.addEventListener('click',queuePromotionLoad,true);
+ document.addEventListener('visibilitychange',queuePromotionLoad);
+ if(page?.classList.contains('active'))queuePromotionLoad();
+})();
+</script>
