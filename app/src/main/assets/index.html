@@ -2529,7 +2529,7 @@ async function souqnaLoadActivePromotions(){
    else if(p.payment_status==='paid'&&p.review_status==='approved'&&starts>now)status='مجدول';
    else if(p.payment_status==='paid'&&p.review_status==='approved'&&ends&&ends<=now)status='منتهي';
    else if(p.payment_status==='paid'&&p.review_status==='approved')status='نشط';
-   return '<div class="order" style="margin:8px 0"><b>'+esc(p.target_type==='product'?'منتج':p.target_type==='used'?'إعلان مستعمل':p.target_type==='crafts'?'خدمة حرفية':p.target_type==='couriers'?'مندوب توصيل':p.target_type==='cars'?'سيارة':p.target_type==='materials'?'مواد بناء':p.target_type==='realestate'?'عقار':p.target_type)+' #'+esc(p.target_id)+'</b><div class="muted">الحالة: <b>'+status+'</b></div><div class="muted">'+money(p.amount_egp)+' • '+esc(p.duration_days)+' يوم'+(p.ends_at?' • ينتهي '+new Date(p.ends_at).toLocaleString('ar-EG'):'')+'</div>'+(p.review_note?'<div class="muted">ملاحظة الإدارة: '+esc(p.review_note)+'</div>':'')+'<div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:7px;font-size:13px"><span>👁 المشاهدات: <b>'+impressions+'</b></span><span>↗ النقرات: <b>'+clicks+'</b></span><span>نسبة النقر: <b>'+(impressions?Math.round(clicks/impressions*1000)/10:0)+'%</b></span></div></div>';
+   return '<article class="souqna-promotion-card"><div class="souqna-promotion-head"><b>'+esc(p.target_type==='product'?'منتج':p.target_type==='used'?'إعلان مستعمل':p.target_type==='crafts'?'خدمة حرفية':p.target_type==='couriers'?'مندوب توصيل':p.target_type==='cars'?'سيارة':p.target_type==='materials'?'مواد بناء':p.target_type==='realestate'?'عقار':p.target_type)+' #'+esc(p.target_id)+'</b><span class="souqna-promotion-status">'+status+'</span></div><div class="souqna-promotion-details"><span>'+money(p.amount_egp)+'</span><span>'+esc(p.duration_days)+' يوم</span>'+(p.ends_at?'<span>ينتهي '+new Date(p.ends_at).toLocaleDateString('ar-EG')+'</span>':'')+'</div>'+(p.review_note?'<div class="souqna-promotion-note">ملاحظة الإدارة: '+esc(p.review_note)+'</div>':'')+'<div class="souqna-promotion-metrics"><div><small>👁 المشاهدات</small><b>'+impressions+'</b></div><div><small>↗ النقرات</small><b>'+clicks+'</b></div><div><small>نسبة النقر</small><b>'+(impressions?Math.round(clicks/impressions*1000)/10:0)+'%</b></div></div></article>';
   }));
   box.innerHTML=items.join('');
  }catch(e){
@@ -4458,3 +4458,21 @@ body.home-header-visible #homePage .barq-hero-art .barq-cart{
  if(page?.classList.contains('active'))queuePromotionLoad();
 })();
 </script>
+
+<style id="souqna-promotion-cards-polish">
+#settingsPage #activePromotionsList{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:10px!important;width:100%!important;min-width:0!important;max-width:100%!important;padding:12px!important;box-sizing:border-box!important}
+#settingsPage #activePromotionsList>.souqna-promotion-card{display:block!important;width:100%!important;min-width:0!important;max-width:100%!important;margin:0!important;padding:13px 14px!important;border:1px solid #e6dfc8!important;border-radius:16px!important;background:linear-gradient(145deg,#fff 0%,#fffdf7 100%)!important;box-shadow:0 3px 12px rgba(25,65,45,.06)!important;box-sizing:border-box!important}
+#settingsPage .souqna-promotion-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;color:#174c36;font-size:15px;line-height:1.5}
+#settingsPage .souqna-promotion-status{display:inline-flex;align-items:center;justify-content:center;padding:5px 10px;border-radius:20px;background:#e8f5ed;color:#087447;font-size:12px;font-weight:800;white-space:nowrap}
+#settingsPage .souqna-promotion-details{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;margin-top:9px;color:#68776d;font-size:13px;line-height:1.6}
+#settingsPage .souqna-promotion-details span:first-child{color:#9a7620;font-weight:800}
+#settingsPage .souqna-promotion-note{margin-top:8px;padding:8px 10px;border-radius:10px;background:#fff8e8;color:#78612b;font-size:12px;line-height:1.6}
+#settingsPage .souqna-promotion-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:11px}
+#settingsPage .souqna-promotion-metrics>div{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;padding:8px 4px;border:1px solid #edf0e8;border-radius:11px;background:#f8faf6;text-align:center}
+#settingsPage .souqna-promotion-metrics small{color:#718077;font-size:11px;line-height:1.4}
+#settingsPage .souqna-promotion-metrics b{color:#075239;font-size:16px}
+body.souqna-dark #settingsPage .souqna-promotion-card{background:#1a2921!important;border-color:#40594b!important}
+body.souqna-dark #settingsPage .souqna-promotion-head,body.souqna-dark #settingsPage .souqna-promotion-metrics b{color:#e6eee9}
+body.souqna-dark #settingsPage .souqna-promotion-metrics>div{background:#203229;border-color:#40594b}
+@media(max-width:380px){#settingsPage .souqna-promotion-card{padding:11px!important}#settingsPage .souqna-promotion-metrics{gap:5px}#settingsPage .souqna-promotion-metrics small{font-size:10px}}
+</style>
