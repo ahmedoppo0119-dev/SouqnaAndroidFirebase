@@ -1463,18 +1463,24 @@ function openProductDetails(id){
  const imageUrls=[...new Set([...(Array.isArray(p.image_urls)?p.image_urls:[]),p.image_url].filter(Boolean))].slice(0,8);
  const image=souqnaGalleryMarkup(imageUrls,'souqna-detail-gallery').replace('<img ','<img class="souqna-product-detail-image" ');
  const phone=String(p.phone||shop?.phone||'').trim(),description=String(p.description||'').trim();
- const lines=description.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
- const specs=lines.map(line=>{
-  const split=line.indexOf(':');
-  if(split>0)return '<div class="souqna-product-spec-row"><b>'+esc(line.slice(0,split).trim())+'</b><span>'+esc(line.slice(split+1).trim())+'</span></div>';
-  return '<div class="souqna-product-spec-row"><span style="width:100%;text-align:start">'+esc(line)+'</span></div>';
- }).join('');
+ let specs=[],extraDetails=description;
+ const marker='SOUQNA_PRODUCT_DETAILS_V1:';
+ if(description.startsWith(marker)){
+  try{const parsed=JSON.parse(description.slice(marker.length));specs=Array.isArray(parsed.specs)?parsed.specs:[];extraDetails=String(parsed.details||'');}catch(e){extraDetails=description;}
+ }else{
+  const lines=description.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+  const labelled=lines.map(line=>{const split=line.indexOf(':');return split>0?{label:line.slice(0,split).trim(),value:line.slice(split+1).trim()}:null;});
+  if(labelled.length&&labelled.every(Boolean)){specs=labelled;extraDetails='';}
+ }
+ const specsHtml=specs.filter(x=>x&&String(x.value||'').trim()).map(x=>'<div class="souqna-product-spec-row"><b>'+esc(String(x.label||'مواصفة'))+'</b><span>'+esc(String(x.value))+'</span></div>').join('');
  modal.innerHTML='<section class="souqna-product-detail-panel" role="dialog" aria-modal="true" aria-label="تفاصيل المنتج">'+
   '<div class="souqna-product-detail-head"><b>تفاصيل المنتج</b><button class="souqna-product-detail-close" type="button" aria-label="إغلاق">×</button></div>'+
   image+'<h2 style="margin-top:14px">'+esc(p.name)+'</h2>'+
   '<div class="muted" style="margin-top:7px">'+esc(shop?.name||'إعلان مباشر')+'</div>'+
   '<div class="souqna-product-detail-price">'+money(p.price)+'</div>'+
-  (specs?'<div class="souqna-product-specs">'+specs+'</div>':'<div class="muted" style="margin:10px 0">لم يضف البائع مواصفات تفصيلية لهذا المنتج.</div>')+
+  (specsHtml?'<div class="souqna-product-specs"><h3 style="margin:4px 0;color:#174b32">مواصفات المنتج</h3>'+specsHtml+'</div>':'')+
+  (extraDetails?'<div class="souqna-product-extra-details" style="white-space:pre-wrap;line-height:1.8;padding:12px;border:1px solid #e4eadf;border-radius:12px;background:#f8faf6;margin:12px 0">'+esc(extraDetails)+'</div>':'')+
+  (!specsHtml&&!extraDetails?'<div class="muted" style="margin:10px 0">لم يضف البائع مواصفات تفصيلية لهذا المنتج.</div>':'')+
   (p.category?'<div class="muted" style="margin-top:10px">القسم: '+esc(p.category)+'</div>':'')+
   (phone?'<div style="margin-top:10px">📞 رقم التواصل: <b>'+esc(phone)+'</b></div>':'')+
   '<div class="souqna-product-detail-actions"><button class="checkout souqna-detail-add" style="margin-top:0">أضف للسلة</button>'+
@@ -2086,11 +2092,12 @@ async function addSellerProduct(){
  try{
   const specLines=[...document.querySelectorAll('#sellerProductAttributes [data-shop-spec]')].map(input=>{
    const value=String(input.value||'').trim();
-   const label=String(input.closest('label')?.childNodes?.[0]?.textContent||'مواصفة').trim();
-   return value?label+': '+value:'';
+   const labelElement=input.closest('label');
+   const label=String(labelElement?.firstChild?.textContent||labelElement?.textContent||'مواصفة').trim();
+   return value?{label:label.replace(/\s+/g,' '),value}:null;
   }).filter(Boolean);
   const extraDetails=String(document.getElementById('sellerProductDetails')?.value||'').trim();
-  const description=[...specLines,extraDetails].filter(Boolean).join('\n');
+  const description=specLines.length||extraDetails? 'SOUQNA_PRODUCT_DETAILS_V1:'+JSON.stringify({specs:specLines,details:extraDetails}):'';
   const payload={name,price,category:document.getElementById('sellerProductCategory')?.value||shop.category||'shops',shop_id:shop.id};
   if(description)payload.description=description;
   const r=await fetch(SUPABASE_URL+'/rest/v1/products',{method:'POST',headers:sellerAuthHeaders({'Content-Type':'application/json',Prefer:'return=representation'}),body:JSON.stringify(payload)});
