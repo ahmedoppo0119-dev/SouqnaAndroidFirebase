@@ -18,6 +18,7 @@ import android.webkit.WebChromeClient;
 import android.webkit.WebChromeClient.FileChooserParams;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
+import android.webkit.WebViewClient;
 import android.webkit.ValueCallback;
 import android.widget.Toast;
 
@@ -50,6 +51,7 @@ public class MainActivity extends AppCompatActivity {
     private static final ExecutorService UPDATE_EXECUTOR = Executors.newSingleThreadExecutor();
 
     private WebView webView;
+    private JSONObject pendingNotificationData;
     private ValueCallback<Uri[]> filePathCallback;
     private static final int FILE_CHOOSER_REQUEST = 1002;
     private AlertDialog forceUpdateDialog;
@@ -62,6 +64,14 @@ public class MainActivity extends AppCompatActivity {
         createNotificationChannels();
 
         webView = new WebView(this);
+        queueNotificationIntent(getIntent());
+        webView.setWebViewClient(new WebViewClient() {
+            @Override
+            public void onPageFinished(WebView view, String url) {
+                super.onPageFinished(view, url);
+                dispatchPendingNotification();
+            }
+        });
         webView.setVisibility(View.INVISIBLE);
         setContentView(webView);
 
@@ -111,6 +121,32 @@ public class MainActivity extends AppCompatActivity {
                         .putString("fcm_token", token).apply());
 
         checkUpdatePolicy(true);
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        queueNotificationIntent(intent);
+        dispatchPendingNotification();
+    }
+
+    private void queueNotificationIntent(Intent intent) {
+        if (intent == null) return;
+        String raw = intent.getStringExtra("souqna_notification_data");
+        if (raw == null || raw.isEmpty()) return;
+        try { pendingNotificationData = new JSONObject(raw); }
+        catch (Exception ignored) { pendingNotificationData = null; }
+    }
+
+    private void dispatchPendingNotification() {
+        if (webView == null || pendingNotificationData == null || webView.getUrl() == null) return;
+        final String payload = pendingNotificationData.toString();
+        pendingNotificationData = null;
+        webView.evaluateJavascript(
+                "if(window.souqnaOpenNotificationFromNative){window.souqnaOpenNotificationFromNative(" + JSONObject.quote(payload) + ");}",
+                null
+        );
     }
 
     @Override
