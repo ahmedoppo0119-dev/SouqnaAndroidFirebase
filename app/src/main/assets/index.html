@@ -992,6 +992,15 @@ body.home-header-visible .souqna-header .search button{
 body:not(.home-header-visible) .souqna-header{position:relative!important;top:auto!important}
 @media(prefers-reduced-motion:reduce){body.home-header-visible .souqna-header{scroll-behavior:auto}}
 </style>
+<style id="souqna-floating-context-search">
+/* Compact contextual search: appears only after leaving the original green home header. */
+#souqnaFloatingSearch{position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);left:14px;right:14px;z-index:120;display:flex;align-items:center;gap:8px;padding:7px 9px 7px 14px;background:rgba(255,255,255,.97);border:1px solid #d8e7dd;border-radius:18px;box-shadow:0 5px 20px rgba(0,45,28,.17);transform:translateY(-150%);opacity:0;pointer-events:none;transition:transform .2s ease,opacity .18s ease;backdrop-filter:blur(12px)}
+#souqnaFloatingSearch.visible{transform:translateY(0);opacity:1;pointer-events:auto}
+#souqnaFloatingSearch input{flex:1;min-width:0;border:0!important;outline:0!important;background:transparent!important;padding:9px 5px!important;font:inherit;font-size:14px!important;color:#173d2b}
+#souqnaFloatingSearch button{width:38px;height:38px;flex:0 0 38px;border:0;border-radius:12px;background:#087847;color:#fff;font-size:22px}
+#souqnaFloatingSearch .sq-search-scope{font-size:10px;color:#668174;white-space:nowrap;max-width:74px;overflow:hidden;text-overflow:ellipsis}
+@media(prefers-reduced-motion:reduce){#souqnaFloatingSearch{transition:none}}
+</style>
 </head>
 <body class="auth-locked home-header-visible">
 <header class="souqna-header">
@@ -1007,6 +1016,12 @@ body:not(.home-header-visible) .souqna-header{position:relative!important;top:au
   </div>
   <div class="search"><input id="search" placeholder="ابحث عن منتج أو محل أو خدمة..." onkeydown="if(event.key==='Enter')doSearch()"><button aria-label="بحث" onclick="doSearch()">⌕</button></div>
 </header>
+<div id="souqnaFloatingSearch" aria-label="بحث سريع">
+ <span class="sq-search-scope" id="souqnaSearchScope">سوقنا</span>
+ <input id="souqnaFloatingSearchInput" type="search" placeholder="ابحث في سوقنا..." autocomplete="off" onkeydown="if(event.key==='Enter'){event.preventDefault();souqnaRunFloatingSearch()}">
+ <button type="button" aria-label="بحث" onclick="souqnaRunFloatingSearch()">⌕</button>
+</div>
+
 
 <div id="toastWrap" class="toast-wrap"></div>
 <main>
@@ -2378,19 +2393,39 @@ function souqnaRenderProducts(id,list,empty){
 }
 function souqnaRenderCategoryShops(id,kind){const el=document.getElementById(id);if(!el)return;const rows=shops.filter(sh=>souqnaClassify([sh.name,sh.category,sh.description].join(' '))===kind);renderShops(rows,id,'لا توجد محلات مسجلة في هذا القسم حتى الآن.');}
 function openSouqnaCategory(kind){if(kind==='electronics'||kind==='pharmacy'){showPage(kind);souqnaRenderCategoryShops(kind==='electronics'?'electronicsShops':'pharmacyShops',kind);souqnaRenderProducts(kind==='electronics'?'electronicsProducts':'pharmacyProducts',products.filter(p=>souqnaProductIn(p,kind)),'لا توجد منتجات منشورة في هذا القسم حتى الآن.');return;}if(kind==='clothing'||kind==='cosmetics'){const input=document.getElementById('search');if(input)input.value=kind==='clothing'?'ملابس':'مستحضرات تجميل';doSearch();return;}if(kind==='supermarket'||kind==='produce'){document.getElementById('search').value=kind==='supermarket'?'سوبر ماركت':'خضار';doSearch();}}
+function souqnaSearchTokens(q){
+ const normalized=souqnaNorm(q).replace(/[ًٌٍَُِّْـ]/g,'').replace(/[ؤئ]/g,'ء').replace(/[^\p{L}\p{N}\s]/gu,' ');
+ const stop=new Set(['محل','محلات','متجر','متاجر','قسم','منتج','منتجات','في','من','عن','على','الى','الي','و','shop','store','the']);
+ return normalized.split(/\s+/).filter(t=>t.length>1&&!stop.has(t));
+}
+function souqnaSearchMatch(values,tokens){
+ const text=souqnaNorm(values.filter(v=>v!=null&&String(v).trim()!=='').join(' ')).replace(/[ًٌٍَُِّْـ]/g,'').replace(/[ؤئ]/g,'ء');
+ return tokens.length?tokens.every(token=>text.includes(token)):false;
+}
 async function doSearch(){
- const input=document.getElementById('search');const q=(input?.value||'').trim();if(!q){showPage('home');applyLocationFilter();return;}
- const categoryTerm=souqnaClassify(q);
- const productHits=products.filter(p=>[p.name,p.category,p.description].some(v=>souqnaHas(v,q))||(categoryTerm&&souqnaProductIn(p,categoryTerm)));
- const shopHits=shops.filter(x=>[x.name,x.category,x.description].some(v=>souqnaHas(v,q))||(categoryTerm&&souqnaClassify([x.name,x.category,x.description].join(' '))===categoryTerm));
- const rule=souqnaClassify(q)||(productHits[0]?souqnaClassify(productHits[0].category):'')||(shopHits[0]?souqnaClassify(shopHits[0].category):'');
- if(rule==='electronics'||rule==='pharmacy'){showPage(rule);souqnaRenderCategoryShops(rule==='electronics'?'electronicsShops':'pharmacyShops',rule);const hits=products.filter(p=>souqnaProductIn(p,rule)&&(souqnaClassify(q)===rule||[p.name,p.category,p.description].some(v=>souqnaHas(v,q))));souqnaRenderProducts(rule==='electronics'?'electronicsProducts':'pharmacyProducts',hits,'لا توجد نتائج مطابقة في هذا القسم.');return;}
- if(['used','cars','materials','realestate','crafts','couriers'].includes(rule)){const cfg=souqnaSearchFeatureTables.find(x=>x.page===rule);showPage(rule);await loadFeature(rule);const el=document.getElementById(cfg.list);if(el){const cards=Array.from(el.children);let shown=0;cards.forEach(card=>{const ok=souqnaClassify(q)===rule||souqnaHas(card.textContent,q);card.style.display=ok?'':'none';if(ok)shown++;});if(cards.length&&shown===0)el.innerHTML='<div class="empty">لا توجد نتائج مطابقة في هذا القسم.</div>';}return;}
- const featureHits=await Promise.all(souqnaSearchFeatureTables.map(async cfg=>{try{const rows=await api(cfg.table,'?select=*&order=created_at.desc&limit=100');return {label:cfg.label,rows:rows.filter(row=>Object.values(row).some(v=>typeof v==='string'&&souqnaHas(v,q)))};}catch(e){return {label:cfg.label,rows:[]};}}));
- const groups=[];if(productHits.length)groups.push({label:'المنتجات',rows:productHits.map(p=>({title:p.name,sub:(shops.find(x=>String(x.id)===String(p.shop_id))||{}).name||'محل',price:p.price,product:p}))});if(shopHits.length)groups.push({label:'المحلات',rows:shopHits.map(x=>({title:x.name,sub:x.category||'محل',shop:x}))});
- featureHits.forEach(g=>{if(g.rows.length)groups.push({label:g.label,rows:g.rows.map(x=>({title:x.title||x.name||g.label,sub:[x.category,x.governorate,x.area].filter(Boolean).join(' • '),price:x.price,phone:x.phone}))});});
- document.getElementById('searchResultsTitle').textContent='نتائج البحث: '+q;document.getElementById('searchResultsSummary').textContent='بحثنا في المنتجات والمحلات والإعلانات والخدمات والأقسام المتاحة.';
- const out=document.getElementById('searchResultsList');out.innerHTML=groups.length?groups.map(g=>'<section class="search-result-group"><h3>'+esc(g.label)+'</h3><div class="grid">'+g.rows.map(x=>{if(x.product){const p=x.product;const img=(Array.isArray(p.image_urls)?p.image_urls.find(Boolean):'')||p.image_url||'';return '<article class="card search-product-card" onclick="openProductDetails(\''+esc(p.id)+'\')"><div class="search-product-image">'+(img?'<img src="'+esc(img)+'" alt="'+esc(p.name)+'" loading="lazy" onerror="this.parentElement.innerHTML=\'<span>📦</span>\'">':'<span>📦</span>')+'</div><div class="search-product-body"><div class="name">'+esc(x.title)+'</div><div class="muted">'+esc(x.sub)+'</div><div class="search-product-offers">'+souqnaProductOfferBadges(p)+'</div><div class="price">'+souqnaProductPriceDisplay(p)+'</div><button class="add" onclick="event.stopPropagation();addToCart(\''+esc(p.id)+'\')">+ أضف للعربة</button></div></article>';}if(x.shop)return '<div class="card shop" onclick="openShop(\''+esc(x.shop.id)+'\')"><div class="name">'+esc(x.title)+'</div><div class="muted">'+esc(x.sub)+'</div></div>';return '<div class="card"><div class="name">'+esc(x.title)+'</div><div class="muted">'+esc(x.sub)+'</div>'+(x.price!=null?'<div class="price">'+money(x.price)+'</div>':'')+(x.phone?'<div>📞 '+esc(x.phone)+'</div>':'')+'</div>';}).join('')+'</div></section>').join(''):'<div class="empty">لا توجد نتائج مطابقة. جرّب كلمة أخرى.</div>';showPage('searchResults');
+ const input=document.getElementById('search'),q=(input?.value||'').trim();
+ if(!q){showPage('home');applyLocationFilter();return;}
+ const tokens=souqnaSearchTokens(q);
+ if(!tokens.length){document.getElementById('searchResultsTitle').textContent='نتائج البحث: '+q;document.getElementById('searchResultsList').innerHTML='<div class="empty">اكتب اسم محل أو منتج أو قسم أو سعر للبحث.</div>';showPage('searchResults');return;}
+ const shopById=new Map(shops.map(x=>[String(x.id),x]));
+ const productHits=products.filter(p=>{const sh=shopById.get(String(p.shop_id))||{};return souqnaSearchMatch([p.name,p.category,p.description,p.price,p.phone,sh.name,sh.category,sh.description,sh.address,sh.phone],tokens);});
+ const shopHits=shops.filter(x=>souqnaSearchMatch([x.name,x.category,x.description,x.address,x.phone,x.governorate,x.area],tokens));
+ const featureHits=await Promise.all(souqnaSearchFeatureTables.map(async cfg=>{try{const rows=await api(cfg.table,'?select=*&order=created_at.desc&limit=200');return {label:cfg.label,rows:rows.filter(row=>souqnaSearchMatch(Object.values(row),tokens))};}catch(e){console.warn('Search skipped table '+cfg.table,e);return {label:cfg.label,rows:[]};}}));
+ const groups=[];
+ if(shopHits.length)groups.push({label:'المحلات',rows:shopHits.map(x=>({title:x.name,sub:[x.category,x.address,x.area].filter(Boolean).join(' • '),shop:x}))});
+ if(productHits.length)groups.push({label:'المنتجات',rows:productHits.map(p=>({title:p.name,sub:(shopById.get(String(p.shop_id))||{}).name||'إعلان مباشر',price:p.price,product:p}))});
+ featureHits.forEach(g=>{if(g.rows.length)groups.push({label:g.label,rows:g.rows.map(x=>({title:x.title||x.name||x.product_name||g.label,sub:[x.category,x.governorate,x.area,x.description].filter(Boolean).join(' • '),price:x.price??x.amount,phone:x.phone}))});});
+ const categoryMatches=[...new Set([...shops.map(x=>x.category),...products.map(x=>x.category)].filter(Boolean))].filter(c=>souqnaSearchMatch([c],tokens));
+ if(categoryMatches.length)groups.push({label:'الأقسام',rows:categoryMatches.map(c=>({title:c,sub:'قسم متاح في سوقنا'}))});
+ document.getElementById('searchResultsTitle').textContent='نتائج البحث: '+q;
+ document.getElementById('searchResultsSummary').textContent='بحثنا في جميع المحلات والمنتجات والأقسام والإعلانات والخدمات، بما فيها الأسعار وبيانات التواصل.';
+ const out=document.getElementById('searchResultsList');
+ out.innerHTML=groups.length?groups.map(g=>'<section class="search-result-group"><h3>'+esc(g.label)+'</h3><div class="grid">'+g.rows.map(x=>{
+  if(x.product){const p=x.product,img=(Array.isArray(p.image_urls)?p.image_urls.find(Boolean):'')||p.image_url||'';return '<article class="card search-product-card" onclick="openProductDetails(\''+esc(p.id)+'\')"><div class="search-product-image">'+(img?'<img src="'+esc(img)+'" alt="'+esc(p.name)+'" loading="lazy" onerror="this.parentElement.innerHTML=\'<span>📦</span>\'">':'<span>📦</span>')+'</div><div class="search-product-body"><div class="name">'+esc(x.title)+'</div><div class="muted">'+esc(x.sub)+'</div><div class="search-product-offers">'+souqnaProductOfferBadges(p)+'</div><div class="price">'+souqnaProductPriceDisplay(p)+'</div><button class="add" onclick="event.stopPropagation();addToCart(\''+esc(p.id)+'\')">+ أضف للعربة</button></div></article>';}
+  if(x.shop)return '<div class="card shop" onclick="openShop(\''+esc(x.shop.id)+'\')"><div class="name">'+esc(x.title)+'</div><div class="muted">'+esc(x.sub)+'</div></div>';
+  return '<div class="card"><div class="name">'+esc(x.title)+'</div><div class="muted">'+esc(x.sub)+'</div>'+(x.price!=null?'<div class="price">'+money(x.price)+'</div>':'')+(x.phone?'<div>📞 '+esc(x.phone)+'</div>':'')+'</div>';
+ }).join('')+'</div></section>').join(''):'<div class="empty">لا توجد نتائج مطابقة في سوقنا. جرّب اسمًا أو كلمة أخرى.</div>';
+ showPage('searchResults');
 }
 const featureConfig={used:{table:'used_listings',list:'usedList',images:'usedImages',preview:'usedImagesPreview',title:'usedTitle',price:'usedPrice',phone:'usedPhone',gov:'usedGov',area:'usedArea',desc:'usedDesc',msg:'usedMsg'},crafts:{table:'craftspeople',list:'craftsList',title:'craftName',type:'craftType',phone:'craftPhone',gov:'craftGov',area:'craftArea',desc:'craftDesc',msg:'craftsMsg'},couriers:{table:'local_couriers',list:'couriersList',title:'courierName',phone:'courierPhone',gov:'courierGov',area:'courierArea',vehicle:'courierVehicle',fee:'courierFee',msg:'couriersMsg'},cars:{table:'car_listings',list:'carsList',images:'carImages',preview:'carImagesPreview',title:'carTitle',type:'carCategory',price:'carPrice',phone:'carPhone',gov:'carGov',area:'carArea',desc:'carDesc',msg:'carsMsg'},materials:{table:'material_listings',list:'materialsList',images:'materialImages',preview:'materialImagesPreview',title:'materialTitle',type:'materialCategory',price:'materialPrice',phone:'materialPhone',gov:'materialGov',area:'materialArea',desc:'materialDesc',msg:'materialsMsg'},realestate:{table:'real_estate_listings',list:'realestateList',images:'estateImages',preview:'estateImagesPreview',title:'estateTitle',type:'estateCategory',price:'estatePrice',phone:'estatePhone',gov:'estateGov',area:'estateArea',desc:'estateDesc',msg:'realestateMsg'}};
 function activeUser(){const s=customerSession?.access_token?customerSession:null;return s?.access_token?{id:s.user_id,email:s.email,token:s.access_token}:null;}
@@ -4168,6 +4203,58 @@ document.addEventListener('DOMContentLoaded',async()=>{await Promise.all([loadSo
 #sqVerifyState,#sqVerifyChoices{min-width:0;max-width:100%;overflow-wrap:anywhere;word-break:break-word;}
 #souqnaWalletMount,#souqnaShopVerificationCard{width:100%;min-width:0;max-width:100%;}
 </style>
+
+<script id="souqna-floating-context-search-js">
+(function(){
+ const bar=document.getElementById('souqnaFloatingSearch');
+ const input=document.getElementById('souqnaFloatingSearchInput');
+ if(!bar||!input)return;
+ let lastActivePage='home',lastScrollY=0;
+ const pageLabels={home:'سوقنا',searchResults:'نتائج القسم',electronics:'الإلكترونيات',pharmacy:'الصيدلية',used:'المستعمل',cars:'السيارات',materials:'الخامات',realestate:'العقارات',crafts:'الحرف',couriers:'التوصيل',shop:'المحل'};
+ function activePage(){const p=document.querySelector('.page.active');return p?.id?.replace(/Page$/,'')||'home';}
+ function update(){
+  const page=activePage(),y=window.scrollY||document.documentElement.scrollTop||0;
+  const home=page==='home';
+  const show=home?y>190:!['cart','orders','account','settings','payments','seller','sellerOrders','wallet','addAd'].includes(page);
+  bar.classList.toggle('visible',show);
+  const mainSearchValue=document.getElementById('search')?.value||'';const inferredScope=page==='searchResults'?(souqnaClassify(mainSearchValue)==='produce'?'خضار وفاكهة':souqnaClassify(mainSearchValue)==='supermarket'?'سوبر ماركت':'نتائج البحث'):(pageLabels[page]||'هذا القسم');document.getElementById('souqnaSearchScope').textContent=inferredScope;
+  if(page!==lastActivePage){input.value='';souqnaRestoreScopedSearch();lastActivePage=page;}
+  lastScrollY=y;
+ }
+ window.addEventListener('scroll',update,{passive:true});
+ const observer=new MutationObserver(update);
+ observer.observe(document.querySelector('main'),{subtree:true,attributes:true,attributeFilter:['class']});
+ window.souqnaRunFloatingSearch=function(){
+  const q=input.value.trim(),page=activePage();
+  const mainInput=document.getElementById('search');
+  if(mainInput)mainInput.value=q;
+  if(!q){souqnaRestoreScopedSearch();if(page==='home')applyLocationFilter();return;}
+  if(page==='home'){doSearch();return;}
+  const root=document.getElementById(page+'Page');
+  if(!root)return;
+  const containers=[...root.querySelectorAll('.products,.grid,[id$="List"],.search-results-list')];
+  const cards=[...new Set(containers.flatMap(c=>[...c.children]))].filter(el=>!el.matches('.empty,.notice,[data-sq-search-empty]'));
+  let shown=0;
+  cards.forEach(card=>{const ok=(card.textContent||'').toLocaleLowerCase().includes(q.toLocaleLowerCase());card.style.display=ok?'':'none';if(ok)shown++;});
+  root.querySelectorAll('[data-sq-search-empty]').forEach(el=>el.remove());
+  if(cards.length&&shown===0){
+   const empty=document.createElement('div');empty.className='empty';empty.dataset.sqSearchEmpty='1';empty.textContent='لا توجد نتائج مطابقة داخل هذا القسم.';root.appendChild(empty);
+  }
+ };
+ window.souqnaRestoreScopedSearch=function(){
+  document.querySelectorAll('.page [data-sq-search-empty]').forEach(el=>el.remove());
+  document.querySelectorAll('.page.active .products>*,.page.active .grid>*,.page.active [id$="List"]>*').forEach(el=>{el.style.display='';});
+ };
+ const originalShowPage=window.showPage;
+ if(typeof originalShowPage==='function'){
+  window.showPage=function(page){souqnaRestoreScopedSearch();input.value='';const r=originalShowPage.apply(this,arguments);setTimeout(update,0);return r;};
+ }
+ window.addEventListener('resize',update,{passive:true});
+ document.addEventListener('DOMContentLoaded',update);
+ setTimeout(update,0);
+})();
+</script>
+
 </body>
 </html>
 
