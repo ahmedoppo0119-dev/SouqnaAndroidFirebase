@@ -999,18 +999,7 @@ body:not(.home-header-visible) .souqna-header{position:relative!important;top:au
   <div class="barq-hero-art" aria-hidden="true">
     <div class="barq-lightning">⚡</div>
     <div class="barq-bags"><span class="bag bag-gold"></span><span class="bag bag-green"></span></div>
-    <svg class="barq-cart" viewBox="0 0 360 250" role="img" aria-label="">
-      <defs>
-        <linearGradient id="barqGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0a1"/><stop offset=".45" stop-color="#f6c33d"/><stop offset="1" stop-color="#b87908"/></linearGradient>
-        <linearGradient id="barqGreen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#08794b"/><stop offset="1" stop-color="#003b2a"/></linearGradient>
-      </defs>
-      <path d="M28 35h35l28 137q5 20 27 20h164" fill="none" stroke="url(#barqGold)" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
-      <path d="M80 75h252l-31 99H103z" fill="url(#barqGreen)" stroke="url(#barqGold)" stroke-width="10" stroke-linejoin="round"/>
-      <path d="M105 92h205M112 118h184M120 145h168" stroke="#e9bd43" stroke-width="5" opacity=".85"/>
-      <circle cx="133" cy="211" r="20" fill="#f3c43e" stroke="#fff0a1" stroke-width="7"/><circle cx="274" cy="211" r="20" fill="#f3c43e" stroke="#fff0a1" stroke-width="7"/>
-      <path d="M165 91l18 0 12 36-18 0zM221 91h18l-8 36h-18z" fill="#f5ca4b"/>
-      <path d="M186 135l-14 28h18l-7 24 34-39h-20l9-13z" fill="#ffd84d" stroke="#fff0a1" stroke-width="2"/>
-    </svg>
+    <img class="barq-cart" src="souqna-real-cart.webp" alt="عربة تسوق حقيقية مليئة بالمنتجات" loading="eager">
   </div>
   <div class="barq-hero-copy">
     <div class="barq-hero-title">سوقنا <strong>برق</strong></div>
@@ -4110,4 +4099,24 @@ body.home-header-visible #homePage .home-section-head h2{color:#06452e!important
 body.home-header-visible #homePage .home-section-head .section-hint{color:#315f49!important;text-shadow:none!important}
 body.auth-locked{background-color:#f7faf8!important;background-image:none!important}
 body.auth-locked::before,body.auth-locked::after{display:none!important;content:none!important}
+/* Final alignment correction: raise the copy and realistic cart within the same approved frame. */
+body.home-header-visible #homePage .barq-hero-copy{
+ top:2%!important;
+}
+body.home-header-visible #homePage .barq-hero-art{
+ top:-13%!important;
+ right:1%!important;
+ width:51%!important;
+ height:190px!important;
+}
+body.home-header-visible #homePage .barq-hero-art .barq-cart{
+ position:relative!important;
+ inset:auto!important;
+ display:block!important;
+ width:100%!important;
+ height:100%!important;
+ object-fit:contain!important;
+ object-position:center!important;
+ filter:drop-shadow(0 8px 8px #001b13a8)!important;
+}
 </style>
