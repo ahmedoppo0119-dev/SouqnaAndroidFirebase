@@ -1457,6 +1457,38 @@ function renderProducts(data,targetId='products'){
   </div>
  </article>`).join('');
 }
+function souqnaRelatedProductTokens(product){
+ const normalize=value=>String(value||'').toLowerCase().replace(/[ًٌٍَُِّْـ]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/[ؤئ]/g,'ء').replace(/[^\p{L}\p{N}\s]/gu,' ');
+ let description=String(product?.description||'');
+ const marker='SOUQNA_PRODUCT_DETAILS_V1:';
+ if(description.startsWith(marker)){
+  try{const data=JSON.parse(description.slice(marker.length));description=[data.details||'',...(Array.isArray(data.specs)?data.specs.flatMap(x=>[x.label,x.value]):[])].join(' ');}catch(e){}
+ }
+ const stop=new Set(['من','في','على','الى','إلى','عن','مع','هذا','هذه','ذلك','تلك','جديد','اصلي','اصلي','للبيع','منتج','المنتج','قطعة','عدد','حجم','نوع','النوع','مقاس','مقاسه','واحد','واحدة','جنيه','مللي','مل','سم','كيلو','كجم']);
+ return new Set(normalize([product?.name,product?.category,description].join(' ')).split(/\s+/).filter(w=>w.length>2&&!stop.has(w)));
+}
+function souqnaFindRelatedProducts(product){
+ const source=souqnaRelatedProductTokens(product),nameTokens=souqnaRelatedProductTokens({name:product?.name});
+ if(!source.size)return [];
+ const category=String(product?.category||'').trim().toLowerCase();
+ return (products||[]).filter(candidate=>String(candidate.id)!==String(product.id)).map(candidate=>{
+  const target=souqnaRelatedProductTokens(candidate);
+  let overlap=0,nameOverlap=0;
+  source.forEach(word=>{if(target.has(word)){overlap++;if(nameTokens.has(word))nameOverlap++;}});
+  const sameCategory=!!category&&String(candidate.category||'').trim().toLowerCase()===category;
+  const score=overlap+(nameOverlap*2)+(sameCategory?2:0);
+  const relevant=(sameCategory&&nameOverlap>=1)||(sameCategory&&overlap>=2)||nameOverlap>=2;
+  return {product:candidate,score,relevant};
+ }).filter(x=>x.relevant).sort((a,b)=>b.score-a.score).slice(0,4).map(x=>x.product);
+}
+function souqnaRelatedProductsMarkup(product){
+ const related=souqnaFindRelatedProducts(product);
+ if(!related.length)return '';
+ return '<section class="souqna-related-products" style="margin:20px 0 14px;padding-top:14px;border-top:1px solid #e6ece6"><h3 style="margin:0 0 12px;color:#174b32;font-size:18px">منتجات مشابهة في سوقنا</h3><div style="display:flex;gap:10px;overflow-x:auto;padding:2px 1px 10px;scroll-snap-type:x mandatory">'+related.map(item=>{
+  const image=(Array.isArray(item.image_urls)?item.image_urls.find(Boolean):'')||item.image_url||'';
+  return '<button type="button" data-related-product="'+esc(item.id)+'" style="flex:0 0 142px;max-width:142px;text-align:right;border:1px solid #e3e9e2;border-radius:13px;background:#fff;padding:8px;scroll-snap-align:start;cursor:pointer"><span style="display:block;width:100%;height:112px;border-radius:9px;background:#f3f6f3;overflow:hidden">'+(image?'<img src="'+esc(image)+'" alt="'+esc(item.name)+'" loading="lazy" style="width:100%;height:100%;object-fit:contain">':'<span style="display:grid;place-items:center;height:100%;font-size:30px">📦</span>')+'</span><b style="display:block;margin-top:7px;font-size:13px;line-height:1.5;min-height:39px">'+esc(item.name)+'</b><span style="display:block;margin-top:5px;color:#b3261e;font-weight:800">'+souqnaProductPriceDisplay(item)+'</span></button>';
+ }).join('')+'</div></section>';
+}
 function openProductDetails(id){
  const p=products.find(x=>String(x.id)===String(id));
  if(!p){showToast('المنتج','المنتج غير متاح حاليًا.');return;}
@@ -1488,11 +1520,13 @@ function openProductDetails(id){
   (!specsHtml&&!extraDetails?'<div class="muted" style="margin:10px 0">لم يضف البائع مواصفات تفصيلية لهذا المنتج.</div>':'')+
   (p.category?'<div class="muted" style="margin-top:10px">القسم: '+esc(p.category)+'</div>':'')+
   (phone?'<div style="margin-top:10px">📞 رقم التواصل: <b>'+esc(phone)+'</b></div>':'')+
+  souqnaRelatedProductsMarkup(p)+
   '<div class="souqna-product-detail-actions"><button class="checkout souqna-detail-add" style="margin-top:0">أضف للسلة</button>'+
   (phone?'<a class="add" style="margin:0;display:grid;place-items:center;text-decoration:none" href="tel:'+esc(phone)+'">اتصال بالبائع</a>':'<button class="add souqna-detail-close" style="margin:0;background:#65766b">إغلاق</button>')+'</div></section>';
  modal.querySelector('.souqna-product-detail-close')?.addEventListener('click',()=>modal.remove());
  modal.querySelector('.souqna-detail-close')?.addEventListener('click',()=>modal.remove());
  modal.querySelector('.souqna-detail-add')?.addEventListener('click',()=>{modal.remove();addToCart(p.id);});
+ modal.querySelectorAll('[data-related-product]').forEach(button=>button.addEventListener('click',()=>openProductDetails(button.dataset.relatedProduct)));
  souqnaBindGallery(modal);
  modal.addEventListener('click',event=>{const img=event.target.closest('[data-gallery-image]');if(img&&modal.contains(img)){souqnaOpenImageViewer(imageUrls,Number(img.dataset.galleryImage)||0);event.preventDefault();event.stopPropagation();}});
  document.body.appendChild(modal);
