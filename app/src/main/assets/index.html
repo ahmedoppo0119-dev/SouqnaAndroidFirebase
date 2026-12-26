@@ -2492,23 +2492,33 @@ function openPromotionPayment(url,ref){let o=document.getElementById('promotionC
 function closePromotionPayment(){const o=document.getElementById('promotionCheckout'),f=document.getElementById('promotionCheckoutFrame');if(o)o.style.display='none';if(f)f.src='about:blank';souqnaLoadActivePromotions();}
 async function souqnaLoadActivePromotions(){
  const box=document.getElementById('activePromotionsList');if(!box)return;
- const session=souqnaUnifiedSession?.()||(customerSession?.access_token?customerSession:sellerSession);
- const decodeUserId=token=>{try{return JSON.parse(atob(String(token||'').split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).sub||'';}catch(e){return '';}};
- const userId=session?.user_id||decodeUserId(session?.access_token);
- if(!session?.access_token||!userId){box.textContent='سجّل الدخول لعرض حملاتك.';return;}
  box.innerHTML='<div class="muted">جاري تحميل حملاتك...</div>';
- const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);
+ let controller=null;
  try{
+  const session=typeof souqnaUnifiedSession==='function'?souqnaUnifiedSession():(customerSession?.access_token?customerSession:sellerSession);
+  const decodeUserId=token=>{try{return JSON.parse(atob(String(token||'').split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).sub||'';}catch(e){return '';}};
+  const userId=session?.user_id||decodeUserId(session?.access_token);
+  if(!session?.access_token||!userId){box.textContent='سجّل الدخول لعرض حملاتك.';return;}
   const headers={apikey:SUPABASE_KEY,Authorization:'Bearer '+session.access_token,Accept:'application/json'};
+  const fetchTimed=async(url,options={})=>{
+   let timer=null;
+   try{
+    const requestController=typeof AbortController!=='undefined'?new AbortController():null;
+    if(requestController)options={...options,signal:requestController.signal};
+    const timeout=new Promise((_,reject)=>{timer=setTimeout(()=>{try{requestController?.abort();}catch(_){}reject(new Error('انتهت مهلة الاتصال. اضغط إعادة المحاولة.'));},15000);});
+    return await Promise.race([fetch(url,options),timeout]);
+   }finally{if(timer)clearTimeout(timer);}
+  };
   const url=SUPABASE_URL+'/rest/v1/ad_promotions?select=id,target_type,target_id,amount_egp,duration_days,payment_status,review_status,review_note,created_at,starts_at,ends_at&owner_id=eq.'+encodeURIComponent(userId)+'&order=created_at.desc';
-  const response=await fetch(url,{headers,cache:'no-store',signal:controller.signal});
+  const response=await fetchTimed(url,{headers,cache:'no-store'});
   const raw=await response.text();if(!response.ok)throw Error(raw||('HTTP '+response.status));
   const rows=raw?JSON.parse(raw):[];
+  if(!Array.isArray(rows))throw Error('استجابة حملات الترويج غير متوقعة.');
   if(!rows.length){box.innerHTML='<div class="empty">لا توجد طلبات ترويج مرتبطة بهذا الحساب حتى الآن.</div>';return;}
   const items=await Promise.all(rows.map(async p=>{
    let impressions=0,clicks=0;
    if(p.payment_status==='paid'&&p.review_status==='approved'){
-    try{const ev=await fetch(SUPABASE_URL+'/rest/v1/ad_promotion_events?select=event_type&promotion_id=eq.'+encodeURIComponent(p.id),{headers,cache:'no-store',signal:controller.signal});if(ev.ok){const events=await ev.json();impressions=events.filter(x=>x.event_type==='impression').length;clicks=events.filter(x=>x.event_type==='click').length;}}catch(e){console.warn('Promotion event metrics unavailable',e);}
+    try{const ev=await fetchTimed(SUPABASE_URL+'/rest/v1/ad_promotion_events?select=event_type&promotion_id=eq.'+encodeURIComponent(p.id),{headers,cache:'no-store'});if(ev.ok){const events=await ev.json();impressions=events.filter(x=>x.event_type==='impression').length;clicks=events.filter(x=>x.event_type==='click').length;}}catch(e){console.warn('Promotion event metrics unavailable',e);}
    }
    const now=Date.now(),starts=p.starts_at?new Date(p.starts_at).getTime():0,ends=p.ends_at?new Date(p.ends_at).getTime():0;
    let status='قيد المراجعة';
@@ -2519,11 +2529,15 @@ async function souqnaLoadActivePromotions(){
    else if(p.payment_status==='paid'&&p.review_status==='approved'&&starts>now)status='مجدول';
    else if(p.payment_status==='paid'&&p.review_status==='approved'&&ends&&ends<=now)status='منتهي';
    else if(p.payment_status==='paid'&&p.review_status==='approved')status='نشط';
-   return '<div class="order" style="margin:8px 0"><b>'+esc(p.target_type==='product'?'منتج':p.target_type==='used'?'إعلان مستعمل':p.target_type==='crafts'?'خدمة حرفية':p.target_type==='couriers'?'مندوب توصيل':p.target_type==='cars'?'سيارة':p.target_type==='materials'?'مواد بناء':p.target_type==='realestate'?'عقار':p.target_type)+' #'+esc(p.target_id)+'</b><div class="muted">الحالة: <b>'+status+'</b></div><div class="muted">'+money(p.amount_egp)+' • '+esc(p.duration_days)+' يوم'+(p.ends_at?' • ينتهي '+new Date(p.ends_at).toLocaleString('ar-EG'):'')+'</div>'+(p.review_note?'<div class="muted">ملاحظة الإدارة: '+esc(p.review_note)+'</div>':'')+'<div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:7px;font-size:13px"><span>👁 المشاهدات: <b>'+impressions+'</b></span><span>↗ النقرات: <b>'+clicks+'</b></span><span>نسبة النقر: <b>'+(impressions?Math.round(clicks/impressions*1000)/10:0)+'%</b></span></div></div>';
+   return '<div class="order" style="margin:8px 0"><b>'+esc(p.target_type==='product'?'منتج':p.target_type==='used'?'إعلان مستعمل':p.target_type==='crafts'?'خدمة حرفية':p.target_type==='couriers'?'مندوب توصيل':p.target_type==='cars'?'سيارة':p.target_type==='materials'?'مواد بناء':p.target_type==='realestate'?'عقار':p.target_type)+' #'+esc(p.target_id)+'</b><div class="muted">الحالة: <b>'+status+'</b></div><div class="muted">'+money(p.amount_egp)+' • '+esc(p.duration_days)+' يوم'+(p.ends_at?' • ينتهي '+new Date(p.ends_at).toLocaleString('ar-EG'):'')+'</div>'+(p.review_note?'<div class="muted">ملاحظة الإدارة: '+esc(p.review_note)+'</div>':'')+'<div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:7px;font-size:13px"><span>👁 المشاهدات: <b>'+impressions+'</b></span><span>↗ النقرات: <b>'+clicks+'</b></span><span>نسبة النقر: <b>'+(impressions?Math.round(clicks/impressions*1000)/10:0)+'%</span></div></div>';
   }));
   box.innerHTML=items.join('');
- }catch(e){box.innerHTML='<div class="notice">تعذر تحميل حملاتك: '+esc(e.name==='AbortError'?'انتهت مهلة الاتصال. اضغط إعادة المحاولة.':(e.message||'خطأ غير معروف'))+'<button class="add" style="margin-top:8px" onclick="souqnaLoadActivePromotions()">إعادة المحاولة</button></div>';}
- finally{clearTimeout(timer);}
+ }catch(e){
+  console.error('Could not load account promotions',e);
+  box.innerHTML='<div class="notice">تعذر تحميل حملاتك: '+esc(e?.message||'حدث خطأ أثناء تحميل البيانات.')+'<button class="add" style="margin-top:8px" onclick="souqnaLoadActivePromotions()">إعادة المحاولة</button></div>';
+ }finally{
+  if(controller){try{controller.abort();}catch(_){}}
+ }
 }
 function souqnaChangePreference(key,value){let p={language:'ar',theme:'light'};try{p=Object.assign(p,JSON.parse(localStorage.getItem('souqna_preferences')||'{}'));}catch(e){}if(key==='language')p.language=value;else if(key==='theme')p.theme=value;localStorage.setItem('souqna_preferences',JSON.stringify(p));applyAppPreferences();}
 function applyAppPreferences(){let p={language:'ar',theme:'light'};try{p=Object.assign(p,JSON.parse(localStorage.getItem('souqna_preferences')||'{}'));}catch(e){}const l=document.getElementById('appLanguage'),t=document.getElementById('appTheme');if(l)l.value=p.language;if(t)t.value=p.theme;const dark=p.theme==='dark'||(p.theme==='system'&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches);document.body.classList.toggle('souqna-dark',!!dark);document.documentElement.lang=p.language==='en'?'en':'ar';document.documentElement.dir='rtl';}
