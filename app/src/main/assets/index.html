@@ -992,6 +992,15 @@ body.home-header-visible .souqna-header .search button{
 body:not(.home-header-visible) .souqna-header{position:relative!important;top:auto!important}
 @media(prefers-reduced-motion:reduce){body.home-header-visible .souqna-header{scroll-behavior:auto}}
 </style>
+<style id="souqna-floating-context-search">
+/* Compact contextual search: appears only after leaving the original green home header. */
+#souqnaFloatingSearch{position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);left:14px;right:14px;z-index:120;display:flex;align-items:center;gap:8px;padding:7px 9px 7px 14px;background:rgba(255,255,255,.97);border:1px solid #d8e7dd;border-radius:18px;box-shadow:0 5px 20px rgba(0,45,28,.17);transform:translateY(-150%);opacity:0;pointer-events:none;transition:transform .2s ease,opacity .18s ease;backdrop-filter:blur(12px)}
+#souqnaFloatingSearch.visible{transform:translateY(0);opacity:1;pointer-events:auto}
+#souqnaFloatingSearch input{flex:1;min-width:0;border:0!important;outline:0!important;background:transparent!important;padding:9px 5px!important;font:inherit;font-size:14px!important;color:#173d2b}
+#souqnaFloatingSearch button{width:38px;height:38px;flex:0 0 38px;border:0;border-radius:12px;background:#087847;color:#fff;font-size:22px}
+#souqnaFloatingSearch .sq-search-scope{font-size:10px;color:#668174;white-space:nowrap;max-width:74px;overflow:hidden;text-overflow:ellipsis}
+@media(prefers-reduced-motion:reduce){#souqnaFloatingSearch{transition:none}}
+</style>
 </head>
 <body class="auth-locked home-header-visible">
 <header class="souqna-header">
@@ -1007,6 +1016,12 @@ body:not(.home-header-visible) .souqna-header{position:relative!important;top:au
   </div>
   <div class="search"><input id="search" placeholder="ابحث عن منتج أو محل أو خدمة..." onkeydown="if(event.key==='Enter')doSearch()"><button aria-label="بحث" onclick="doSearch()">⌕</button></div>
 </header>
+<div id="souqnaFloatingSearch" aria-label="بحث سريع">
+ <span class="sq-search-scope" id="souqnaSearchScope">سوقنا</span>
+ <input id="souqnaFloatingSearchInput" type="search" placeholder="ابحث في سوقنا..." autocomplete="off" onkeydown="if(event.key==='Enter'){event.preventDefault();souqnaRunFloatingSearch()}">
+ <button type="button" aria-label="بحث" onclick="souqnaRunFloatingSearch()">⌕</button>
+</div>
+
 
 <div id="toastWrap" class="toast-wrap"></div>
 <main>
@@ -4168,6 +4183,58 @@ document.addEventListener('DOMContentLoaded',async()=>{await Promise.all([loadSo
 #sqVerifyState,#sqVerifyChoices{min-width:0;max-width:100%;overflow-wrap:anywhere;word-break:break-word;}
 #souqnaWalletMount,#souqnaShopVerificationCard{width:100%;min-width:0;max-width:100%;}
 </style>
+
+<script id="souqna-floating-context-search-js">
+(function(){
+ const bar=document.getElementById('souqnaFloatingSearch');
+ const input=document.getElementById('souqnaFloatingSearchInput');
+ if(!bar||!input)return;
+ let lastActivePage='home',lastScrollY=0;
+ const pageLabels={home:'سوقنا',electronics:'الإلكترونيات',pharmacy:'الصيدلية',used:'المستعمل',cars:'السيارات',materials:'الخامات',realestate:'العقارات',crafts:'الحرف',couriers:'التوصيل',shop:'المحل'};
+ function activePage(){const p=document.querySelector('.page.active');return p?.id?.replace(/Page$/,'')||'home';}
+ function update(){
+  const page=activePage(),y=window.scrollY||document.documentElement.scrollTop||0;
+  const home=page==='home';
+  const show=home?y>190:!['cart','orders','account','settings','payments','seller','sellerOrders','wallet','searchResults','addAd'].includes(page);
+  bar.classList.toggle('visible',show);
+  document.getElementById('souqnaSearchScope').textContent=pageLabels[page]||'هذا القسم';
+  if(page!==lastActivePage){input.value='';souqnaRestoreScopedSearch();lastActivePage=page;}
+  lastScrollY=y;
+ }
+ window.addEventListener('scroll',update,{passive:true});
+ const observer=new MutationObserver(update);
+ observer.observe(document.querySelector('main'),{subtree:true,attributes:true,attributeFilter:['class']});
+ window.souqnaRunFloatingSearch=function(){
+  const q=input.value.trim(),page=activePage();
+  const mainInput=document.getElementById('search');
+  if(mainInput)mainInput.value=q;
+  if(!q){souqnaRestoreScopedSearch();if(page==='home')applyLocationFilter();return;}
+  if(page==='home'){doSearch();return;}
+  const root=document.getElementById(page+'Page');
+  if(!root)return;
+  const containers=[...root.querySelectorAll('.products,.grid,[id$="List"],.search-results-list')];
+  const cards=[...new Set(containers.flatMap(c=>[...c.children]))].filter(el=>!el.matches('.empty,.notice,[data-sq-search-empty]'));
+  let shown=0;
+  cards.forEach(card=>{const ok=(card.textContent||'').toLocaleLowerCase().includes(q.toLocaleLowerCase());card.style.display=ok?'':'none';if(ok)shown++;});
+  root.querySelectorAll('[data-sq-search-empty]').forEach(el=>el.remove());
+  if(cards.length&&shown===0){
+   const empty=document.createElement('div');empty.className='empty';empty.dataset.sqSearchEmpty='1';empty.textContent='لا توجد نتائج مطابقة داخل هذا القسم.';root.appendChild(empty);
+  }
+ };
+ window.souqnaRestoreScopedSearch=function(){
+  document.querySelectorAll('.page [data-sq-search-empty]').forEach(el=>el.remove());
+  document.querySelectorAll('.page.active .products>*,.page.active .grid>*,.page.active [id$="List"]>*').forEach(el=>{el.style.display='';});
+ };
+ const originalShowPage=window.showPage;
+ if(typeof originalShowPage==='function'){
+  window.showPage=function(page){souqnaRestoreScopedSearch();input.value='';const r=originalShowPage.apply(this,arguments);setTimeout(update,0);return r;};
+ }
+ window.addEventListener('resize',update,{passive:true});
+ document.addEventListener('DOMContentLoaded',update);
+ setTimeout(update,0);
+})();
+</script>
+
 </body>
 </html>
 
