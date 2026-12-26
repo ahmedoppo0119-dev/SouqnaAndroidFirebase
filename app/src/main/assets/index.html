@@ -1452,7 +1452,8 @@ function renderProducts(data,targetId='products'){
   <div class="product-info">
    <div class="name" title="${esc(p.name)}">${esc(p.name)} ${souqnaSponsoredBadge(p.id)} ${souqnaVerifiedBadge(p.shop_id)}</div>
    <div class="muted product-shop-name">${shops.find(s=>String(s.id)===String(p.shop_id))?.image_url?`<img class="product-shop-image" src="${esc(shops.find(s=>String(s.id)===String(p.shop_id)).image_url)}" alt="" loading="lazy" onerror="this.style.display='none'">`:''}<span>${esc(map[p.shop_id]||'إعلان مباشر')}</span></div>
-   <div class="price">${money(p.price)}</div>
+   <div style="margin:4px 0">${souqnaProductOfferBadges(p)}</div>
+   <div class="price">${souqnaProductPriceDisplay(p)}</div>
   </div>
  </article>`).join('');
 }
@@ -1466,6 +1467,7 @@ function openProductDetails(id){
  const imageUrls=[...new Set([...(Array.isArray(p.image_urls)?p.image_urls:[]),p.image_url].filter(Boolean))].slice(0,8);
  const image=souqnaGalleryMarkup(imageUrls,'souqna-detail-gallery').replace('<img ','<img class="souqna-product-detail-image" ');
  const phone=String(p.phone||shop?.phone||'').trim(),description=String(p.description||'').trim();
+ const offerInfo=souqnaProductOfferInfo(p);
  let specs=[],extraDetails=description;
  const marker='SOUQNA_PRODUCT_DETAILS_V1:';
  if(description.startsWith(marker)){
@@ -1480,7 +1482,7 @@ function openProductDetails(id){
   '<div class="souqna-product-detail-head"><b>تفاصيل المنتج</b><button class="souqna-product-detail-close" type="button" aria-label="إغلاق">×</button></div>'+
   image+'<h2 style="margin-top:14px">'+esc(p.name)+'</h2>'+
   '<div class="muted" style="margin-top:7px">'+esc(shop?.name||'إعلان مباشر')+'</div>'+
-  '<div class="souqna-product-detail-price">'+money(p.price)+'</div>'+
+  '<div class="souqna-product-detail-price">'+souqnaProductPriceDisplay(p)+'</div>'+souqnaProductOfferBadges(p)+
   (specsHtml?'<div class="souqna-product-specs"><h3 style="margin:4px 0;color:#174b32">مواصفات المنتج</h3>'+specsHtml+'</div>':'')+
   (extraDetails?'<div class="souqna-product-extra-details" style="white-space:pre-wrap;line-height:1.8;padding:12px;border:1px solid #e4eadf;border-radius:12px;background:#f8faf6;margin:12px 0">'+esc(extraDetails)+'</div>':'')+
   (!specsHtml&&!extraDetails?'<div class="muted" style="margin:10px 0">لم يضف البائع مواصفات تفصيلية لهذا المنتج.</div>':'')+
@@ -2319,7 +2321,8 @@ function souqnaRenderProducts(id,list,empty){
    <div class="product-info">
     <div class="name">${esc(p.name)} ${souqnaSponsoredBadge(p.id,'product')} ${souqnaVerifiedBadge(p.shop_id)}</div>
     <div class="muted">${esc(map[p.shop_id]||'إعلان مباشر')}</div>
-    <div class="price">${money(p.price)}</div>
+    <div style="margin:4px 0">${souqnaProductOfferBadges(p)}</div>
+    <div class="price">${souqnaProductPriceDisplay(p)}</div>
     <button class="add" onclick="event.stopPropagation();addToCart(${pid})">+ أضف للسلة</button>
    </div>
   </article>`;
@@ -3340,7 +3343,7 @@ renderProducts=function(data,targetId='products'){
    <div class="product-media">${souqnaGalleryMarkup(imageUrls)} 
     <button type="button" class="add product-add" data-product-action="cart" data-product-id="${pid}" aria-label="أضف للسلة">+</button>
    </div>
-   <div class="product-info"><div class="name">${esc(p.name)} ${souqnaSponsoredBadge(p.id)} ${souqnaVerifiedBadge(p.shop_id)}</div><div class="muted">${esc(map[p.shop_id]||'إعلان مباشر')}</div><div class="price">${money(p.price)}</div></div>
+   <div class="product-info"><div class="name">${esc(p.name)} ${souqnaSponsoredBadge(p.id)} ${souqnaVerifiedBadge(p.shop_id)}</div><div class="muted">${esc(map[p.shop_id]||'إعلان مباشر')}</div><div style="margin:4px 0">${souqnaProductOfferBadges(p)}</div><div class="price">${souqnaProductPriceDisplay(p)}</div></div>
    ${own?`<div class="product-owner-actions" style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="add" data-product-action="edit" data-product-id="${pid}">تعديل</button><button type="button" class="add" style="background:#b3261e" data-product-action="delete" data-product-id="${pid}">حذف</button></div>`:''}
   </article>`;
  }).join('');
