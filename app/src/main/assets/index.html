@@ -4476,3 +4476,66 @@ body.souqna-dark #settingsPage .souqna-promotion-head,body.souqna-dark #settings
 body.souqna-dark #settingsPage .souqna-promotion-metrics>div{background:#203229;border-color:#40594b}
 @media(max-width:380px){#settingsPage .souqna-promotion-card{padding:11px!important}#settingsPage .souqna-promotion-metrics{gap:5px}#settingsPage .souqna-promotion-metrics small{font-size:10px}}
 </style>
+
+<style id="souqna-promotions-full-width-compact-fix">
+/* The settings disclosure is a flex container; make only the promotions
+   disclosure a full-width block so its content cannot shrink into a column. */
+#settingsPage details.settings-reference-item:has(#activePromotionsList){
+ display:block!important;
+ width:100%!important;
+ max-width:100%!important;
+ min-width:0!important;
+ box-sizing:border-box!important;
+}
+#settingsPage details.settings-reference-item:has(#activePromotionsList)>.settings-reference-content{
+ display:block!important;
+ width:100%!important;
+ max-width:100%!important;
+ min-width:0!important;
+ flex:0 0 100%!important;
+ box-sizing:border-box!important;
+}
+#settingsPage #activePromotionsList{
+ display:grid!important;
+ width:100%!important;
+ max-width:100%!important;
+ min-width:0!important;
+ grid-template-columns:minmax(0,1fr)!important;
+ box-sizing:border-box!important;
+ padding:9px!important;
+}
+#settingsPage #activePromotionsList>.souqna-promotion-card{
+ width:100%!important;
+ max-width:100%!important;
+ min-width:0!important;
+ padding:11px 13px!important;
+}
+#settingsPage .souqna-promotion-head{
+ flex-wrap:nowrap!important;
+ justify-content:space-between!important;
+}
+#settingsPage .souqna-promotion-details{
+ display:flex!important;
+ flex-direction:row!important;
+ flex-wrap:wrap!important;
+ align-items:center!important;
+ gap:5px 15px!important;
+}
+#settingsPage .souqna-promotion-metrics{
+ display:grid!important;
+ grid-template-columns:repeat(3,minmax(0,1fr))!important;
+ gap:7px!important;
+}
+#settingsPage .souqna-promotion-metrics>div{
+ min-height:58px!important;
+ padding:6px 3px!important;
+}
+@media(max-width:430px){
+ #settingsPage details.settings-reference-item:has(#activePromotionsList){padding:12px!important}
+ #settingsPage details.settings-reference-item:has(#activePromotionsList)>.settings-reference-content{padding:10px 0 0!important}
+ #settingsPage .souqna-promotion-head{gap:7px!important;font-size:14px!important}
+ #settingsPage .souqna-promotion-details{font-size:12px!important;gap:4px 10px!important}
+ #settingsPage .souqna-promotion-metrics small{font-size:10px!important}
+ #settingsPage .souqna-promotion-metrics b{font-size:15px!important}
+}
+</style>
