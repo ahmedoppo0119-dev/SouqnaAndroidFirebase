@@ -1234,7 +1234,7 @@ body:not(.home-header-visible) .souqna-header{position:relative!important;top:au
           <h3>⭐ توثيق المحل — 100 جنيه شهريًا</h3><p class="muted">تُخصم الرسوم عند إرسال الطلب وتُرد تلقائيًا إذا رُفض.</p>
           <div class="form"><input id="souqnaVerifyName" placeholder="الاسم بالكامل"><input id="souqnaVerifyPhone" placeholder="رقم الهاتف"><input id="souqnaVerifyEmail" type="email" placeholder="البريد الإلكتروني"><input id="souqnaVerifyAddress" placeholder="عنوان المحل"><button class="checkout" id="souqnaVerifySubmit" type="button">إرسال طلب التوثيق</button><div id="souqnaVerifyMessage" class="muted"></div></div>
         </section>
-        <div class="card" style="margin-top:12px"><button class="add" style="background:#555" onclick="openShopSetup()">إضافة محل آخر</button></div>
+        <div class="card" style="margin-top:12px;display:flex;gap:8px"><button class="add" style="background:#087847;flex:1" type="button" onclick="requestAdPromotion('shop',currentSellerShop.id)">ترويج المحل</button><button class="add" style="background:#555;flex:1" onclick="openShopSetup()">إضافة محل آخر</button></div>
         <div class="sq-story-strip"><button class="sq-story-add" type="button" onclick="document.getElementById('souqnaStoryFile').click()"><span>＋</span><small>إضافة قصة</small></button><div id="souqnaSellerStories" class="sq-story-items"></div></div><input id="souqnaStoryFile" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm" style="display:none"><input id="souqnaStoryCaption" type="hidden"><button id="souqnaStoryUpload" type="button" style="display:none">نشر القصة</button><div id="souqnaStoryMessage" class="muted"></div>
       </div>
       <div class="card" style="margin-bottom:12px">
