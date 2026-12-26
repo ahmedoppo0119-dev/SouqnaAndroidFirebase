@@ -1520,7 +1520,9 @@ function openProductDetails(id){
   (!specsHtml&&!extraDetails?'<div class="muted" style="margin:10px 0">لم يضف البائع مواصفات تفصيلية لهذا المنتج.</div>':'')+
   (p.category?'<div class="muted" style="margin-top:10px">القسم: '+esc(p.category)+'</div>':'')+
   (phone?'<div style="margin-top:10px">📞 رقم التواصل: <b>'+esc(phone)+'</b></div>':'')+
-  '<div class="souqna-product-detail-actions"><button class="checkout souqna-detail-add" style="margin-top:0">أضف للعربة</button>'+\r\n  (phone?'<a class="add" style="margin:0;display:grid;place-items:center;text-decoration:none" href="tel:'+esc(phone)+'">اتصال بالبائع</a>':'<button class="add souqna-detail-close" style="margin:0;background:#65766b">إغلاق</button>')+'</div>'+\r\n  souqnaRelatedProductsMarkup(p)+'</section>';
+  '<div class="souqna-product-detail-actions"><button class="checkout souqna-detail-add" style="margin-top:0">أضف للعربة</button>'+
+  (phone?'<a class="add" style="margin:0;display:grid;place-items:center;text-decoration:none" href="tel:'+esc(phone)+'">اتصال بالبائع</a>':'<button class="add souqna-detail-close" style="margin:0;background:#65766b">إغلاق</button>')+'</div>'+
+  souqnaRelatedProductsMarkup(p)+'</section>';
  modal.querySelector('.souqna-product-detail-close')?.addEventListener('click',()=>modal.remove());
  modal.querySelector('.souqna-detail-close')?.addEventListener('click',()=>modal.remove());
  modal.querySelector('.souqna-detail-add')?.addEventListener('click',()=>{modal.remove();addToCart(p.id);});
