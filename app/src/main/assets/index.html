@@ -4190,14 +4190,14 @@ document.addEventListener('DOMContentLoaded',async()=>{await Promise.all([loadSo
  const input=document.getElementById('souqnaFloatingSearchInput');
  if(!bar||!input)return;
  let lastActivePage='home',lastScrollY=0;
- const pageLabels={home:'سوقنا',electronics:'الإلكترونيات',pharmacy:'الصيدلية',used:'المستعمل',cars:'السيارات',materials:'الخامات',realestate:'العقارات',crafts:'الحرف',couriers:'التوصيل',shop:'المحل'};
+ const pageLabels={home:'سوقنا',searchResults:'نتائج القسم',electronics:'الإلكترونيات',pharmacy:'الصيدلية',used:'المستعمل',cars:'السيارات',materials:'الخامات',realestate:'العقارات',crafts:'الحرف',couriers:'التوصيل',shop:'المحل'};
  function activePage(){const p=document.querySelector('.page.active');return p?.id?.replace(/Page$/,'')||'home';}
  function update(){
   const page=activePage(),y=window.scrollY||document.documentElement.scrollTop||0;
   const home=page==='home';
-  const show=home?y>190:!['cart','orders','account','settings','payments','seller','sellerOrders','wallet','searchResults','addAd'].includes(page);
+  const show=home?y>190:!['cart','orders','account','settings','payments','seller','sellerOrders','wallet','addAd'].includes(page);
   bar.classList.toggle('visible',show);
-  document.getElementById('souqnaSearchScope').textContent=pageLabels[page]||'هذا القسم';
+  const mainSearchValue=document.getElementById('search')?.value||'';const inferredScope=page==='searchResults'?(souqnaClassify(mainSearchValue)==='produce'?'خضار وفاكهة':souqnaClassify(mainSearchValue)==='supermarket'?'سوبر ماركت':'نتائج البحث'):(pageLabels[page]||'هذا القسم');document.getElementById('souqnaSearchScope').textContent=inferredScope;
   if(page!==lastActivePage){input.value='';souqnaRestoreScopedSearch();lastActivePage=page;}
   lastScrollY=y;
  }
